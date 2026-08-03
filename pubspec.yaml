@@ -73,6 +73,7 @@ flutter:
 
   assets:
     - .env.example
+    - .env.local.example
     - assets/images/saboora_logo.png
     - assets/branding/app_logo.png
     - assets/branding/snapcode_fmd268267.png

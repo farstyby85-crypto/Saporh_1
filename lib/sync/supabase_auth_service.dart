@@ -42,7 +42,7 @@ class SupabaseAuthService {
     if (!await _syncService.initialize()) {
       return const AuthActionResult(
         success: false,
-        message: 'لم يتم إعداد Supabase. أضف المفاتيح في ملف .env',
+        message: 'لم يتم إعداد Supabase. أضف المفاتيح في ملف .env.local',
       );
     }
 
@@ -94,7 +94,7 @@ class SupabaseAuthService {
     if (!await _syncService.initialize()) {
       return const AuthActionResult(
         success: false,
-        message: 'لم يتم إعداد Supabase. أضف المفاتيح في ملف .env',
+        message: 'لم يتم إعداد Supabase. أضف المفاتيح في ملف .env.local',
       );
     }
 

@@ -43,13 +43,14 @@ flutter build ipa           # يحتاج macOS + Xcode + حساب Apple
    - `supabase/migrations/002_production_rls.sql`
    - `supabase/migrations/003_auth_uid_rls.sql` (**مطلوب** للمزامنة الكتابية و Realtime مع `auth.uid()`)
 3. في Supabase Authentication فعّل Email/Password
-4. انسخ Project URL و anon key إلى `.env`:
+4. انسخ Project URL و anon key من **Project Settings → API** إلى `.env.local` في جذر المشروع:
 
 ```bash
-cp .env.example .env
-# عدّل القيم داخل .env
+cp .env.local.example .env.local
+# عدّل SUPABASE_URL و SUPABASE_ANON_KEY داخل .env.local
 ```
 
+(الملف `.env.local` مستبعد من Git.)
 أو شغّل مباشرة:
 
 ```bash

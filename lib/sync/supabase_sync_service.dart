@@ -198,7 +198,7 @@ class SupabaseSyncService {
       return const SyncResult(
         success: false,
         message:
-            'لم يتم إعداد Supabase. أضف SUPABASE_URL و SUPABASE_ANON_KEY في ملف .env',
+            'لم يتم إعداد Supabase. أضف SUPABASE_URL و SUPABASE_ANON_KEY في ملف .env.local',
       );
     }
 

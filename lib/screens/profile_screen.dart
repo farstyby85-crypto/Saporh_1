@@ -536,7 +536,7 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
                 ? (signedIn
                     ? 'جلسة نشطة: ${email ?? "مستخدم"}'
                     : 'يلزم تسجيل الدخول لإرفاق JWT مع الكتابة و WebSocket')
-                : 'أضف مفاتيح Supabase في .env أو عبر --dart-define',
+                : 'أضف مفاتيح Supabase في .env.local أو عبر --dart-define',
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.w700,
               color: AppColors.inkMuted,
