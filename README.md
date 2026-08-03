@@ -83,6 +83,8 @@ flutter run \
 
 ## الخصوصية والدعم
 
+الملفات في جذر المستودع: `privacy/index.html` · `terms/index.html` · `index.html`
+
 - **سياسة الخصوصية (Production):** https://farstyby85-crypto.github.io/Saporh_1/privacy/
 - **الشروط والأحكام:** https://farstyby85-crypto.github.io/Saporh_1/terms/
 - نفّذ أيضاً `002_production_rls.sql` ثم `003_auth_uid_rls.sql` قبل الإطلاق السحابي
