@@ -54,12 +54,14 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
 
     try {
       final repo = AppScope.read(context);
+      final ownerId = AppScope.authRead(context).currentUser?.id;
       final user = await repo.getCurrentUser();
       await repo.addReply(
         discussionId: widget.topic.id,
         authorName: user.name,
         authorAvatar: user.avatarLabel,
         body: _replyController.text,
+        ownerId: ownerId,
       );
       _replyController.clear();
       if (!mounted) return;

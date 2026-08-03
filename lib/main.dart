@@ -11,6 +11,7 @@ import 'database/app_database.dart';
 import 'repositories/community_repository.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/connectivity_service.dart';
+import 'sync/supabase_auth_service.dart';
 import 'sync/supabase_config.dart';
 import 'sync/supabase_sync_service.dart';
 import 'theme/app_colors.dart';
@@ -61,6 +62,7 @@ Future<void> main() async {
       final repository = CommunityRepository(database: database);
       final syncService = SupabaseSyncService(database: database);
       await syncService.initialize();
+      final authService = SupabaseAuthService(syncService: syncService);
 
       final connectivity = ConnectivityService();
       await connectivity.start();
@@ -69,6 +71,7 @@ Future<void> main() async {
         SaboraApp(
           repository: repository,
           syncService: syncService,
+          authService: authService,
           connectivity: connectivity,
         ),
       );
@@ -90,11 +93,13 @@ class SaboraApp extends StatelessWidget {
     super.key,
     required this.repository,
     required this.syncService,
+    required this.authService,
     required this.connectivity,
   });
 
   final CommunityRepository repository;
   final SupabaseSyncService syncService;
+  final SupabaseAuthService authService;
   final ConnectivityService connectivity;
 
   @override
@@ -104,6 +109,7 @@ class SaboraApp extends StatelessWidget {
       child: AppScope(
         repository: repository,
         syncService: syncService,
+        authService: authService,
         child: MaterialApp(
           title: 'سبوره',
           debugShowCheckedModeBanner: false,

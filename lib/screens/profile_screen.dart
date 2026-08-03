@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../sync/supabase_config.dart';
 import '../theme/app_colors.dart';
 import '../utils/platform_ui.dart';
+import '../utils/validators.dart';
 import '../widgets/async_error_view.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/connectivity_scope.dart';
@@ -169,12 +170,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
             ),
             const SliverToBoxAdapter(
-              child: SectionHeader(title: 'المزامنة السحابية'),
+              child: SectionHeader(title: 'الحساب السحابي والمزامنة'),
             ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
               sliver: SliverToBoxAdapter(
-                child: _SyncPanel(onSynced: () {
+                child: _AuthAndSyncPanel(onChanged: () {
                   setState(() => _future = _load());
                 }),
               ),
@@ -410,18 +411,24 @@ class _SettingsTile extends StatelessWidget {
   }
 }
 
-class _SyncPanel extends StatefulWidget {
-  const _SyncPanel({required this.onSynced});
+class _AuthAndSyncPanel extends StatefulWidget {
+  const _AuthAndSyncPanel({required this.onChanged});
 
-  final VoidCallback onSynced;
+  final VoidCallback onChanged;
 
   @override
-  State<_SyncPanel> createState() => _SyncPanelState();
+  State<_AuthAndSyncPanel> createState() => _AuthAndSyncPanelState();
 }
 
-class _SyncPanelState extends State<_SyncPanel> {
+class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _busy = false;
   bool _syncing = false;
+  bool _registerMode = false;
   String? _lastSync;
+  String? _status;
 
   @override
   void didChangeDependencies() {
@@ -429,10 +436,59 @@ class _SyncPanelState extends State<_SyncPanel> {
     _loadLastSync();
   }
 
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadLastSync() async {
     final value = await AppScope.syncRead(context).lastSyncAt();
     if (!mounted) return;
     setState(() => _lastSync = value);
+  }
+
+  Future<void> _submitAuth() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _busy = true);
+    final auth = AppScope.authRead(context);
+    final result = _registerMode
+        ? await auth.signUp(
+            email: _emailController.text,
+            password: _passwordController.text,
+          )
+        : await auth.signIn(
+            email: _emailController.text,
+            password: _passwordController.text,
+          );
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _status = result.message;
+    });
+    widget.onChanged();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: result.success ? AppColors.deepTeal : AppColors.coral,
+        content: Text(
+          result.message,
+          style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _signOut() async {
+    setState(() => _busy = true);
+    final result = await AppScope.authRead(context).signOut();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _status = result.message;
+    });
+    widget.onChanged();
   }
 
   Future<void> _sync() async {
@@ -445,13 +501,12 @@ class _SyncPanelState extends State<_SyncPanel> {
     setState(() => _syncing = false);
     await _loadLastSync();
     if (!mounted) return;
-    widget.onSynced();
+    widget.onChanged();
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor:
-            result.success ? AppColors.deepTeal : AppColors.coral,
+        backgroundColor: result.success ? AppColors.deepTeal : AppColors.coral,
         content: Text(
           result.success
               ? '${result.message}\nرفع: ${result.pushed} · سحب: ${result.pulled}'
@@ -465,6 +520,12 @@ class _SyncPanelState extends State<_SyncPanel> {
   @override
   Widget build(BuildContext context) {
     final configured = SupabaseConfig.isConfigured;
+    final signedIn = AppScope.authRead(context).isSignedIn;
+    final email = AppScope.authRead(context).currentUser?.email;
+    final statusText = _status ??
+        (signedIn
+            ? 'مسجّل · JWT نشط للمزامنة و Realtime'
+            : 'غير مسجّل · الطلبات كـ anon (القراءة فقط)');
 
     return SoftPanel(
       child: Column(
@@ -472,15 +533,26 @@ class _SyncPanelState extends State<_SyncPanel> {
         children: [
           Text(
             configured
-                ? 'Supabase جاهز للمزامنة مع PostgreSQL'
+                ? (signedIn
+                    ? 'جلسة نشطة: ${email ?? "مستخدم"}'
+                    : 'يلزم تسجيل الدخول لإرفاق JWT مع الكتابة و WebSocket')
                 : 'أضف مفاتيح Supabase في .env أو عبر --dart-define',
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.w700,
               color: AppColors.inkMuted,
             ),
           ),
+          const SizedBox(height: 6),
+          Text(
+            statusText,
+            style: GoogleFonts.cairo(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: signedIn ? AppColors.teal : AppColors.inkFaint,
+            ),
+          ),
           if (_lastSync != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
               'آخر مزامنة: $_lastSync',
               style: GoogleFonts.cairo(
@@ -491,8 +563,85 @@ class _SyncPanelState extends State<_SyncPanel> {
             ),
           ],
           const SizedBox(height: 12),
+          if (!signedIn && configured) ...[
+            Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    textDirection: TextDirection.ltr,
+                    validator: AppValidators.email,
+                    decoration: InputDecoration(
+                      labelText: 'البريد الإلكتروني',
+                      labelStyle: GoogleFonts.cairo(),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: _passwordController,
+                    obscureText: true,
+                    textDirection: TextDirection.ltr,
+                    validator: AppValidators.password,
+                    decoration: InputDecoration(
+                      labelText: 'كلمة المرور',
+                      labelStyle: GoogleFonts.cairo(),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _busy ? null : _submitAuth,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.deepTeal,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: Text(
+                _busy
+                    ? 'جاري التحقق...'
+                    : (_registerMode ? 'إنشاء حساب' : 'تسجيل الدخول'),
+                style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+              ),
+            ),
+            TextButton(
+              onPressed: _busy
+                  ? null
+                  : () => setState(() => _registerMode = !_registerMode),
+              child: Text(
+                _registerMode
+                    ? 'لديك حساب؟ سجّل الدخول'
+                    : 'حساب جديد للمزامنة الكتابية',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+          if (signedIn) ...[
+            OutlinedButton.icon(
+              onPressed: _busy ? null : _signOut,
+              icon: const Icon(Icons.logout_rounded),
+              label: Text(
+                'تسجيل الخروج',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           FilledButton.icon(
-            onPressed: _syncing ? null : _sync,
+            onPressed: (_syncing || !configured) ? null : _sync,
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.deepTeal,
               padding: const EdgeInsets.symmetric(vertical: 14),
@@ -511,7 +660,11 @@ class _SyncPanelState extends State<_SyncPanel> {
                   )
                 : const Icon(Icons.sync_rounded),
             label: Text(
-              _syncing ? 'جاري المزامنة...' : 'مزامنة الآن',
+              _syncing
+                  ? 'جاري المزامنة...'
+                  : (signedIn
+                      ? 'مزامنة الآن (JWT + Realtime)'
+                      : 'سحب عام / يلزم دخول للكتابة'),
               style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
             ),
           ),
@@ -520,3 +673,4 @@ class _SyncPanelState extends State<_SyncPanel> {
     );
   }
 }
+

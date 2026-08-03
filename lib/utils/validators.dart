@@ -33,6 +33,15 @@ abstract final class AppValidators {
     return null;
   }
 
+  static String? password(String? value) {
+    final required = requiredText(value, field: 'كلمة المرور');
+    if (required != null) return required;
+    if (value!.trim().length < 6) {
+      return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+    }
+    return null;
+  }
+
   static String? discussionTitle(String? value) {
     return minLength(value, min: 5, field: 'عنوان السؤال');
   }

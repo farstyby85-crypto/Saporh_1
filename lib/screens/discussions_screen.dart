@@ -118,6 +118,7 @@ class _DiscussionsScreenState extends State<DiscussionsScreen> {
                         body: bodyController.text,
                         category: _selected == 'الكل' ? 'عام' : _selected,
                         author: user,
+                        ownerId: AppScope.authRead(context).currentUser?.id,
                       );
                       if (context.mounted) Navigator.pop(context, true);
                     } catch (_) {

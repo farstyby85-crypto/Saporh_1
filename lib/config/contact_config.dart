@@ -46,11 +46,11 @@ class ContactConfig {
   static const defaultPrivacyPolicyUrl = githubPagesPrivacyUrl;
   static const defaultTermsUrl = githubPagesTermsUrl;
 
-  /// Temporary CDN mirror (feature branch) — use only via dart-define if Pages is down.
+  /// Temporary CDN mirror — use only via dart-define if Pages is down.
   static const fallbackPrivacyPolicyUrl =
-      'https://rawcdn.githack.com/farstyby85-crypto/Saporh_1/cursor/sabora-database-4f0b/docs/privacy/index.html';
+      'https://rawcdn.githack.com/farstyby85-crypto/Saporh_1/main/privacy/index.html';
   static const fallbackTermsUrl =
-      'https://rawcdn.githack.com/farstyby85-crypto/Saporh_1/cursor/sabora-database-4f0b/docs/terms/index.html';
+      'https://rawcdn.githack.com/farstyby85-crypto/Saporh_1/main/terms/index.html';
 
   /// Snapchat username for privacy/support messaging.
   /// Override with `--dart-define=SNAPCHAT_USERNAME=your_snap` or `.env`.

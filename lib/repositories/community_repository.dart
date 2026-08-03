@@ -271,6 +271,7 @@ class CommunityRepository {
     required String authorName,
     required String authorAvatar,
     required String body,
+    String? ownerId,
   }) async {
     final id = 'r_${DateTime.now().millisecondsSinceEpoch}';
     await _database.db.insert('discussion_replies', {
@@ -280,6 +281,7 @@ class CommunityRepository {
       'author_avatar': authorAvatar,
       'body': body.trim(),
       'created_at': DateTime.now().millisecondsSinceEpoch,
+      'owner_id': ownerId,
     });
     await _database.db.rawUpdate(
       'UPDATE discussions SET replies = replies + 1 WHERE id = ?',
@@ -292,6 +294,7 @@ class CommunityRepository {
     required String body,
     required String category,
     required CommunityMember author,
+    String? ownerId,
   }) async {
     final id = 'd_${DateTime.now().millisecondsSinceEpoch}';
     await _database.db.insert('discussions', {
@@ -305,6 +308,7 @@ class CommunityRepository {
       'time_ago': 'الآن',
       'answered': 0,
       'created_at': DateTime.now().millisecondsSinceEpoch,
+      'owner_id': ownerId,
     });
   }
 
