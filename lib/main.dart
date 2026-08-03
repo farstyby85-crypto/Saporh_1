@@ -5,9 +5,12 @@ import 'app_scope.dart';
 import 'database/app_database.dart';
 import 'repositories/community_repository.dart';
 import 'screens/onboarding_screen.dart';
+import 'services/connectivity_service.dart';
 import 'sync/supabase_config.dart';
 import 'sync/supabase_sync_service.dart';
 import 'theme/app_theme.dart';
+import 'widgets/connectivity_gate.dart';
+import 'widgets/connectivity_scope.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,10 +24,14 @@ Future<void> main() async {
   final syncService = SupabaseSyncService(database: database);
   await syncService.initialize();
 
+  final connectivity = ConnectivityService();
+  await connectivity.start();
+
   runApp(
     SaboraApp(
       repository: repository,
       syncService: syncService,
+      connectivity: connectivity,
     ),
   );
 }
@@ -34,37 +41,47 @@ class SaboraApp extends StatelessWidget {
     super.key,
     required this.repository,
     required this.syncService,
+    required this.connectivity,
   });
 
   final CommunityRepository repository;
   final SupabaseSyncService syncService;
+  final ConnectivityService connectivity;
 
   @override
   Widget build(BuildContext context) {
-    return AppScope(
-      repository: repository,
-      syncService: syncService,
-      child: MaterialApp(
-        title: 'سبوره',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        locale: const Locale('ar'),
-        supportedLocales: const [
-          Locale('ar'),
-          Locale('en'),
-        ],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        builder: (context, child) {
-          return Directionality(
-            textDirection: TextDirection.rtl,
-            child: child ?? const SizedBox.shrink(),
-          );
-        },
-        home: const OnboardingScreen(),
+    return ConnectivityScope(
+      service: connectivity,
+      child: AppScope(
+        repository: repository,
+        syncService: syncService,
+        child: MaterialApp(
+          title: 'سبوره',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          locale: const Locale('ar'),
+          supportedLocales: const [
+            Locale('ar'),
+            Locale('en'),
+          ],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          builder: (context, child) {
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: ScaffoldMessenger(
+                child: ConnectivityGate(
+                  service: connectivity,
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
+            );
+          },
+          home: const OnboardingScreen(),
+        ),
       ),
     );
   }

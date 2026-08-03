@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../sync/supabase_config.dart';
 import '../theme/app_colors.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/connectivity_scope.dart';
 import 'privacy_policy_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -383,7 +384,9 @@ class _SyncPanelState extends State<_SyncPanel> {
   Future<void> _sync() async {
     setState(() => _syncing = true);
     final sync = AppScope.syncRead(context);
-    final result = await sync.syncNow();
+    final connectivity = ConnectivityScope.read(context);
+    await connectivity.refresh();
+    final result = await sync.syncNow(isOnline: () => connectivity.isOnline);
     if (!mounted) return;
     setState(() => _syncing = false);
     await _loadLastSync();

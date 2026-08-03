@@ -63,4 +63,14 @@ void main() {
     expect(result.success, isFalse);
     expect(result.message, contains('Supabase'));
   });
+
+  test('Supabase sync returns clear offline message when disconnected', () async {
+    final db = AppDatabase.instance;
+    await db.init(inMemory: true);
+    final sync = SupabaseSyncService(database: db);
+
+    final result = await sync.syncNow(isOnline: () => false);
+    expect(result.success, isFalse);
+    expect(result.message, contains('لا يوجد اتصال بالإنترنت'));
+  });
 }

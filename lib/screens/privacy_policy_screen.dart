@@ -3,8 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/contact_config.dart';
+import '../services/connectivity_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/connectivity_scope.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
@@ -53,15 +55,37 @@ class PrivacyPolicyScreen extends StatelessWidget {
   ];
 
   Future<void> _messageOnSnapchat(BuildContext context) async {
+    final connectivity = ConnectivityScope.read(context);
+    await connectivity.refresh();
+    if (!connectivity.isOnline) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: AppColors.coral,
+            content: Text(
+              ConnectivityService.offlineMessage,
+              style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+            ),
+          ),
+        );
+      }
+      return;
+    }
+
     final deepLink = ContactConfig.snapchatDeepLinkUri;
     final webLink = ContactConfig.snapchatAddUri;
 
     var opened = false;
-    if (await canLaunchUrl(deepLink)) {
-      opened = await launchUrl(deepLink, mode: LaunchMode.externalApplication);
-    }
-    if (!opened && await canLaunchUrl(webLink)) {
-      opened = await launchUrl(webLink, mode: LaunchMode.externalApplication);
+    try {
+      if (await canLaunchUrl(deepLink)) {
+        opened = await launchUrl(deepLink, mode: LaunchMode.externalApplication);
+      }
+      if (!opened && await canLaunchUrl(webLink)) {
+        opened = await launchUrl(webLink, mode: LaunchMode.externalApplication);
+      }
+    } catch (_) {
+      opened = false;
     }
 
     if (!opened && context.mounted) {
@@ -70,7 +94,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           behavior: SnackBarBehavior.floating,
           backgroundColor: AppColors.coral,
           content: Text(
-            'تعذر فتح سناب شات. اسم الحساب: ${ContactConfig.snapchatUsername}',
+            'تعذر فتح سناب شات حالياً. تأكد من الاتصال أو افتح الحساب يدوياً: @${ContactConfig.snapchatUsername}',
             style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
           ),
         ),

@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../database/app_database.dart';
+import '../services/connectivity_service.dart';
 import 'supabase_config.dart';
 
 class SyncResult {
@@ -47,7 +48,15 @@ class SupabaseSyncService {
 
   SupabaseClient get _client => Supabase.instance.client;
 
-  Future<SyncResult> syncNow() async {
+  Future<SyncResult> syncNow({bool Function()? isOnline}) async {
+    final online = isOnline?.call() ?? true;
+    if (!online) {
+      return const SyncResult(
+        success: false,
+        message: ConnectivityService.offlineMessage,
+      );
+    }
+
     if (!await initialize()) {
       return const SyncResult(
         success: false,
@@ -69,9 +78,15 @@ class SupabaseSyncService {
       );
     } catch (error, stack) {
       debugPrint('Supabase sync failed: $error\n$stack');
+      final offlineLooking = error.toString().toLowerCase().contains('socket') ||
+          error.toString().toLowerCase().contains('network') ||
+          error.toString().toLowerCase().contains('failed host lookup') ||
+          error.toString().toLowerCase().contains('connection');
       return SyncResult(
         success: false,
-        message: 'فشلت المزامنة: $error',
+        message: offlineLooking
+            ? ConnectivityService.offlineMessage
+            : 'فشلت المزامنة. تحقق من الاتصال وحاول مرة أخرى.',
       );
     }
   }
