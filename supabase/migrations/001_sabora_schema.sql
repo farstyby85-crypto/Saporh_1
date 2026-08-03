@@ -78,8 +78,8 @@ create index if not exists idx_discussions_category on public.discussions(catego
 create index if not exists idx_posts_created on public.posts(created_at desc);
 create index if not exists idx_lessons_course on public.lessons(course_id);
 
--- Demo policies: allow anon read/write so the Flutter client can sync
--- without auth. Tighten these before production (use authenticated roles).
+-- Demo policies below are superseded by 002_production_rls.sql for production.
+-- Keep this file for fresh installs then always apply 002 before going live.
 alter table public.members enable row level security;
 alter table public.courses enable row level security;
 alter table public.lessons enable row level security;

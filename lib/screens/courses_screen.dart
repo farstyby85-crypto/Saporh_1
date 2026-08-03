@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -6,6 +7,7 @@ import '../data/sample_data.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../utils/platform_ui.dart';
+import '../widgets/async_error_view.dart';
 import '../widgets/common_widgets.dart';
 import 'course_detail_screen.dart';
 
@@ -20,6 +22,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
   String _selected = 'الكل';
   String _query = '';
   late Future<List<Course>> _future;
+  Timer? _searchDebounce;
 
   @override
   void didChangeDependencies() {
@@ -51,10 +54,20 @@ class _CoursesScreenState extends State<CoursesScreen> {
   }
 
   void _onSearch(String value) {
-    setState(() {
-      _query = value;
-      _future = _load();
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 280), () {
+      if (!mounted) return;
+      setState(() {
+        _query = value;
+        _future = _load();
+      });
     });
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
   }
 
   @override
@@ -117,6 +130,13 @@ class _CoursesScreenState extends State<CoursesScreen> {
         FutureBuilder<List<Course>>(
           future: _future,
           builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return SliverFillRemaining(
+                child: AsyncErrorView(
+                  onRetry: () => setState(() => _future = _load()),
+                ),
+              );
+            }
             if (!snapshot.hasData) {
               return const SliverFillRemaining(
                 child: Center(

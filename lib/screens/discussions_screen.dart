@@ -7,6 +7,7 @@ import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../utils/platform_ui.dart';
 import '../utils/validators.dart';
+import '../widgets/async_error_view.dart';
 import '../widgets/common_widgets.dart';
 import 'discussion_detail_screen.dart';
 
@@ -45,7 +46,11 @@ class _DiscussionsScreenState extends State<DiscussionsScreen> {
     final repo = AppScope.read(context);
     final user = await repo.getCurrentUser();
 
-    if (!mounted) return;
+    if (!mounted) {
+      titleController.dispose();
+      bodyController.dispose();
+      return;
+    }
     final created = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -107,13 +112,17 @@ class _DiscussionsScreenState extends State<DiscussionsScreen> {
                     if (!(formKey.currentState?.validate() ?? false)) {
                       return;
                     }
-                    await repo.createDiscussion(
-                      title: titleController.text,
-                      body: bodyController.text,
-                      category: _selected == 'الكل' ? 'عام' : _selected,
-                      author: user,
-                    );
-                    if (context.mounted) Navigator.pop(context, true);
+                    try {
+                      await repo.createDiscussion(
+                        title: titleController.text,
+                        body: bodyController.text,
+                        category: _selected == 'الكل' ? 'عام' : _selected,
+                        author: user,
+                      );
+                      if (context.mounted) Navigator.pop(context, true);
+                    } catch (_) {
+                      if (context.mounted) showAppErrorSnackBar(context);
+                    }
                   },
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.deepTeal,
@@ -129,7 +138,10 @@ class _DiscussionsScreenState extends State<DiscussionsScreen> {
           ),
         );
       },
-    );
+    ).whenComplete(() {
+      titleController.dispose();
+      bodyController.dispose();
+    });
 
     if (created == true && mounted) {
       setState(() => _future = _load());
@@ -206,6 +218,13 @@ class _DiscussionsScreenState extends State<DiscussionsScreen> {
           FutureBuilder<List<DiscussionTopic>>(
             future: _future,
             builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return SliverFillRemaining(
+                  child: AsyncErrorView(
+                    onRetry: () => setState(() => _future = _load()),
+                  ),
+                );
+              }
               if (!snapshot.hasData) {
                 return const SliverFillRemaining(
                   child: Center(

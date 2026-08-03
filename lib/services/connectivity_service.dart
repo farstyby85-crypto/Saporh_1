@@ -36,8 +36,11 @@ class ConnectivityService {
       final results = await _connectivity.checkConnectivity();
       _updateFrom(results);
     } catch (error, stack) {
-      debugPrint('Connectivity check failed: $error\n$stack');
-      _setOnline(true);
+      if (kDebugMode) {
+        debugPrint('Connectivity check failed: $error\n$stack');
+      }
+      // Fail closed: treat unknown connectivity as offline.
+      _setOnline(false);
     }
     return _online;
   }
