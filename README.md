@@ -69,25 +69,21 @@ flutter run \
 
 ## الخصوصية والدعم
 
-- **سياسة الخصوصية على الويب (مطلوبة لـ Apple وGoogle):**
-  https://farstyby85-crypto.github.io/Saporh_1/privacy/
+- **سياسة الخصوصية على الويب (جاهزة لـ Apple وGoogle):**
+  https://rawcdn.githack.com/farstyby85-crypto/Saporh_1/cursor/sabora-database-4f0b/docs/privacy/index.html
 - **الشروط والأحكام:**
-  https://farstyby85-crypto.github.io/Saporh_1/terms/
+  https://rawcdn.githack.com/farstyby85-crypto/Saporh_1/cursor/sabora-database-4f0b/docs/terms/index.html
+- الرابط المختصر بعد تفعيل Pages على `main`:
+  https://farstyby85-crypto.github.io/Saporh_1/privacy/
 - شاشة سياسة الخصوصية داخل التطبيق + زر فتح النسخة على الويب
-- زر **مراسلة على سناب شات** وسناب كود: `fmd268267` (Saporh)
+- سناب شات: `Saporh` · `@fmd268267`
 
-### تفعيل GitHub Pages (مرة واحدة)
+### تفعيل GitHub Pages (رابط دائم أجمل)
 
-1. GitHub → المستودع → **Settings** → **Pages**
-2. Source: **GitHub Actions**
-3. بعد الدمج على `main` يعمل workflow `Deploy legal pages` تلقائياً
-
-يمكن أيضاً النشر يدوياً من Actions → Deploy legal pages → Run workflow.
-
-```bash
-flutter analyze
-flutter test
-```
+1. ادمج الـ PR على `main`
+2. GitHub → المستودع → **Settings** → **Pages**
+3. Source: **GitHub Actions**
+4. شغّل workflow: **Deploy legal pages**
 
 ## وصف المتاجر
 
