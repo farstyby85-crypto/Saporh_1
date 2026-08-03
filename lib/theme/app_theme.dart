@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'app_colors.dart';
+
+abstract final class AppTheme {
+  static ThemeData light() {
+    final baseText = GoogleFonts.cairoTextTheme();
+    final colorScheme = ColorScheme.light(
+      primary: AppColors.deepTeal,
+      onPrimary: AppColors.white,
+      secondary: AppColors.amber,
+      onSecondary: AppColors.ink,
+      tertiary: AppColors.sky,
+      surface: AppColors.surface,
+      onSurface: AppColors.ink,
+      error: AppColors.coral,
+      outline: AppColors.inkFaint.withValues(alpha: 0.35),
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: AppColors.mintWash,
+      textTheme: baseText.apply(
+        bodyColor: AppColors.ink,
+        displayColor: AppColors.ink,
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        foregroundColor: AppColors.ink,
+        titleTextStyle: GoogleFonts.cairo(
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          color: AppColors.ink,
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.white.withValues(alpha: 0.94),
+        indicatorColor: AppColors.mint,
+        labelTextStyle: WidgetStatePropertyAll(
+          GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w600),
+        ),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: AppColors.deepTeal,
+        foregroundColor: AppColors.white,
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.mint,
+        selectedColor: AppColors.deepTeal,
+        labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+        side: BorderSide.none,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
+        ),
+        hintStyle: GoogleFonts.cairo(color: AppColors.inkFaint),
+      ),
+      dividerTheme: DividerThemeData(
+        color: AppColors.inkFaint.withValues(alpha: 0.2),
+        thickness: 1,
+      ),
+    );
+  }
+}

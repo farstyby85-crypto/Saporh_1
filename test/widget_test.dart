@@ -1,0 +1,53 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sabora/database/app_database.dart';
+import 'package:sabora/repositories/community_repository.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
+  tearDown(() async {
+    await AppDatabase.instance.close();
+  });
+
+  test('SQLite database seeds and persists community data', () async {
+    final db = AppDatabase.instance;
+    await db.init(inMemory: true);
+    final repo = CommunityRepository(database: db);
+
+    final courses = await repo.getCourses();
+    final user = await repo.getCurrentUser();
+    final posts = await repo.getFeedPosts();
+    final discussions = await repo.getDiscussions();
+    final lessons = await repo.getLessonsForCourse('c1');
+
+    expect(user.name, contains('فارس'));
+    expect(courses.length, greaterThanOrEqualTo(4));
+    expect(posts, isNotEmpty);
+    expect(discussions, isNotEmpty);
+    expect(lessons, isNotEmpty);
+
+    final before = posts.first.likes;
+    await repo.likePost(posts.first.id);
+    final liked = await repo.getFeedPosts();
+    expect(liked.first.likes, before + 1);
+
+    await repo.updateCourseProgress('c1', 0.8);
+    final course = await repo.getCourse('c1');
+    expect(course!.progress, closeTo(0.8, 0.001));
+
+    await repo.addReply(
+      discussionId: discussions.first.id,
+      authorName: user.name,
+      authorAvatar: user.avatarLabel,
+      body: 'رد تجريبي من الاختبار',
+    );
+    final replies = await repo.getReplies(discussions.first.id);
+    expect(replies.any((r) => r.body.contains('تجريبي')), isTrue);
+  });
+}
