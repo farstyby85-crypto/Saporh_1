@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabora/database/app_database.dart';
 import 'package:sabora/repositories/community_repository.dart';
+import 'package:sabora/sync/supabase_config.dart';
+import 'package:sabora/sync/supabase_sync_service.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -49,5 +51,16 @@ void main() {
     );
     final replies = await repo.getReplies(discussions.first.id);
     expect(replies.any((r) => r.body.contains('تجريبي')), isTrue);
+  });
+
+  test('Supabase sync reports missing config without crashing', () async {
+    final db = AppDatabase.instance;
+    await db.init(inMemory: true);
+    final sync = SupabaseSyncService(database: db);
+
+    expect(SupabaseConfig.isConfigured, isFalse);
+    final result = await sync.syncNow();
+    expect(result.success, isFalse);
+    expect(result.message, contains('Supabase'));
   });
 }

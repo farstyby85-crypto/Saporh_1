@@ -2,49 +2,49 @@
 
 منصة تعليمية تفاعلية مبنية بـ Flutter لمجتمع تعلّم عربي.
 
-## قاعدة البيانات
+## قواعد البيانات والمزامنة
 
-التطبيق مربوط بقاعدة **SQLite** المحلية عبر حزمة `sqflite`:
+| الطبقة | التقنية | الدور |
+|--------|---------|------|
+| محلية | **SQLite** (`sqflite`) | عمل دون اتصال، سرعة عالية |
+| سحابية | **PostgreSQL عبر Supabase** | مزامنة متعددة الأجهزة |
 
-- الملف: `sabora_community.db`
-- الجداول: `members`, `courses`, `lessons`, `posts`, `discussions`, `discussion_replies`
-- عند أول تشغيل تُزرع بيانات أولية للمجتمع والدورات
-- العمليات (إعجاب، رد، سؤال جديد، تقدّم الدورة) تُحفظ مباشرة في القاعدة
+### إعداد Supabase
 
-هذا الخيار مناسب لتطبيق تعليمي مجتمعي يعمل دون اتصال، مع نموذج بيانات علائقي واضح يمكن لاحقاً مزامنته مع خادم PostgreSQL/Supabase.
+1. أنشئ مشروعاً على [supabase.com](https://supabase.com)
+2. نفّذ ملف المخطط: `supabase/migrations/001_sabora_schema.sql` من SQL Editor
+3. انسخ Project URL و anon key إلى `.env`:
+
+```bash
+cp .env.example .env
+# عدّل القيم داخل .env
+```
+
+أو شغّل مباشرة:
+
+```bash
+flutter run \
+  --dart-define=SUPABASE_URL=https://xxxx.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=eyJhbGciOi...
+```
+
+4. من شاشة **حسابي** اضغط **مزامنة الآن** لرفع/سحب البيانات بين SQLite و PostgreSQL.
+
+### الجداول
+
+`members`, `courses`, `lessons`, `posts`, `discussions`, `discussion_replies`
 
 ## المزايا
 
-- واجهة عربية بالكامل مع دعم RTL
-- الرئيسية: متابعة التعلّم ونشاط المجتمع من قاعدة البيانات
-- الدورات: تصفح المسارات ومتابعة التقدّم المحفوظ
-- النقاشات: أسئلة وأجوبة مع حفظ الردود
-- الملف الشخصي: النقاط والدورات الحالية من SQLite
+- واجهة عربية RTL
+- دورات ونقاشات ومجتمع محفوظة محلياً
+- مزامنة ثنائية الاتجاه مع Supabase عند توفر المفاتيح
 
 ## التشغيل
 
 ```bash
 flutter pub get
 flutter run
-```
-
-للتحليل والاختبارات:
-
-```bash
 flutter analyze
 flutter test
-```
-
-## الهيكل
-
-```
-lib/
-  main.dart
-  database/          # تهيئة SQLite والمخطط
-  repositories/      # طبقة الوصول للبيانات
-  models/
-  data/              # بذور البيانات الأولية
-  screens/
-  widgets/
-  theme/
 ```

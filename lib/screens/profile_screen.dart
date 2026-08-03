@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../app_scope.dart';
 import '../models/models.dart';
+import '../sync/supabase_config.dart';
 import '../theme/app_colors.dart';
 import '../widgets/common_widgets.dart';
 
@@ -158,6 +159,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
             ),
             const SliverToBoxAdapter(
+              child: SectionHeader(title: 'المزامنة السحابية'),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              sliver: SliverToBoxAdapter(
+                child: _SyncPanel(onSynced: () {
+                  setState(() => _future = _load());
+                }),
+              ),
+            ),
+            const SliverToBoxAdapter(
               child: SectionHeader(title: 'إعدادات سريعة'),
             ),
             SliverPadding(
@@ -166,14 +178,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: const [
                   _SettingsTile(
                     icon: Icons.storage_rounded,
-                    title: 'قاعدة البيانات',
+                    title: 'قاعدة محلية',
                     subtitle: 'SQLite · sabora_community.db',
                   ),
                   SizedBox(height: 10),
                   _SettingsTile(
-                    icon: Icons.notifications_none_rounded,
-                    title: 'التنبيهات',
-                    subtitle: 'تذكير بالدروس والردود',
+                    icon: Icons.cloud_outlined,
+                    title: 'قاعدة سحابية',
+                    subtitle: 'PostgreSQL عبر Supabase',
                   ),
                   SizedBox(height: 10),
                   _SettingsTile(
@@ -277,6 +289,115 @@ class _SettingsTile extends StatelessWidget {
             ),
           ),
           const Icon(Icons.chevron_left_rounded, color: AppColors.inkFaint),
+        ],
+      ),
+    );
+  }
+}
+
+class _SyncPanel extends StatefulWidget {
+  const _SyncPanel({required this.onSynced});
+
+  final VoidCallback onSynced;
+
+  @override
+  State<_SyncPanel> createState() => _SyncPanelState();
+}
+
+class _SyncPanelState extends State<_SyncPanel> {
+  bool _syncing = false;
+  String? _lastSync;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadLastSync();
+  }
+
+  Future<void> _loadLastSync() async {
+    final value = await AppScope.syncRead(context).lastSyncAt();
+    if (!mounted) return;
+    setState(() => _lastSync = value);
+  }
+
+  Future<void> _sync() async {
+    setState(() => _syncing = true);
+    final sync = AppScope.syncRead(context);
+    final result = await sync.syncNow();
+    if (!mounted) return;
+    setState(() => _syncing = false);
+    await _loadLastSync();
+    if (!mounted) return;
+    widget.onSynced();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor:
+            result.success ? AppColors.deepTeal : AppColors.coral,
+        content: Text(
+          result.success
+              ? '${result.message}\nرفع: ${result.pushed} · سحب: ${result.pulled}'
+              : result.message,
+          style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final configured = SupabaseConfig.isConfigured;
+
+    return SoftPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            configured
+                ? 'Supabase جاهز للمزامنة مع PostgreSQL'
+                : 'أضف مفاتيح Supabase في .env أو عبر --dart-define',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.w700,
+              color: AppColors.inkMuted,
+            ),
+          ),
+          if (_lastSync != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              'آخر مزامنة: $_lastSync',
+              style: GoogleFonts.cairo(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.inkFaint,
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _syncing ? null : _sync,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.deepTeal,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            icon: _syncing
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.sync_rounded),
+            label: Text(
+              _syncing ? 'جاري المزامنة...' : 'مزامنة الآن',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+            ),
+          ),
         ],
       ),
     );

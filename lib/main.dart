@@ -5,28 +5,45 @@ import 'app_scope.dart';
 import 'database/app_database.dart';
 import 'repositories/community_repository.dart';
 import 'screens/onboarding_screen.dart';
-import 'theme/app_colors.dart';
+import 'sync/supabase_config.dart';
+import 'sync/supabase_sync_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await SupabaseConfig.loadEnv();
+
   final database = AppDatabase.instance;
   await database.init();
-  final repository = CommunityRepository(database: database);
 
-  runApp(SaboraApp(repository: repository));
+  final repository = CommunityRepository(database: database);
+  final syncService = SupabaseSyncService(database: database);
+  await syncService.initialize();
+
+  runApp(
+    SaboraApp(
+      repository: repository,
+      syncService: syncService,
+    ),
+  );
 }
 
 class SaboraApp extends StatelessWidget {
-  const SaboraApp({super.key, required this.repository});
+  const SaboraApp({
+    super.key,
+    required this.repository,
+    required this.syncService,
+  });
 
   final CommunityRepository repository;
+  final SupabaseSyncService syncService;
 
   @override
   Widget build(BuildContext context) {
     return AppScope(
       repository: repository,
+      syncService: syncService,
       child: MaterialApp(
         title: 'صبورا',
         debugShowCheckedModeBanner: false,
@@ -48,23 +65,6 @@ class SaboraApp extends StatelessWidget {
           );
         },
         home: const OnboardingScreen(),
-      ),
-    );
-  }
-}
-
-/// Shown while the database is opening (used by tests/helpers if needed).
-class DatabaseLoadingScreen extends StatelessWidget {
-  const DatabaseLoadingScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(
-        backgroundColor: AppColors.mintWash,
-        body: Center(
-          child: CircularProgressIndicator(color: AppColors.deepTeal),
-        ),
       ),
     );
   }

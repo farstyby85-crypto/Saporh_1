@@ -36,8 +36,9 @@ class AppDatabase {
     final path = inMemory ? inMemoryDatabasePath : await _resolvePath();
     _db = await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -165,6 +166,24 @@ class AppDatabase {
     await db.execute(
       'CREATE INDEX idx_posts_created ON posts(created_at DESC)',
     );
+
+    await db.execute('''
+      CREATE TABLE sync_state (
+        key TEXT PRIMARY KEY NOT NULL,
+        value TEXT NOT NULL
+      )
+    ''');
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS sync_state (
+          key TEXT PRIMARY KEY NOT NULL,
+          value TEXT NOT NULL
+        )
+      ''');
+    }
   }
 
   Future<void> _seedIfEmpty() async {
