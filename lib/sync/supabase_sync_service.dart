@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -21,15 +23,30 @@ class SyncResult {
 }
 
 /// Bidirectional sync between local SQLite and Supabase (PostgreSQL).
+///
+/// Write sync and Realtime require an authenticated JWT session so RLS
+/// policies using `auth.uid()` succeed. The anon key alone is not enough.
 class SupabaseSyncService {
   SupabaseSyncService({AppDatabase? database})
       : _database = database ?? AppDatabase.instance;
 
   final AppDatabase _database;
   bool _initialized = false;
+  RealtimeChannel? _realtimeChannel;
+  VoidCallback? onRealtimeChange;
+
+  static const authRequiredMessage =
+      'سجّل الدخول أولاً لإرسال JWT مع طلبات المزامنة الكتابية والبث المباشر.';
 
   bool get isConfigured => SupabaseConfig.isConfigured;
   bool get isReady => _initialized && isConfigured;
+
+  bool get hasJwtSession {
+    if (!isReady) return false;
+    return _client.auth.currentSession != null;
+  }
+
+  String? get currentUserId => _client.auth.currentUser?.id;
 
   Future<bool> initialize() async {
     if (!SupabaseConfig.isConfigured) {
@@ -43,10 +60,130 @@ class SupabaseSyncService {
       publishableKey: SupabaseConfig.anonKey,
     );
     _initialized = true;
+
+    // Restore Realtime if a persisted session already exists.
+    if (hasJwtSession) {
+      await startRealtime();
+    }
     return true;
   }
 
   SupabaseClient get _client => Supabase.instance.client;
+
+  /// Called after sign-in / sign-up: link local profile + open Realtime with JWT.
+  Future<void> onAuthenticated() async {
+    if (!isReady) return;
+    await linkLocalProfileToAuthUser();
+    await startRealtime();
+  }
+
+  Future<void> linkLocalProfileToAuthUser() async {
+    final user = _client.auth.currentUser;
+    if (user == null) return;
+
+    final authId = user.id;
+    final metaName = user.userMetadata?['full_name'] as String?;
+    final emailLocal = user.email?.split('@').first;
+    final displayName = (metaName != null && metaName.trim().isNotEmpty)
+        ? metaName.trim()
+        : (emailLocal != null && emailLocal.isNotEmpty ? emailLocal : 'متعلّم سبوره');
+    final avatar =
+        displayName.isNotEmpty ? String.fromCharCodes(displayName.runes.take(1)) : 'م';
+
+    final current = await _database.db.query(
+      'members',
+      where: 'is_current = ?',
+      whereArgs: [1],
+      limit: 1,
+    );
+
+    if (current.isEmpty) {
+      await _database.db.insert('members', {
+        'id': authId,
+        'name': displayName,
+        'role': 'متعلّم',
+        'avatar_label': avatar,
+        'points': 0,
+        'is_current': 1,
+        'auth_user_id': authId,
+      });
+      return;
+    }
+
+    final localId = current.first['id']! as String;
+    await _database.db.update(
+      'members',
+      {
+        'auth_user_id': authId,
+        if (metaName != null && metaName.trim().isNotEmpty) 'name': displayName,
+      },
+      where: 'id = ?',
+      whereArgs: [localId],
+    );
+
+    // Claim local content authored by the current member for JWT-backed RLS.
+    await _database.db.update(
+      'posts',
+      {'owner_id': authId},
+      where: 'author_id = ? AND (owner_id IS NULL OR owner_id = ?)',
+      whereArgs: [localId, authId],
+    );
+    await _database.db.update(
+      'discussions',
+      {'owner_id': authId},
+      where: 'author_id = ? AND (owner_id IS NULL OR owner_id = ?)',
+      whereArgs: [localId, authId],
+    );
+    await _database.db.update(
+      'discussion_replies',
+      {'owner_id': authId},
+      where: 'owner_id IS NULL AND author_name = ?',
+      whereArgs: [current.first['name']],
+    );
+  }
+
+  /// Opens a Realtime websocket; Supabase attaches the current JWT automatically.
+  Future<void> startRealtime() async {
+    if (!isReady || !hasJwtSession) return;
+
+    await stopRealtime();
+
+    final channel = _client.channel('sabora-community');
+    void notify() => onRealtimeChange?.call();
+
+    channel
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'posts',
+          callback: (_) => notify(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'discussions',
+          callback: (_) => notify(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'discussion_replies',
+          callback: (_) => notify(),
+        )
+        .subscribe();
+
+    _realtimeChannel = channel;
+    if (kDebugMode) {
+      debugPrint('Realtime subscribed with JWT session');
+    }
+  }
+
+  Future<void> stopRealtime() async {
+    final channel = _realtimeChannel;
+    if (channel == null) return;
+    await _client.removeChannel(channel);
+    _realtimeChannel = null;
+  }
 
   Future<SyncResult> syncNow({bool Function()? isOnline}) async {
     final online = isOnline?.call() ?? true;
@@ -65,14 +202,36 @@ class SupabaseSyncService {
       );
     }
 
+    // Pulls can work as anon (public SELECT). Writes + realtime need JWT.
+    if (!hasJwtSession) {
+      try {
+        final pulled = await _pullCatalogAndPublicContent();
+        return SyncResult(
+          success: false,
+          message: authRequiredMessage,
+          pulled: pulled,
+        );
+      } catch (error, stack) {
+        if (kDebugMode) {
+          debugPrint('Anon pull failed: $error\n$stack');
+        }
+        return const SyncResult(
+          success: false,
+          message: authRequiredMessage,
+        );
+      }
+    }
+
     try {
-      final pushed = await _pushAll();
+      await linkLocalProfileToAuthUser();
+      final pushed = await _pushOwnedContent();
       final pulled = await _pullAll();
-      await _setLastSync(DateTime.now().toIso8601String());
+      await startRealtime();
+      await _setLastSync(DateTime.now().toUtc().toIso8601String());
 
       return SyncResult(
         success: true,
-        message: 'تمت المزامنة مع PostgreSQL/Supabase',
+        message: 'تمت المزامنة مع JWT (auth.uid) + PostgreSQL/Supabase',
         pushed: pushed,
         pulled: pulled,
       );
@@ -80,15 +239,22 @@ class SupabaseSyncService {
       if (kDebugMode) {
         debugPrint('Supabase sync failed: $error\n$stack');
       }
-      final offlineLooking = error.toString().toLowerCase().contains('socket') ||
-          error.toString().toLowerCase().contains('network') ||
-          error.toString().toLowerCase().contains('failed host lookup') ||
-          error.toString().toLowerCase().contains('connection');
+      final text = error.toString().toLowerCase();
+      final offlineLooking = text.contains('socket') ||
+          text.contains('network') ||
+          text.contains('failed host lookup') ||
+          text.contains('connection');
+      final rlsLooking = text.contains('row-level security') ||
+          text.contains('42501') ||
+          text.contains('permission denied') ||
+          text.contains('jwt');
       return SyncResult(
         success: false,
         message: offlineLooking
             ? ConnectivityService.offlineMessage
-            : 'فشلت المزامنة. تحقق من الاتصال وحاول مرة أخرى.',
+            : rlsLooking
+                ? 'رفضت سياسات RLS الكتابة. تأكد من تسجيل الدخول وتشغيل 003_auth_uid_rls.sql'
+                : 'فشلت المزامنة. تحقق من الاتصال وحاول مرة أخرى.',
       );
     }
   }
@@ -112,59 +278,73 @@ class SupabaseSyncService {
     );
   }
 
-  Future<int> _pushAll() async {
+  Future<int> _pushOwnedContent() async {
+    final uid = currentUserId;
+    if (uid == null) return 0;
+
     var count = 0;
+
+    final members = await _database.db.query(
+      'members',
+      where: 'auth_user_id = ? OR is_current = ?',
+      whereArgs: [uid, 1],
+    );
     count += await _upsertTable(
       'members',
-      await _database.db.query('members'),
-      _mapMember,
+      members.map((row) => _mapMember(row, uid)).toList(),
     );
-    count += await _upsertTable(
-      'courses',
-      await _database.db.query('courses'),
-      _mapCourse,
-    );
-    count += await _upsertTable(
-      'lessons',
-      await _database.db.query('lessons'),
-      _mapLesson,
+
+    final posts = await _database.db.query(
+      'posts',
+      where: 'owner_id = ?',
+      whereArgs: [uid],
     );
     count += await _upsertTable(
       'posts',
-      await _database.db.query('posts'),
-      _mapPost,
+      posts.map((row) => _mapPost(row, uid)).toList(),
+    );
+
+    final discussions = await _database.db.query(
+      'discussions',
+      where: 'owner_id = ?',
+      whereArgs: [uid],
     );
     count += await _upsertTable(
       'discussions',
-      await _database.db.query('discussions'),
-      _mapDiscussion,
+      discussions.map((row) => _mapDiscussion(row, uid)).toList(),
+    );
+
+    final replies = await _database.db.query(
+      'discussion_replies',
+      where: 'owner_id = ?',
+      whereArgs: [uid],
     );
     count += await _upsertTable(
       'discussion_replies',
-      await _database.db.query('discussion_replies'),
-      _mapReply,
+      replies.map((row) => _mapReply(row, uid)).toList(),
     );
+
     return count;
   }
 
-  Future<int> _pullAll() async {
+  Future<int> _pullCatalogAndPublicContent() async {
     var count = 0;
-    count += await _pullTable('members', _writeMember);
     count += await _pullTable('courses', _writeCourse);
     count += await _pullTable('lessons', _writeLesson);
+    count += await _pullTable('members', _writeMember);
     count += await _pullTable('posts', _writePost);
     count += await _pullTable('discussions', _writeDiscussion);
     count += await _pullTable('discussion_replies', _writeReply);
     return count;
   }
 
+  Future<int> _pullAll() => _pullCatalogAndPublicContent();
+
   Future<int> _upsertTable(
     String table,
-    List<Map<String, Object?>> rows,
-    Map<String, dynamic> Function(Map<String, Object?>) mapper,
+    List<Map<String, dynamic>> payload,
   ) async {
-    if (rows.isEmpty) return 0;
-    final payload = rows.map(mapper).toList();
+    if (payload.isEmpty) return 0;
     await _client.from(table).upsert(payload);
     return payload.length;
   }
@@ -180,41 +360,18 @@ class SupabaseSyncService {
     return rows.length;
   }
 
-  Map<String, dynamic> _mapMember(Map<String, Object?> row) => {
+  Map<String, dynamic> _mapMember(Map<String, Object?> row, String uid) => {
         'id': row['id'],
         'name': row['name'],
         'role': row['role'],
         'avatar_label': row['avatar_label'],
         'points': row['points'],
         'is_current': (row['is_current'] as int? ?? 0) == 1,
+        'auth_user_id': uid,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
 
-  Map<String, dynamic> _mapCourse(Map<String, Object?> row) => {
-        'id': row['id'],
-        'title': row['title'],
-        'subtitle': row['subtitle'],
-        'category': row['category'],
-        'instructor': row['instructor'],
-        'lessons_count': row['lessons_count'],
-        'duration_hours': row['duration_hours'],
-        'learners': row['learners'],
-        'progress': row['progress'],
-        'accent': row['accent'],
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      };
-
-  Map<String, dynamic> _mapLesson(Map<String, Object?> row) => {
-        'id': row['id'],
-        'course_id': row['course_id'],
-        'title': row['title'],
-        'minutes': row['minutes'],
-        'completed': (row['completed'] as int? ?? 0) == 1,
-        'sort_order': row['sort_order'],
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      };
-
-  Map<String, dynamic> _mapPost(Map<String, Object?> row) => {
+  Map<String, dynamic> _mapPost(Map<String, Object?> row, String uid) => {
         'id': row['id'],
         'author_id': row['author_id'],
         'content': row['content'],
@@ -223,10 +380,11 @@ class SupabaseSyncService {
         'comments': row['comments'],
         'tag': row['tag'],
         'created_at': row['created_at'],
+        'owner_id': uid,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
 
-  Map<String, dynamic> _mapDiscussion(Map<String, Object?> row) => {
+  Map<String, dynamic> _mapDiscussion(Map<String, Object?> row, String uid) => {
         'id': row['id'],
         'title': row['title'],
         'body': row['body'],
@@ -237,16 +395,18 @@ class SupabaseSyncService {
         'time_ago': row['time_ago'],
         'answered': (row['answered'] as int? ?? 0) == 1,
         'created_at': row['created_at'],
+        'owner_id': uid,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
 
-  Map<String, dynamic> _mapReply(Map<String, Object?> row) => {
+  Map<String, dynamic> _mapReply(Map<String, Object?> row, String uid) => {
         'id': row['id'],
         'discussion_id': row['discussion_id'],
         'author_name': row['author_name'],
         'author_avatar': row['author_avatar'],
         'body': row['body'],
         'created_at': row['created_at'],
+        'owner_id': uid,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
 
@@ -260,6 +420,7 @@ class SupabaseSyncService {
         'avatar_label': row['avatar_label'],
         'points': row['points'] ?? 0,
         'is_current': (row['is_current'] == true) ? 1 : 0,
+        'auth_user_id': row['auth_user_id'],
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
@@ -311,6 +472,7 @@ class SupabaseSyncService {
         'comments': row['comments'] ?? 0,
         'tag': row['tag'] ?? '',
         'created_at': row['created_at'] ?? 0,
+        'owner_id': row['owner_id'],
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
@@ -330,6 +492,7 @@ class SupabaseSyncService {
         'time_ago': row['time_ago'] ?? '',
         'answered': (row['answered'] == true) ? 1 : 0,
         'created_at': row['created_at'] ?? 0,
+        'owner_id': row['owner_id'],
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
@@ -345,6 +508,7 @@ class SupabaseSyncService {
         'author_avatar': row['author_avatar'],
         'body': row['body'],
         'created_at': row['created_at'] ?? 0,
+        'owner_id': row['owner_id'],
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );

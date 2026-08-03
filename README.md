@@ -38,8 +38,12 @@ flutter build ipa           # يحتاج macOS + Xcode + حساب Apple
 ### إعداد Supabase
 
 1. أنشئ مشروعاً على [supabase.com](https://supabase.com)
-2. نفّذ ملف المخطط: `supabase/migrations/001_sabora_schema.sql` من SQL Editor
-3. انسخ Project URL و anon key إلى `.env`:
+2. نفّذ ملفات المخطط بالترتيب من SQL Editor:
+   - `supabase/migrations/001_sabora_schema.sql`
+   - `supabase/migrations/002_production_rls.sql`
+   - `supabase/migrations/003_auth_uid_rls.sql` (**مطلوب** للمزامنة الكتابية و Realtime مع `auth.uid()`)
+3. في Supabase Authentication فعّل Email/Password
+4. انسخ Project URL و anon key إلى `.env`:
 
 ```bash
 cp .env.example .env
@@ -54,7 +58,16 @@ flutter run \
   --dart-define=SUPABASE_ANON_KEY=eyJhbGciOi...
 ```
 
-4. من شاشة **حسابي** اضغط **مزامنة الآن** لرفع/سحب البيانات بين SQLite و PostgreSQL.
+5. من شاشة **حسابي**: سجّل الدخول ثم **مزامنة الآن** — العميل يرسل JWT تلقائياً مع REST وWebSocket.
+
+### سياسات RLS (مختصر)
+
+| العملية | الشرط |
+|---------|--------|
+| SELECT | قراءة عامة للكتالوج والمجتمع |
+| INSERT / UPDATE / DELETE | `owner_id = auth.uid()` أو `auth_user_id = auth.uid()` |
+
+بدون JWT يُعامل الطلب كـ `anon` وتفشل الكتابة.
 
 ### الجداول
 
@@ -64,14 +77,15 @@ flutter run \
 
 - واجهة عربية RTL متكيّفة مع الآيفون والأندرويد
 - دورات ونقاشات ومجتمع محفوظة محلياً
-- مزامنة ثنائية الاتجاه مع Supabase عند توفر المفاتيح
+- مزامنة ثنائية الاتجاه مع Supabase عند تسجيل الدخول (JWT + RLS)
+- بث مباشر Realtime للمناقشات والمنشورات بعد المصادقة
 - هواتف: شريط تنقل سفلي · أجهزة لوحية: شريط جانبي
 
 ## الخصوصية والدعم
 
 - **سياسة الخصوصية (Production):** https://farstyby85-crypto.github.io/Saporh_1/privacy/
 - **الشروط والأحكام:** https://farstyby85-crypto.github.io/Saporh_1/terms/
-- نفّذ أيضاً `supabase/migrations/002_production_rls.sql` قبل الإطلاق السحابي
+- نفّذ أيضاً `002_production_rls.sql` ثم `003_auth_uid_rls.sql` قبل الإطلاق السحابي
 - سناب شات: `Saporh` · `@fmd268267`
 
 ### تفعيل GitHub Pages

@@ -36,7 +36,7 @@ class AppDatabase {
     final path = inMemory ? inMemoryDatabasePath : await _resolvePath();
     _db = await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
       onConfigure: (db) async {
@@ -84,7 +84,8 @@ class AppDatabase {
         role TEXT NOT NULL,
         avatar_label TEXT NOT NULL,
         points INTEGER NOT NULL DEFAULT 0,
-        is_current INTEGER NOT NULL DEFAULT 0
+        is_current INTEGER NOT NULL DEFAULT 0,
+        auth_user_id TEXT
       )
     ''');
 
@@ -125,6 +126,7 @@ class AppDatabase {
         comments INTEGER NOT NULL DEFAULT 0,
         tag TEXT NOT NULL,
         created_at INTEGER NOT NULL,
+        owner_id TEXT,
         FOREIGN KEY (author_id) REFERENCES members(id) ON DELETE CASCADE
       )
     ''');
@@ -141,6 +143,7 @@ class AppDatabase {
         time_ago TEXT NOT NULL,
         answered INTEGER NOT NULL DEFAULT 0,
         created_at INTEGER NOT NULL,
+        owner_id TEXT,
         FOREIGN KEY (author_id) REFERENCES members(id) ON DELETE CASCADE
       )
     ''');
@@ -153,6 +156,7 @@ class AppDatabase {
         author_avatar TEXT NOT NULL,
         body TEXT NOT NULL,
         created_at INTEGER NOT NULL,
+        owner_id TEXT,
         FOREIGN KEY (discussion_id) REFERENCES discussions(id) ON DELETE CASCADE
       )
     ''');
@@ -183,6 +187,14 @@ class AppDatabase {
           value TEXT NOT NULL
         )
       ''');
+    }
+    if (oldVersion < 3) {
+      await db.execute('ALTER TABLE members ADD COLUMN auth_user_id TEXT');
+      await db.execute('ALTER TABLE posts ADD COLUMN owner_id TEXT');
+      await db.execute('ALTER TABLE discussions ADD COLUMN owner_id TEXT');
+      await db.execute(
+        'ALTER TABLE discussion_replies ADD COLUMN owner_id TEXT',
+      );
     }
   }
 

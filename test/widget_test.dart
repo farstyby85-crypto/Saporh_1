@@ -54,7 +54,7 @@ void main() {
     expect(replies.any((r) => r.body.contains('تجريبي')), isTrue);
   });
 
-  test('Supabase sync reports missing config without crashing', () async {
+  test('Supabase sync requires auth JWT for write sync message', () async {
     final db = AppDatabase.instance;
     await db.init(inMemory: true);
     final sync = SupabaseSyncService(database: db);
@@ -69,6 +69,8 @@ void main() {
     expect(AppValidators.email(null), 'يرجى إدخال البريد الإلكتروني');
     expect(AppValidators.email('bad-email'), 'يرجى إدخال بريد إلكتروني صالح');
     expect(AppValidators.email('user@sabora.app'), isNull);
+    expect(AppValidators.password('123'), contains('6'));
+    expect(AppValidators.password('secret1'), isNull);
     expect(
       AppValidators.discussionTitle('abc'),
       'يرجى إدخال عنوان السؤال بحد أدنى 5 أحرف',
@@ -84,5 +86,12 @@ void main() {
     final result = await sync.syncNow(isOnline: () => false);
     expect(result.success, isFalse);
     expect(result.message, contains('لا يوجد اتصال بالإنترنت'));
+  });
+
+  test('Auth required message constant is Arabic and actionable', () {
+    expect(
+      SupabaseSyncService.authRequiredMessage,
+      contains('JWT'),
+    );
   });
 }
