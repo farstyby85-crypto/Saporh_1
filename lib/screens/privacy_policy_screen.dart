@@ -9,6 +9,7 @@ import '../services/connectivity_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/connectivity_scope.dart';
+import '../widgets/snapchat_contact_card.dart';
 import 'terms_of_service_screen.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
@@ -175,13 +176,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
                           height: 1.55,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'الحساب: @${ContactConfig.snapchatUsername}',
-                        style: GoogleFonts.cairo(
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.deepTeal,
-                        ),
+                      const SizedBox(height: 14),
+                      SnapchatContactCard(
+                        onTap: () => _messageOnSnapchat(context),
                       ),
                       const SizedBox(height: 14),
                       OutlinedButton(

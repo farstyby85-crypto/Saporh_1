@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../utils/platform_ui.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/connectivity_scope.dart';
+import '../widgets/snapchat_contact_card.dart';
 import 'privacy_policy_screen.dart';
 import 'terms_of_service_screen.dart';
 
@@ -161,47 +162,55 @@ class SettingsScreen extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
               sliver: SliverToBoxAdapter(
-                child: SoftPanel(
-                  onTap: () => _open(context, const PrivacyPolicyScreen()),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: AppColors.snapchat,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(Icons.chat_bubble_rounded),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'مراسلة سناب شات',
-                              style: GoogleFonts.cairo(
-                                fontWeight: FontWeight.w800,
-                              ),
+                child: Column(
+                  children: [
+                    SnapchatContactCard(
+                      onTap: () => _open(context, const PrivacyPolicyScreen()),
+                    ),
+                    const SizedBox(height: 12),
+                    SoftPanel(
+                      onTap: () => _open(context, const PrivacyPolicyScreen()),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: AppColors.snapchat,
+                              borderRadius: BorderRadius.circular(14),
                             ),
-                            Text(
-                              '@${ContactConfig.snapchatUsername}',
-                              style: GoogleFonts.cairo(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.inkFaint,
-                              ),
+                            child: const Icon(Icons.chat_bubble_rounded),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'مراسلة سناب شات',
+                                  style: GoogleFonts.cairo(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                Text(
+                                  '${ContactConfig.displayName} · @${ContactConfig.snapchatUsername}',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.inkFaint,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                          const Icon(
+                            Icons.chevron_left_rounded,
+                            color: AppColors.inkFaint,
+                          ),
+                        ],
                       ),
-                      const Icon(
-                        Icons.chevron_left_rounded,
-                        color: AppColors.inkFaint,
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),

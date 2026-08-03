@@ -74,6 +74,8 @@ flutter:
     - .env.example
     - assets/images/saboora_logo.png
     - assets/branding/app_logo.png
+    - assets/branding/snapcode_fmd268267.png
+    - assets/branding/snapchat_card.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

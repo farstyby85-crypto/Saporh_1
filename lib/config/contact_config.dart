@@ -1,8 +1,17 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-/// Public contact channels for صبورا.
+/// Public contact channels for سبوره / Saporh.
 class ContactConfig {
   const ContactConfig._();
+
+  /// Display name shown on Snapchat.
+  static const displayName = 'Saporh';
+
+  /// Snapcode image asset (scan to add).
+  static const snapcodeAsset = 'assets/branding/snapcode_fmd268267.png';
+
+  /// Yellow share-style card with snapcode + username.
+  static const snapchatCardAsset = 'assets/branding/snapchat_card.png';
 
   /// Snapchat username for privacy/support messaging.
   /// Override with `--dart-define=SNAPCHAT_USERNAME=your_snap` or `.env`.
