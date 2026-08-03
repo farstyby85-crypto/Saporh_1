@@ -45,19 +45,21 @@ class SupabaseConfig {
   static Future<void> loadEnv() async {
     final chunks = <String>[];
 
-    Future<void> tryAdd(String name) async {
-      final content = await _readEnvContent(name);
+    Future<void> tryAdd(String name, {required bool allowAsset}) async {
+      final content = await _readEnvContent(name, allowAsset: allowAsset);
       if (content != null && content.trim().isNotEmpty) {
         chunks.add(content);
       }
     }
 
-    await tryAdd('.env.local');
-    await tryAdd('.env');
+    // Host filesystem first (desktop / CI). On web these are skipped.
+    await tryAdd('.env.local', allowAsset: false);
+    await tryAdd('.env', allowAsset: false);
 
     if (!kReleaseMode) {
-      await tryAdd('.env.local.example');
-      await tryAdd('.env.example');
+      // Only files declared under pubspec.yaml assets
+      await tryAdd('.env.local.example', allowAsset: true);
+      await tryAdd('.env.example', allowAsset: true);
     }
 
     if (chunks.isEmpty) {
@@ -76,7 +78,10 @@ class SupabaseConfig {
     }
   }
 
-  static Future<String?> _readEnvContent(String name) async {
+  static Future<String?> _readEnvContent(
+    String name, {
+    required bool allowAsset,
+  }) async {
     if (!kIsWeb) {
       try {
         final file = File(name);
@@ -89,6 +94,8 @@ class SupabaseConfig {
         }
       }
     }
+
+    if (!allowAsset) return null;
 
     try {
       return await rootBundle.loadString(name);

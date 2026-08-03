@@ -60,3 +60,8 @@ local.properties
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Node / Supabase CLI
+node_modules/
+supabase/.temp/
+package-lock.json
