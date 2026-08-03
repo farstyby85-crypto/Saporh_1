@@ -15,7 +15,7 @@ class ContactConfig {
     } catch (_) {
       // dotenv may be uninitialized in tests
     }
-    return 'sabora.app';
+    return 'fmd268267';
   }
 
   static Uri get snapchatAddUri =>
