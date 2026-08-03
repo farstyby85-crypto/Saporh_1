@@ -1,4 +1,5 @@
 storePassword=YOUR_STORE_PASSWORD
 keyPassword=YOUR_KEY_PASSWORD
 keyAlias=sabora
+# Path relative to android/app/ (preferred) or android/
 storeFile=sabora-release.keystore

@@ -43,6 +43,7 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.5
   sqflite_common_ffi_web: ^1.0.1+1
+  # Supabase: Auth (JWT) + Postgres + Realtime
   supabase_flutter: ^2.15.4
   flutter_dotenv: ^6.0.1
   url_launcher: ^6.3.2
@@ -72,6 +73,7 @@ flutter:
 
   assets:
     - .env.example
+    - .env.local.example
     - assets/images/saboora_logo.png
     - assets/branding/app_logo.png
     - assets/branding/snapcode_fmd268267.png

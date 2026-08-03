@@ -1,7 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-/// Reads Supabase credentials from `--dart-define` or `.env`.
+/// Reads Supabase credentials from `--dart-define`, `.env.local`, or `.env`.
+///
+/// Get values from Supabase → Project Settings → API:
+/// - Project URL → [url]
+/// - anon public → [anonKey]
 class SupabaseConfig {
   const SupabaseConfig._();
 
@@ -34,26 +41,59 @@ class SupabaseConfig {
         !k.contains('YOUR_SUPABASE_ANON_KEY');
   }
 
+  /// Load order (first value wins): `.env.local` → `.env` → examples (debug only).
   static Future<void> loadEnv() async {
-    try {
-      await dotenv.load(fileName: '.env', isOptional: true);
-    } catch (error) {
-      if (kDebugMode) {
-        debugPrint('Optional .env skipped: $error');
+    final chunks = <String>[];
+
+    Future<void> tryAdd(String name) async {
+      final content = await _readEnvContent(name);
+      if (content != null && content.trim().isNotEmpty) {
+        chunks.add(content);
       }
     }
 
-    // Never load .env.example in release — avoids baking template/secrets into UX.
-    if (kReleaseMode) return;
-    if (url.isNotEmpty && anonKey.isNotEmpty) return;
+    await tryAdd('.env.local');
+    await tryAdd('.env');
+
+    if (!kReleaseMode) {
+      await tryAdd('.env.local.example');
+      await tryAdd('.env.example');
+    }
+
+    if (chunks.isEmpty) {
+      dotenv.loadFromString(envString: '', isOptional: true);
+      return;
+    }
 
     try {
-      await dotenv.load(fileName: '.env.example', isOptional: true);
+      // First file in [chunks] wins for duplicate keys (parser putIfAbsent).
+      dotenv.loadFromString(envString: chunks.join('\n'));
     } catch (error, stack) {
       if (kDebugMode) {
-        debugPrint('Supabase env template not loaded: $error');
-        debugPrint('$stack');
+        debugPrint('Supabase env load failed: $error\n$stack');
       }
+      dotenv.loadFromString(envString: '', isOptional: true);
+    }
+  }
+
+  static Future<String?> _readEnvContent(String name) async {
+    if (!kIsWeb) {
+      try {
+        final file = File(name);
+        if (await file.exists()) {
+          return file.readAsString();
+        }
+      } catch (error) {
+        if (kDebugMode) {
+          debugPrint('Env file read skipped ($name): $error');
+        }
+      }
+    }
+
+    try {
+      return await rootBundle.loadString(name);
+    } catch (_) {
+      return null;
     }
   }
 }
