@@ -29,49 +29,57 @@ class GradientBackground extends StatelessWidget {
 }
 
 class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.compact = false});
+  const BrandMark({
+    super.key,
+    this.compact = false,
+    this.showWordmark = true,
+  });
 
   final bool compact;
+  final bool showWordmark;
+
+  static const logoAsset = 'assets/images/saboora_logo.png';
 
   @override
   Widget build(BuildContext context) {
+    final size = compact ? 40.0 : 56.0;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: compact ? 34 : 44,
-          height: compact ? 34 : 44,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(compact ? 10 : 14),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [AppColors.tealSoft, AppColors.deepTeal],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.deepTeal.withValues(alpha: 0.25),
-                blurRadius: 12,
-                offset: const Offset(0, 6),
+        ClipOval(
+          child: Image.asset(
+            logoAsset,
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Container(
+              width: size,
+              height: size,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: AppColors.mint,
+                shape: BoxShape.circle,
               ),
-            ],
-          ),
-          child: Icon(
-            Icons.school_rounded,
-            color: AppColors.white,
-            size: compact ? 18 : 24,
-          ),
-        ),
-        SizedBox(width: compact ? 8 : 12),
-        Text(
-          'صبورا',
-          style: GoogleFonts.cairo(
-            fontSize: compact ? 20 : 28,
-            fontWeight: FontWeight.w800,
-            color: AppColors.deepTeal,
-            height: 1,
+              child: Icon(
+                Icons.auto_awesome_rounded,
+                color: AppColors.deepTeal,
+                size: compact ? 18 : 24,
+              ),
+            ),
           ),
         ),
+        if (showWordmark) ...[
+          SizedBox(width: compact ? 8 : 12),
+          Text(
+            'سبوره',
+            style: GoogleFonts.cairo(
+              fontSize: compact ? 20 : 28,
+              fontWeight: FontWeight.w800,
+              color: AppColors.ink,
+              height: 1,
+            ),
+          ),
+        ],
       ],
     );
   }

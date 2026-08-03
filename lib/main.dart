@@ -45,7 +45,7 @@ class SaboraApp extends StatelessWidget {
       repository: repository,
       syncService: syncService,
       child: MaterialApp(
-        title: 'صبورا',
+        title: 'سبوره',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         locale: const Locale('ar'),

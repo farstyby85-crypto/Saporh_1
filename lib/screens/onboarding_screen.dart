@@ -66,67 +66,50 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const BrandMark(),
+                    const BrandMark(compact: true),
                     const Spacer(),
-                    Container(
-                      height: MediaQuery.sizeOf(context).height * 0.34,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(28),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topRight,
-                          end: Alignment.bottomLeft,
-                          colors: [
-                            AppColors.tealSoft,
-                            AppColors.deepTeal,
-                            Color(0xFF0A3F36),
-                          ],
+                    Center(
+                      child: Hero(
+                        tag: 'saboora-logo',
+                        child: Container(
+                          width: MediaQuery.sizeOf(context).width * 0.72,
+                          height: MediaQuery.sizeOf(context).width * 0.72,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.ink.withValues(alpha: 0.08),
+                                blurRadius: 28,
+                                offset: const Offset(0, 12),
+                              ),
+                            ],
+                          ),
+                          child: ClipOval(
+                            child: Image.asset(
+                              BrandMark.logoAsset,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
                         ),
-                      ),
-                      child: Stack(
-                        children: [
-                          Positioned(
-                            left: -30,
-                            bottom: -40,
-                            child: Container(
-                              width: 180,
-                              height: 180,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: AppColors.amber.withValues(alpha: 0.18),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            right: 24,
-                            top: 28,
-                            child: Icon(
-                              Icons.auto_stories_rounded,
-                              size: 72,
-                              color: AppColors.white.withValues(alpha: 0.9),
-                            ),
-                          ),
-                          Positioned(
-                            left: 24,
-                            bottom: 28,
-                            right: 24,
-                            child: Text(
-                              'تعلّم. ناقش. انمُ مع مجتمعك.',
-                              style: GoogleFonts.cairo(
-                                color: AppColors.white,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                        ],
                       ),
                     ),
                     const SizedBox(height: 28),
                     Text(
-                      'منصة تعليمية تفاعلية تجمع الدورات، النقاشات، ومتابعة التقدّم في مكان واحد.',
+                      'تعلّم. ناقش. انمُ مع مجتمعك.',
+                      textAlign: TextAlign.center,
                       style: GoogleFonts.cairo(
-                        fontSize: 16,
+                        color: AppColors.ink,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'منصة تعليمية تفاعلية تجمع الدورات، النقاشات، ومتابعة التقدّم في مكان واحد.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.cairo(
+                        fontSize: 15,
                         height: 1.7,
                         color: AppColors.inkMuted,
                         fontWeight: FontWeight.w600,
@@ -169,7 +152,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       ),
                     ),
                     Text(
-                      'صبورا · مجتمع تفاعلي للتعلّم',
+                      'سبوره · Creative Synthesis',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.cairo(
                         color: AppColors.inkFaint,

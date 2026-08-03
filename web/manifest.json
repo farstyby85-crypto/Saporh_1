@@ -1,11 +1,11 @@
 {
-    "name": "صبورا",
-    "short_name": "صبورا",
+    "name": "سبوره",
+    "short_name": "سبوره",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#EAF7F2",
-    "theme_color": "#0A5C4B",
-    "description": "منصة تعليمية تفاعلية - مجتمع صبورا",
+    "background_color": "#F5F5F5",
+    "theme_color": "#4B5335",
+    "description": "منصة تعليمية تفاعلية - مجتمع سبوره · Creative Synthesis",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
