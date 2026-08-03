@@ -33,25 +33,23 @@ jobs:
           mkdir -p _site
           # Prefer root privacy/terms; fall back to docs/ for older commits.
           if [ -d privacy ] && [ -d terms ]; then
-            cp index.html _site/ 2>/dev/null || true
             cp -r privacy terms _site/
+            if [ -f index.html ]; then cp index.html _site/; fi
           elif [ -d docs/privacy ] && [ -d docs/terms ]; then
-            cp docs/index.html _site/ 2>/dev/null || true
             cp -r docs/privacy docs/terms _site/
+            if [ -f docs/index.html ]; then cp docs/index.html _site/; fi
           else
             echo "Missing privacy/terms pages" >&2
             exit 1
           fi
           touch _site/.nojekyll
-          # Landing page if missing
           if [ ! -f _site/index.html ]; then
-            cat > _site/index.html <<'HTML'
-          <!DOCTYPE html><html lang="ar" dir="rtl"><head>
-          <meta charset="utf-8"/><meta http-equiv="refresh" content="0;url=./privacy/"/>
-          <title>سبوره</title></head><body>
-          <p><a href="./privacy/">سياسة الخصوصية</a> · <a href="./terms/">الشروط</a></p>
-          </body></html>
-          HTML
+            printf '%s\n' \
+              '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/>' \
+              '<meta http-equiv="refresh" content="0;url=./privacy/"/>' \
+              '<title>سبوره</title></head><body>' \
+              '<p><a href="./privacy/">سياسة الخصوصية</a> · <a href="./terms/">الشروط</a></p>' \
+              '</body></html>' > _site/index.html
           fi
 
       - name: Setup Pages (auto-enable Actions source)
