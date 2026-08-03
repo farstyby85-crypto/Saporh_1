@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_colors.dart';
 import '../widgets/common_widgets.dart';
+import 'privacy_policy_screen.dart';
 import 'shell_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -151,6 +152,22 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       ),
                     ),
                     const SizedBox(height: 12),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const PrivacyPolicyScreen(),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        'سياسة الخصوصية ومراسلة سناب شات',
+                        style: GoogleFonts.cairo(
+                          color: AppColors.teal,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
                     Text(
                       'صبورا · مجتمع تفاعلي للتعلّم',
                       textAlign: TextAlign.center,
