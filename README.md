@@ -4,6 +4,16 @@
 
 منصة تعليمية تفاعلية مبنية بـ **Flutter** — نفس التطبيق يعمل على **Android** و**iPhone**.
 
+## لقطات الشاشة
+
+| البداية | الرئيسية | الدورات |
+|:---:|:---:|:---:|
+| ![البداية](docs/screenshots/01-onboarding.png) | ![الرئيسية](docs/screenshots/02-home.png) | ![الدورات](docs/screenshots/03-courses.png) |
+
+| تفاصيل دورة | النقاشات | حسابي |
+|:---:|:---:|:---:|
+| ![تفاصيل دورة](docs/screenshots/04-course-detail.png) | ![النقاشات](docs/screenshots/05-discussions.png) | ![حسابي](docs/screenshots/06-profile.png) |
+
 ## المنصات
 
 | المنصة | الحد الأدنى | البناء |
