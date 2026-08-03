@@ -12,3 +12,7 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Saboora release signing (never commit)
+sabora-release*
+app/sabora-release*
