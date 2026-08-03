@@ -5,6 +5,7 @@ import '../app_scope.dart';
 import '../models/models.dart';
 import '../repositories/community_repository.dart';
 import '../theme/app_colors.dart';
+import '../utils/validators.dart';
 import '../widgets/common_widgets.dart';
 
 class DiscussionDetailScreen extends StatefulWidget {
@@ -33,8 +34,20 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
   }
 
   Future<void> _sendReply() async {
-    final text = _replyController.text.trim();
-    if (text.isEmpty) return;
+    final error = AppValidators.replyBody(_replyController.text);
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.coral,
+          content: Text(
+            error,
+            style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+          ),
+        ),
+      );
+      return;
+    }
 
     final repo = AppScope.read(context);
     final user = await repo.getCurrentUser();
@@ -42,7 +55,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
       discussionId: widget.topic.id,
       authorName: user.name,
       authorAvatar: user.avatarLabel,
-      body: text,
+      body: _replyController.text,
     );
     _replyController.clear();
     if (!mounted) return;
@@ -54,7 +67,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.deepTeal,
         content: Text(
-          'تم حفظ الرد في قاعدة البيانات',
+          'تم إرسال ردّك بنجاح.',
           style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
         ),
       ),

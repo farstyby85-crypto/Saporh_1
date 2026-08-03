@@ -1,0 +1,269 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../config/contact_config.dart';
+import '../services/connectivity_service.dart';
+import '../theme/app_colors.dart';
+import '../widgets/common_widgets.dart';
+import '../widgets/connectivity_scope.dart';
+import 'privacy_policy_screen.dart';
+import 'terms_of_service_screen.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => page),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final online = ConnectivityScope.read(context).isOnline;
+
+    return Scaffold(
+      body: GradientBackground(
+        child: CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              leading: IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.arrow_forward_rounded),
+              ),
+              title: const Text('الإعدادات'),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                child: SoftPanel(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const BrandMark(compact: true),
+                      const SizedBox(height: 10),
+                      Text(
+                        'إعدادات سريعة وواضحة لتجربة آمنة وسهلة.',
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SliverToBoxAdapter(
+              child: SectionHeader(title: 'القانونية'),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              sliver: SliverList.list(
+                children: [
+                  _SettingsNavTile(
+                    icon: Icons.privacy_tip_outlined,
+                    title: 'سياسة الخصوصية',
+                    subtitle: 'كيف نتعامل مع بياناتك + مراسلة سناب',
+                    onTap: () => _open(context, const PrivacyPolicyScreen()),
+                  ),
+                  const SizedBox(height: 10),
+                  _SettingsNavTile(
+                    icon: Icons.gavel_rounded,
+                    title: 'الشروط والأحكام',
+                    subtitle: 'قواعد استخدام منصة سبوره',
+                    onTap: () => _open(context, const TermsOfServiceScreen()),
+                  ),
+                ],
+              ),
+            ),
+            const SliverToBoxAdapter(
+              child: SectionHeader(title: 'الصلاحيات والأمان'),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              sliver: SliverList.list(
+                children: [
+                  SoftPanel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'الصلاحيات المطلوبة حالياً',
+                          style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '• الإنترنت: للمزامنة الاختيارية وفتح روابط الدعم فقط عند الحاجة.\n'
+                          '• حالة الشبكة: لإظهار تنبيه واضح عند انقطاع الاتصال.\n'
+                          '• لا نطلب الكاميرا أو الموقع أو جهات الاتصال في هذا الإصدار.',
+                          style: GoogleFonts.cairo(
+                            height: 1.65,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.inkMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SoftPanel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'البيانات الحساسة',
+                          style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '• لا يجمع التطبيق حالياً كلمات مرور أو بيانات دفع.\n'
+                          '• بيانات التعلّم تُحفظ محلياً على جهازك (SQLite).\n'
+                          '• مفاتيح الخدمات السحابية لا تُضمَّن في المستودع وتُمرَّر عبر بيئة آمنة.\n'
+                          '• عند إضافة تسجيل دخول لاحقاً سيتم تشفير البيانات الحساسة وفق أفضل الممارسات.',
+                          style: GoogleFonts.cairo(
+                            height: 1.65,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.inkMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SoftPanel(
+                    child: Row(
+                      children: [
+                        Icon(
+                          online ? Icons.wifi_rounded : Icons.wifi_off_rounded,
+                          color: online ? AppColors.teal : AppColors.coral,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            online
+                                ? 'أنت متصل بالإنترنت'
+                                : ConnectivityService.offlineShortMessage,
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SliverToBoxAdapter(
+              child: SectionHeader(title: 'الدعم'),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              sliver: SliverToBoxAdapter(
+                child: SoftPanel(
+                  onTap: () => _open(context, const PrivacyPolicyScreen()),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFFC00),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(Icons.chat_bubble_rounded),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'مراسلة سناب شات',
+                              style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              '@${ContactConfig.snapchatUsername}',
+                              style: GoogleFonts.cairo(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.inkFaint,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_left_rounded,
+                        color: AppColors.inkFaint,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsNavTile extends StatelessWidget {
+  const _SettingsNavTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SoftPanel(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: AppColors.mint,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, color: AppColors.deepTeal),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                ),
+                Text(
+                  subtitle,
+                  style: GoogleFonts.cairo(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.inkFaint,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_left_rounded, color: AppColors.inkFaint),
+        ],
+      ),
+    );
+  }
+}

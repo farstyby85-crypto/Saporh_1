@@ -5,6 +5,7 @@ import '../app_scope.dart';
 import '../data/sample_data.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
+import '../utils/validators.dart';
 import '../widgets/common_widgets.dart';
 import 'discussion_detail_screen.dart';
 
@@ -39,6 +40,7 @@ class _DiscussionsScreenState extends State<DiscussionsScreen> {
   Future<void> _createQuestion() async {
     final titleController = TextEditingController();
     final bodyController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
     final repo = AppScope.read(context);
     final user = await repo.getCurrentUser();
 
@@ -58,53 +60,71 @@ class _DiscussionsScreenState extends State<DiscussionsScreen> {
             top: 20,
             bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'سؤال جديد',
-                style: GoogleFonts.cairo(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
+          child: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'سؤال جديد',
+                  style: GoogleFonts.cairo(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: titleController,
-                decoration: const InputDecoration(hintText: 'عنوان السؤال'),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: bodyController,
-                maxLines: 4,
-                decoration: const InputDecoration(hintText: 'تفاصيل السؤال'),
-              ),
-              const SizedBox(height: 14),
-              FilledButton(
-                onPressed: () async {
-                  if (titleController.text.trim().isEmpty ||
-                      bodyController.text.trim().isEmpty) {
-                    return;
-                  }
-                  await repo.createDiscussion(
-                    title: titleController.text,
-                    body: bodyController.text,
-                    category: _selected == 'الكل' ? 'عام' : _selected,
-                    author: user,
-                  );
-                  if (context.mounted) Navigator.pop(context, true);
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.deepTeal,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                const SizedBox(height: 6),
+                Text(
+                  'اكتب سؤالاً واضحاً ليساعدك المجتمع بسرعة.',
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.inkMuted,
+                  ),
                 ),
-                child: Text(
-                  'نشر في قاعدة البيانات',
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: titleController,
+                  validator: AppValidators.discussionTitle,
+                  decoration: const InputDecoration(
+                    hintText: 'عنوان السؤال',
+                    errorMaxLines: 2,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 10),
+                TextFormField(
+                  controller: bodyController,
+                  maxLines: 4,
+                  validator: AppValidators.discussionBody,
+                  decoration: const InputDecoration(
+                    hintText: 'تفاصيل السؤال',
+                    errorMaxLines: 2,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton(
+                  onPressed: () async {
+                    if (!(formKey.currentState?.validate() ?? false)) {
+                      return;
+                    }
+                    await repo.createDiscussion(
+                      title: titleController.text,
+                      body: bodyController.text,
+                      category: _selected == 'الكل' ? 'عام' : _selected,
+                      author: user,
+                    );
+                    if (context.mounted) Navigator.pop(context, true);
+                  },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.deepTeal,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  child: Text(
+                    'نشر السؤال',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -112,6 +132,16 @@ class _DiscussionsScreenState extends State<DiscussionsScreen> {
 
     if (created == true && mounted) {
       setState(() => _future = _load());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.deepTeal,
+          content: Text(
+            'تم نشر سؤالك بنجاح.',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+          ),
+        ),
+      );
     }
   }
 

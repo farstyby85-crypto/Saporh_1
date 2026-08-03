@@ -3,6 +3,7 @@ import 'package:sabora/database/app_database.dart';
 import 'package:sabora/repositories/community_repository.dart';
 import 'package:sabora/sync/supabase_config.dart';
 import 'package:sabora/sync/supabase_sync_service.dart';
+import 'package:sabora/utils/validators.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -62,6 +63,17 @@ void main() {
     final result = await sync.syncNow();
     expect(result.success, isFalse);
     expect(result.message, contains('Supabase'));
+  });
+
+  test('Clear Arabic validators cover common form errors', () {
+    expect(AppValidators.email(null), 'يرجى إدخال البريد الإلكتروني');
+    expect(AppValidators.email('bad-email'), 'يرجى إدخال بريد إلكتروني صالح');
+    expect(AppValidators.email('user@sabora.app'), isNull);
+    expect(
+      AppValidators.discussionTitle('abc'),
+      'يرجى إدخال عنوان السؤال بحد أدنى 5 أحرف',
+    );
+    expect(AppValidators.replyBody(''), 'يرجى إدخال نص الرد');
   });
 
   test('Supabase sync returns clear offline message when disconnected', () async {

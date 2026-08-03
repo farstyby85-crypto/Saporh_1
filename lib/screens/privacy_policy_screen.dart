@@ -7,6 +7,7 @@ import '../services/connectivity_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/connectivity_scope.dart';
+import 'terms_of_service_screen.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
@@ -181,6 +182,27 @@ class PrivacyPolicyScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 14),
+                      OutlinedButton(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const TermsOfServiceScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.deepTeal,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        child: Text(
+                          'عرض الشروط والأحكام',
+                          style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
                       FilledButton.icon(
                         onPressed: () => _messageOnSnapchat(context),
                         style: FilledButton.styleFrom(

@@ -67,52 +67,63 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const BrandMark(compact: true),
-                    const Spacer(),
+                    const SizedBox(height: 18),
                     Center(
                       child: Hero(
                         tag: 'saboora-logo',
-                        child: Container(
-                          width: MediaQuery.sizeOf(context).width * 0.72,
-                          height: MediaQuery.sizeOf(context).width * 0.72,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.ink.withValues(alpha: 0.08),
-                                blurRadius: 28,
-                                offset: const Offset(0, 12),
-                              ),
-                            ],
-                          ),
-                          child: ClipOval(
-                            child: Image.asset(
-                              BrandMark.logoAsset,
-                              fit: BoxFit.cover,
-                            ),
+                        child: ClipOval(
+                          child: Image.asset(
+                            BrandMark.logoAsset,
+                            width: 140,
+                            height: 140,
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 18),
                     Text(
-                      'تعلّم. ناقش. انمُ مع مجتمعك.',
+                      'ابدأ خلال ثوانٍ',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.cairo(
                         color: AppColors.ink,
-                        fontSize: 22,
+                        fontSize: 24,
                         fontWeight: FontWeight.w800,
-                        height: 1.35,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Text(
-                      'منصة تعليمية تفاعلية تجمع الدورات، النقاشات، ومتابعة التقدّم في مكان واحد.',
+                      'سبوره: مجتمع تعليمي تفاعلي للتعلّم والنقاش ومتابعة مسارك الدراسي بسهولة.',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.cairo(
-                        fontSize: 15,
-                        height: 1.7,
+                        fontSize: 14,
+                        height: 1.65,
                         color: AppColors.inkMuted,
                         fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    const SoftPanel(
+                      child: Column(
+                        children: [
+                          _QuickTip(
+                            step: '1',
+                            title: 'الرئيسية',
+                            subtitle: 'شاهد نشاط المجتمع وتابع دورتك الحالية',
+                          ),
+                          SizedBox(height: 10),
+                          _QuickTip(
+                            step: '2',
+                            title: 'الدورات',
+                            subtitle: 'اختر مساراً وتعلّم درساً بدروس',
+                          ),
+                          SizedBox(height: 10),
+                          _QuickTip(
+                            step: '3',
+                            title: 'النقاشات',
+                            subtitle: 'اسأل المجتمع أو أجب عن سؤال',
+                          ),
+                        ],
                       ),
                     ),
                     const Spacer(),
@@ -127,14 +138,14 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         ),
                       ),
                       child: Text(
-                        'ادخل إلى المجتمع',
+                        'ابدأ الآن',
                         style: GoogleFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     TextButton(
                       onPressed: () {
                         Navigator.of(context).push(
@@ -144,19 +155,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         );
                       },
                       child: Text(
-                        'سياسة الخصوصية ومراسلة سناب شات',
+                        'الخصوصية · الشروط · سناب شات',
                         style: GoogleFonts.cairo(
                           color: AppColors.teal,
                           fontWeight: FontWeight.w700,
                         ),
-                      ),
-                    ),
-                    Text(
-                      'سبوره · Creative Synthesis',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.cairo(
-                        color: AppColors.inkFaint,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
@@ -166,6 +169,62 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           ),
         ),
       ),
+    );
+  }
+}
+
+class _QuickTip extends StatelessWidget {
+  const _QuickTip({
+    required this.step,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final String step;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: AppColors.mint,
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            step,
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.w800,
+              color: AppColors.deepTeal,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+              ),
+              Text(
+                subtitle,
+                style: GoogleFonts.cairo(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
