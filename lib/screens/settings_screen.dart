@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../config/contact_config.dart';
 import '../services/connectivity_service.dart';
@@ -65,8 +66,43 @@ class SettingsScreen extends StatelessWidget {
                   _SettingsNavTile(
                     icon: Icons.privacy_tip_outlined,
                     title: 'سياسة الخصوصية',
-                    subtitle: 'كيف نتعامل مع بياناتك + مراسلة سناب',
+                    subtitle: 'نسخة الويب لمتاجر Apple وGoogle + سناب',
                     onTap: () => _open(context, const PrivacyPolicyScreen()),
+                  ),
+                  const SizedBox(height: 10),
+                  _SettingsNavTile(
+                    icon: Icons.public_rounded,
+                    title: 'رابط سياسة الخصوصية',
+                    subtitle: ContactConfig.privacyPolicyUrl,
+                    onTap: () async {
+                      // ignore: use_build_context_synchronously
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        final ok = await launchUrl(
+                          ContactConfig.privacyPolicyUri,
+                          mode: LaunchMode.externalApplication,
+                        );
+                        if (!ok) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ContactConfig.privacyPolicyUrl,
+                                style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          );
+                        }
+                      } catch (_) {
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              ContactConfig.privacyPolicyUrl,
+                              style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        );
+                      }
+                    },
                   ),
                   const SizedBox(height: 10),
                   _SettingsNavTile(

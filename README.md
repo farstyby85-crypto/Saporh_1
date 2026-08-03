@@ -69,9 +69,20 @@ flutter run \
 
 ## الخصوصية والدعم
 
-- شاشة **سياسة الخصوصية** داخل التطبيق (من الحساب أو شاشة البداية)
-- زر **مراسلة على سناب شات** لطلبات الخصوصية والدعم
-- اسم حساب سناب: `fmd268267` (يمكن تغييره عبر `SNAPCHAT_USERNAME`)
+- **سياسة الخصوصية على الويب (مطلوبة لـ Apple وGoogle):**
+  https://farstyby85-crypto.github.io/Saporh_1/privacy/
+- **الشروط والأحكام:**
+  https://farstyby85-crypto.github.io/Saporh_1/terms/
+- شاشة سياسة الخصوصية داخل التطبيق + زر فتح النسخة على الويب
+- زر **مراسلة على سناب شات** وسناب كود: `fmd268267` (Saporh)
+
+### تفعيل GitHub Pages (مرة واحدة)
+
+1. GitHub → المستودع → **Settings** → **Pages**
+2. Source: **GitHub Actions**
+3. بعد الدمج على `main` يعمل workflow `Deploy legal pages` تلقائياً
+
+يمكن أيضاً النشر يدوياً من Actions → Deploy legal pages → Run workflow.
 
 ```bash
 flutter analyze

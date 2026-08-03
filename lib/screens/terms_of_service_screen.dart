@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../utils/platform_ui.dart';
 
+import '../config/contact_config.dart';
 import '../theme/app_colors.dart';
 import '../widgets/common_widgets.dart';
 
@@ -28,7 +30,7 @@ class TermsOfServiceScreen extends StatelessWidget {
     ),
     (
       'البيانات والخصوصية',
-      'تخضع بياناتك لسياسة الخصوصية داخل التطبيق. لا يطلب سبوره حالياً كلمة مرور دفع أو بيانات بطاقة داخل التطبيق. عند إضافة تسجيل دخول لاحقاً ستُطبَّق حماية مناسبة للبيانات الحساسة.',
+      'تخضع بياناتك لسياسة الخصوصية المنشورة على الويب وداخل التطبيق. لا يطلب سبوره حالياً كلمة مرور دفع أو بيانات بطاقة داخل التطبيق. عند إضافة تسجيل دخول لاحقاً ستُطبَّق حماية مناسبة للبيانات الحساسة.',
     ),
     (
       'الصلاحيات',
@@ -61,6 +63,18 @@ class TermsOfServiceScreen extends StatelessWidget {
                 icon: Icon(PlatformUi.backIcon, size: PlatformUi.isCupertino ? 18 : 24),
               ),
               title: const Text('الشروط والأحكام'),
+              actions: [
+                IconButton(
+                  tooltip: 'فتح على الويب',
+                  onPressed: () async {
+                    await launchUrl(
+                      ContactConfig.termsOfServiceUri,
+                      mode: LaunchMode.externalApplication,
+                    );
+                  },
+                  icon: const Icon(Icons.open_in_browser_rounded),
+                ),
+              ],
             ),
             SliverToBoxAdapter(
               child: Padding(
@@ -86,6 +100,15 @@ class TermsOfServiceScreen extends StatelessWidget {
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppColors.inkFaint,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SelectableText(
+                        ContactConfig.termsOfServiceUrl,
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.deepTeal,
                         ),
                       ),
                     ],
