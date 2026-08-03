@@ -8,6 +8,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Release signing: android/key.properties (gitignored) + keystore under android/app/
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
@@ -39,12 +40,27 @@ android {
     signingConfigs {
         create("release") {
             check(keystorePropertiesFile.exists()) {
-                "Missing android/key.properties — refusing debug-signed release builds."
+                "Missing android/key.properties — copy android/key.properties.example and fill passwords. Refusing debug-signed release builds."
             }
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = file(keystoreProperties["storeFile"] as String)
-            storePassword = keystoreProperties["storePassword"] as String
+            val alias = keystoreProperties["keyAlias"] as? String
+            val keyPass = keystoreProperties["keyPassword"] as? String
+            val storePass = keystoreProperties["storePassword"] as? String
+            val storePath = keystoreProperties["storeFile"] as? String
+            check(!alias.isNullOrBlank() && !keyPass.isNullOrBlank() && !storePass.isNullOrBlank() && !storePath.isNullOrBlank()) {
+                "android/key.properties must define keyAlias, keyPassword, storePassword, storeFile"
+            }
+
+            keyAlias = alias
+            keyPassword = keyPass
+            storePassword = storePass
+            // Resolve relative to android/app/ first, then android/
+            val fromApp = file(storePath)
+            val fromRoot = rootProject.file(storePath)
+            storeFile = when {
+                fromApp.exists() -> fromApp
+                fromRoot.exists() -> fromRoot
+                else -> fromApp
+            }
         }
     }
 
