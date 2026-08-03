@@ -74,7 +74,7 @@ class _ConnectivityGateState extends State<ConnectivityGate> {
             children: [
               Icon(
                 isError ? Icons.wifi_off_rounded : Icons.wifi_rounded,
-                color: Colors.white,
+                color: AppColors.white,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -110,7 +110,7 @@ class _ConnectivityGateState extends State<ConnectivityGate> {
             right: 0,
             child: Material(
               elevation: 6,
-              color: const Color(0xFFB42318),
+              color: AppColors.danger,
               child: SafeArea(
                 bottom: false,
                 child: Padding(
@@ -125,7 +125,7 @@ class _ConnectivityGateState extends State<ConnectivityGate> {
                         padding: EdgeInsets.only(top: 2),
                         child: Icon(
                           Icons.wifi_off_rounded,
-                          color: Colors.white,
+                          color: AppColors.white,
                           size: 22,
                         ),
                       ),
@@ -134,7 +134,7 @@ class _ConnectivityGateState extends State<ConnectivityGate> {
                         child: Text(
                           ConnectivityService.offlineMessage,
                           style: GoogleFonts.cairo(
-                            color: Colors.white,
+                            color: AppColors.white,
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
                             height: 1.45,

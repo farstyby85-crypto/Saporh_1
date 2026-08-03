@@ -148,6 +148,7 @@ class _DiscussionsScreenState extends State<DiscussionsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _createQuestion,
         icon: const Icon(Icons.edit_rounded),

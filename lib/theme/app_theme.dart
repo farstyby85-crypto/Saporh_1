@@ -4,6 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 abstract final class AppTheme {
+  static const double buttonRadius = 18;
+  static const EdgeInsets buttonPadding =
+      EdgeInsets.symmetric(vertical: 16, horizontal: 20);
+
   static ThemeData light() {
     final baseText = GoogleFonts.cairoTextTheme();
     final colorScheme = ColorScheme.light(
@@ -16,6 +20,19 @@ abstract final class AppTheme {
       onSurface: AppColors.ink,
       error: AppColors.coral,
       outline: AppColors.inkFaint.withValues(alpha: 0.35),
+    );
+
+    final filledStyle = FilledButton.styleFrom(
+      backgroundColor: AppColors.deepTeal,
+      foregroundColor: AppColors.white,
+      padding: buttonPadding,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(buttonRadius),
+      ),
+      textStyle: GoogleFonts.cairo(
+        fontWeight: FontWeight.w800,
+        fontSize: 16,
+      ),
     );
 
     return ThemeData(
@@ -34,7 +51,7 @@ abstract final class AppTheme {
         foregroundColor: AppColors.ink,
         titleTextStyle: GoogleFonts.cairo(
           fontSize: 20,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
           color: AppColors.ink,
         ),
       ),
@@ -49,6 +66,35 @@ abstract final class AppTheme {
         backgroundColor: AppColors.deepTeal,
         foregroundColor: AppColors.white,
       ),
+      filledButtonTheme: FilledButtonThemeData(style: filledStyle),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.deepTeal,
+          padding: buttonPadding,
+          side: const BorderSide(color: AppColors.deepTeal),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(buttonRadius),
+          ),
+          textStyle: GoogleFonts.cairo(
+            fontWeight: FontWeight.w800,
+            fontSize: 15,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.teal,
+          textStyle: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.deepTeal,
+        contentTextStyle: GoogleFonts.cairo(
+          fontWeight: FontWeight.w700,
+          color: AppColors.white,
+        ),
+      ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.mint,
         selectedColor: AppColors.deepTeal,
@@ -59,12 +105,17 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),
         hintStyle: GoogleFonts.cairo(color: AppColors.inkFaint),
+        errorStyle: GoogleFonts.cairo(
+          color: AppColors.coral,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       dividerTheme: DividerThemeData(
         color: AppColors.inkFaint.withValues(alpha: 0.2),

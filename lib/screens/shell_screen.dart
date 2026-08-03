@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/responsive.dart';
 import 'courses_screen.dart';
 import 'discussions_screen.dart';
 import 'home_screen.dart';
@@ -28,18 +29,21 @@ class _ShellScreenState extends State<ShellScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: GradientBackground(
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 280),
-          switchInCurve: Curves.easeOut,
-          switchOutCurve: Curves.easeIn,
-          child: KeyedSubtree(
-            key: ValueKey(_index),
-            child: switch (_index) {
-              0 => const HomeScreen(),
-              1 => const CoursesScreen(),
-              2 => const DiscussionsScreen(),
-              _ => const ProfileScreen(),
-            },
+        child: constrainContent(
+          context: context,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 280),
+            switchInCurve: Curves.easeOut,
+            switchOutCurve: Curves.easeIn,
+            child: KeyedSubtree(
+              key: ValueKey(_index),
+              child: switch (_index) {
+                0 => const HomeScreen(),
+                1 => const CoursesScreen(),
+                2 => const DiscussionsScreen(),
+                _ => const ProfileScreen(),
+              },
+            ),
           ),
         ),
       ),

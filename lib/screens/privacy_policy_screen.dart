@@ -206,7 +206,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       FilledButton.icon(
                         onPressed: () => _messageOnSnapchat(context),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFFFFFC00),
+                          backgroundColor: AppColors.snapchat,
                           foregroundColor: AppColors.ink,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(

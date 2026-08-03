@@ -17,6 +17,7 @@ class CoursesScreen extends StatefulWidget {
 
 class _CoursesScreenState extends State<CoursesScreen> {
   String _selected = 'الكل';
+  String _query = '';
   late Future<List<Course>> _future;
 
   @override
@@ -25,13 +26,32 @@ class _CoursesScreenState extends State<CoursesScreen> {
     _future = _load();
   }
 
-  Future<List<Course>> _load() {
-    return AppScope.read(context).getCourses(category: _selected);
+  Future<List<Course>> _load() async {
+    final courses =
+        await AppScope.read(context).getCourses(category: _selected);
+    final q = _query.trim();
+    if (q.isEmpty) return courses;
+    return courses
+        .where(
+          (course) =>
+              course.title.contains(q) ||
+              course.subtitle.contains(q) ||
+              course.category.contains(q) ||
+              course.instructor.contains(q),
+        )
+        .toList();
   }
 
   void _selectCategory(String category) {
     setState(() {
       _selected = category;
+      _future = _load();
+    });
+  }
+
+  void _onSearch(String value) {
+    setState(() {
+      _query = value;
       _future = _load();
     });
   }
@@ -65,8 +85,9 @@ class _CoursesScreenState extends State<CoursesScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const TextField(
-                    decoration: InputDecoration(
+                  TextField(
+                    onChanged: _onSearch,
+                    decoration: const InputDecoration(
                       hintText: 'ابحث عن دورة...',
                       prefixIcon: Icon(Icons.search_rounded),
                       prefixIconColor: AppColors.inkFaint,
@@ -110,7 +131,9 @@ class _CoursesScreenState extends State<CoursesScreen> {
                   padding: const EdgeInsets.all(20),
                   child: SoftPanel(
                     child: Text(
-                      'لا توجد دورات في هذا التصنيف حالياً.',
+                      _query.trim().isEmpty
+                          ? 'لا توجد دورات في هذا التصنيف حالياً.'
+                          : 'لا توجد نتائج مطابقة لبحثك. جرّب كلمة أخرى.',
                       style: GoogleFonts.cairo(
                         fontWeight: FontWeight.w600,
                         color: AppColors.inkMuted,
@@ -180,7 +203,7 @@ class _CourseTile extends StatelessWidget {
                 colors: [accent.withValues(alpha: 0.85), accent],
               ),
             ),
-            child: const Icon(Icons.menu_book_rounded, color: Colors.white),
+            child: const Icon(Icons.menu_book_rounded, color: AppColors.white),
           ),
           const SizedBox(width: 12),
           Expanded(

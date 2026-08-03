@@ -70,12 +70,22 @@ class SaboraApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           builder: (context, child) {
-            return Directionality(
-              textDirection: TextDirection.rtl,
-              child: ScaffoldMessenger(
-                child: ConnectivityGate(
-                  service: connectivity,
-                  child: child ?? const SizedBox.shrink(),
+            final media = MediaQuery.of(context);
+            final clamped = media.copyWith(
+              textScaler: media.textScaler.clamp(
+                minScaleFactor: 0.9,
+                maxScaleFactor: 1.25,
+              ),
+            );
+            return MediaQuery(
+              data: clamped,
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: ScaffoldMessenger(
+                  child: ConnectivityGate(
+                    service: connectivity,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
               ),
             );

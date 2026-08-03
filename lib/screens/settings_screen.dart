@@ -170,7 +170,7 @@ class SettingsScreen extends StatelessWidget {
                         width: 42,
                         height: 42,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFFC00),
+                          color: AppColors.snapchat,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: const Icon(Icons.chat_bubble_rounded),

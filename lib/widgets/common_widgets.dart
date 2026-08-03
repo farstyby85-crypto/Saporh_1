@@ -16,9 +16,9 @@ class GradientBackground extends StatelessWidget {
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
           colors: [
-            Color(0xFFEAF7F2),
-            Color(0xFFF7FBFA),
-            Color(0xFFE8F3F5),
+            AppColors.washStart,
+            AppColors.washMid,
+            AppColors.washEnd,
           ],
           stops: [0.0, 0.45, 1.0],
         ),

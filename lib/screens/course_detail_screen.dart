@@ -112,7 +112,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                               child: Icon(
                                 Icons.play_circle_fill_rounded,
                                 size: 56,
-                                color: Colors.white,
+                                color: AppColors.white,
                               ),
                             ),
                           ),
