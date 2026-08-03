@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import '../utils/platform_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/contact_config.dart';
@@ -113,7 +115,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
               pinned: true,
               leading: IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_forward_rounded),
+                icon: Icon(PlatformUi.backIcon, size: PlatformUi.isCupertino ? 18 : 24),
               ),
               title: const Text('سياسة الخصوصية'),
             ),
@@ -184,11 +186,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       const SizedBox(height: 14),
                       OutlinedButton(
                         onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const TermsOfServiceScreen(),
-                            ),
-                          );
+                          PlatformUi.push(context, const TermsOfServiceScreen());
                         },
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.deepTeal,

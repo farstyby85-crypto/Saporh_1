@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../config/contact_config.dart';
 import '../services/connectivity_service.dart';
 import '../theme/app_colors.dart';
+import '../utils/platform_ui.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/connectivity_scope.dart';
 import 'privacy_policy_screen.dart';
@@ -13,9 +14,7 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   void _open(BuildContext context, Widget page) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => page),
-    );
+    PlatformUi.push(context, page);
   }
 
   @override
@@ -30,7 +29,7 @@ class SettingsScreen extends StatelessWidget {
               pinned: true,
               leading: IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_forward_rounded),
+                icon: Icon(PlatformUi.backIcon, size: PlatformUi.isCupertino ? 18 : 24),
               ),
               title: const Text('الإعدادات'),
             ),

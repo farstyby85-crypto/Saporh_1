@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../utils/platform_ui.dart';
+
 import '../app_scope.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
@@ -78,7 +80,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               pinned: true,
               leading: IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_forward_rounded),
+                icon: Icon(PlatformUi.backIcon, size: PlatformUi.isCupertino ? 18 : 24),
               ),
               title: Text(_course.category),
             ),

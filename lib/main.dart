@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_scope.dart';
@@ -9,11 +10,28 @@ import 'services/connectivity_service.dart';
 import 'sync/supabase_config.dart';
 import 'sync/supabase_sync_service.dart';
 import 'theme/app_theme.dart';
+import 'utils/platform_ui.dart';
 import 'widgets/connectivity_gate.dart';
 import 'widgets/connectivity_scope.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Portrait-first on phones (iPhone + Android); tablets may still rotate via OS.
+  await SystemChrome.setPreferredOrientations(const [
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+      systemNavigationBarColor: Colors.white,
+      systemNavigationBarIconBrightness: Brightness.dark,
+    ),
+  );
 
   await SupabaseConfig.loadEnv();
 
@@ -59,6 +77,7 @@ class SaboraApp extends StatelessWidget {
           title: 'سبوره',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
+          scrollBehavior: const SabooraScrollBehavior(),
           locale: const Locale('ar'),
           supportedLocales: const [
             Locale('ar'),

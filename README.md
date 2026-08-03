@@ -2,8 +2,21 @@
 
 سبوره: مجتمع تعليمي تفاعلي للتعلّم والنقاش ومتابعة مسارك الدراسي بسهولة.
 
+منصة تعليمية تفاعلية مبنية بـ **Flutter** — نفس التطبيق يعمل على **Android** و**iPhone**.
 
-منصة تعليمية تفاعلية مبنية بـ Flutter لمجتمع تعلّم عربي.
+## المنصات
+
+| المنصة | الحد الأدنى | البناء |
+|--------|-------------|--------|
+| Android | API 23 (Android 6) | `flutter build apk --release` |
+| iPhone / iPad | iOS 13+ | `flutter build ios --release` ثم أرشفة من Xcode أو `flutter build ipa` |
+
+```bash
+flutter pub get
+flutter run                 # جهاز أو محاكي متصل
+flutter build apk --release # ملف Android
+flutter build ipa           # يحتاج macOS + Xcode + حساب Apple
+```
 
 ## قواعد البيانات والمزامنة
 
@@ -39,9 +52,10 @@ flutter run \
 
 ## المزايا
 
-- واجهة عربية RTL
+- واجهة عربية RTL متكيّفة مع الآيفون والأندرويد
 - دورات ونقاشات ومجتمع محفوظة محلياً
 - مزامنة ثنائية الاتجاه مع Supabase عند توفر المفاتيح
+- هواتف: شريط تنقل سفلي · أجهزة لوحية: شريط جانبي
 
 ## الخصوصية والدعم
 
@@ -50,8 +64,6 @@ flutter run \
 - اسم حساب سناب: `fmd268267` (يمكن تغييره عبر `SNAPCHAT_USERNAME`)
 
 ```bash
-flutter pub get
-flutter run
 flutter analyze
 flutter test
 ```

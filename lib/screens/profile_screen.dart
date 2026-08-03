@@ -5,6 +5,7 @@ import '../app_scope.dart';
 import '../models/models.dart';
 import '../sync/supabase_config.dart';
 import '../theme/app_colors.dart';
+import '../utils/platform_ui.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/connectivity_scope.dart';
 import 'privacy_policy_screen.dart';
@@ -181,11 +182,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   SoftPanel(
                     onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const SettingsScreen(),
-                        ),
-                      );
+                      PlatformUi.push(context, const SettingsScreen());
                     },
                     child: Row(
                       children: [
@@ -233,11 +230,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 10),
                   SoftPanel(
                     onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const PrivacyPolicyScreen(),
-                        ),
-                      );
+                      PlatformUi.push(context, const PrivacyPolicyScreen());
                     },
                     child: Row(
                       children: [

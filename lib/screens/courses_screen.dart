@@ -5,6 +5,7 @@ import '../app_scope.dart';
 import '../data/sample_data.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
+import '../utils/platform_ui.dart';
 import '../widgets/common_widgets.dart';
 import 'course_detail_screen.dart';
 
@@ -183,11 +184,7 @@ class _CourseTile extends StatelessWidget {
 
     return SoftPanel(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => CourseDetailScreen(course: course),
-          ),
-        );
+        PlatformUi.push(context, CourseDetailScreen(course: course));
       },
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
