@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../config/contact_config.dart';
 import '../services/connectivity_service.dart';
 import '../theme/app_colors.dart';
+import '../utils/platform_ui.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/connectivity_scope.dart';
+import '../widgets/snapchat_contact_card.dart';
 import 'privacy_policy_screen.dart';
 import 'terms_of_service_screen.dart';
 
@@ -13,9 +16,7 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   void _open(BuildContext context, Widget page) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => page),
-    );
+    PlatformUi.push(context, page);
   }
 
   @override
@@ -30,7 +31,7 @@ class SettingsScreen extends StatelessWidget {
               pinned: true,
               leading: IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_forward_rounded),
+                icon: Icon(PlatformUi.backIcon, size: PlatformUi.isCupertino ? 18 : 24),
               ),
               title: const Text('الإعدادات'),
             ),
@@ -65,8 +66,43 @@ class SettingsScreen extends StatelessWidget {
                   _SettingsNavTile(
                     icon: Icons.privacy_tip_outlined,
                     title: 'سياسة الخصوصية',
-                    subtitle: 'كيف نتعامل مع بياناتك + مراسلة سناب',
+                    subtitle: 'نسخة الويب لمتاجر Apple وGoogle + سناب',
                     onTap: () => _open(context, const PrivacyPolicyScreen()),
+                  ),
+                  const SizedBox(height: 10),
+                  _SettingsNavTile(
+                    icon: Icons.public_rounded,
+                    title: 'رابط سياسة الخصوصية',
+                    subtitle: ContactConfig.privacyPolicyUrl,
+                    onTap: () async {
+                      // ignore: use_build_context_synchronously
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        final ok = await launchUrl(
+                          ContactConfig.privacyPolicyUri,
+                          mode: LaunchMode.externalApplication,
+                        );
+                        if (!ok) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ContactConfig.privacyPolicyUrl,
+                                style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          );
+                        }
+                      } catch (_) {
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              ContactConfig.privacyPolicyUrl,
+                              style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        );
+                      }
+                    },
                   ),
                   const SizedBox(height: 10),
                   _SettingsNavTile(
@@ -162,47 +198,55 @@ class SettingsScreen extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
               sliver: SliverToBoxAdapter(
-                child: SoftPanel(
-                  onTap: () => _open(context, const PrivacyPolicyScreen()),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: AppColors.snapchat,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(Icons.chat_bubble_rounded),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'مراسلة سناب شات',
-                              style: GoogleFonts.cairo(
-                                fontWeight: FontWeight.w800,
-                              ),
+                child: Column(
+                  children: [
+                    SnapchatContactCard(
+                      onTap: () => _open(context, const PrivacyPolicyScreen()),
+                    ),
+                    const SizedBox(height: 12),
+                    SoftPanel(
+                      onTap: () => _open(context, const PrivacyPolicyScreen()),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: AppColors.snapchat,
+                              borderRadius: BorderRadius.circular(14),
                             ),
-                            Text(
-                              '@${ContactConfig.snapchatUsername}',
-                              style: GoogleFonts.cairo(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.inkFaint,
-                              ),
+                            child: const Icon(Icons.chat_bubble_rounded),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'مراسلة سناب شات',
+                                  style: GoogleFonts.cairo(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                Text(
+                                  '${ContactConfig.displayName} · @${ContactConfig.snapchatUsername}',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.inkFaint,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                          const Icon(
+                            Icons.chevron_left_rounded,
+                            color: AppColors.inkFaint,
+                          ),
+                        ],
                       ),
-                      const Icon(
-                        Icons.chevron_left_rounded,
-                        color: AppColors.inkFaint,
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),

@@ -5,6 +5,7 @@ import '../app_scope.dart';
 import '../data/sample_data.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
+import '../utils/platform_ui.dart';
 import '../utils/validators.dart';
 import '../widgets/common_widgets.dart';
 import 'discussion_detail_screen.dart';
@@ -259,11 +260,7 @@ class _DiscussionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return SoftPanel(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => DiscussionDetailScreen(topic: topic),
-          ),
-        );
+        PlatformUi.push(context, DiscussionDetailScreen(topic: topic));
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

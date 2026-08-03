@@ -1,4 +1,6 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
@@ -39,6 +41,22 @@ abstract final class AppTheme {
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.mintWash,
+      visualDensity: VisualDensity.adaptivePlatformDensity,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      // iPhone: Cupertino slide · Android: Material zoom
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
+      cupertinoOverrideTheme: const CupertinoThemeData(
+        brightness: Brightness.light,
+        primaryColor: AppColors.deepTeal,
+        barBackgroundColor: Color(0xF0FFFFFF),
+        scaffoldBackgroundColor: AppColors.mintWash,
+      ),
       textTheme: baseText.apply(
         bodyColor: AppColors.ink,
         displayColor: AppColors.ink,
@@ -49,6 +67,11 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: true,
         foregroundColor: AppColors.ink,
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
         titleTextStyle: GoogleFonts.cairo(
           fontSize: 20,
           fontWeight: FontWeight.w800,
@@ -58,6 +81,7 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.white.withValues(alpha: 0.94),
         indicatorColor: AppColors.mint,
+        height: 68,
         labelTextStyle: WidgetStatePropertyAll(
           GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w600),
         ),

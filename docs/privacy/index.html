@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>سياسة الخصوصية | سبوره (Saboora)</title>
+  <meta name="description" content="سياسة خصوصية تطبيق سبوره — مجتمع تعليمي تفاعلي. Privacy Policy for Saboora educational community app." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=DM+Sans:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #14241f;
+      --muted: #4a635a;
+      --teal: #0f5c4c;
+      --mint: #e7f4ef;
+      --wash: #f3faf7;
+      --line: rgba(20, 36, 31, 0.12);
+      --snap: #fffc00;
+      --card: #ffffff;
+      --max: 760px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Cairo", "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 100% -10%, #d9f0e8 0%, transparent 55%),
+        radial-gradient(900px 420px at 0% 100%, #eef6ff 0%, transparent 50%),
+        var(--wash);
+      line-height: 1.75;
+    }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 28px 18px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+      justify-content: space-between; margin-bottom: 22px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand-mark {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: linear-gradient(145deg, #1a7a64, #0f5c4c);
+      color: #fff; display: grid; place-items: center;
+      font-weight: 800; font-size: 18px;
+    }
+    .brand strong { font-size: 1.35rem; display: block; line-height: 1.1; }
+    .brand span { color: var(--muted); font-size: .9rem; font-weight: 600; }
+    .langs { display: flex; gap: 8px; }
+    .langs a {
+      text-decoration: none; color: var(--teal); font-weight: 700;
+      background: var(--card); border: 1px solid var(--line);
+      padding: 8px 12px; border-radius: 999px; font-size: .85rem;
+    }
+    .hero, .card, section {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 22px;
+      box-shadow: 0 10px 30px rgba(15, 92, 76, .06);
+    }
+    .hero { padding: 26px 22px; margin-bottom: 16px; }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(1.55rem, 4vw, 2rem); }
+    .hero p { margin: 0; color: var(--muted); font-weight: 600; }
+    .meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: var(--mint); color: var(--teal);
+      font-weight: 700; font-size: .82rem;
+      padding: 6px 12px; border-radius: 999px;
+    }
+    nav.toc {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 0 0 18px; padding: 0; list-style: none;
+    }
+    nav.toc a {
+      text-decoration: none; color: var(--teal); font-weight: 700;
+      font-size: .84rem; background: rgba(255,255,255,.7);
+      border: 1px solid var(--line); padding: 7px 11px; border-radius: 999px;
+    }
+    section { padding: 18px 20px; margin-bottom: 12px; }
+    section h2 { margin: 0 0 8px; font-size: 1.08rem; color: var(--teal); }
+    section p, section li { margin: 0; color: var(--ink); font-weight: 600; }
+    section ul { margin: 8px 0 0; padding-inline-start: 1.2rem; }
+    section li { margin-bottom: 6px; }
+    .contact {
+      padding: 20px; margin-top: 8px;
+      background: linear-gradient(180deg, #fffef0, var(--snap));
+      border-radius: 22px; border: 1px solid #f0e86a;
+    }
+    .contact h2 { margin: 0 0 8px; }
+    .contact a.btn {
+      display: inline-block; margin-top: 12px; text-decoration: none;
+      background: var(--ink); color: #fff; font-weight: 800;
+      padding: 12px 16px; border-radius: 14px;
+    }
+    footer {
+      margin-top: 28px; color: var(--muted); font-weight: 600; font-size: .9rem;
+      text-align: center;
+    }
+    footer a { color: var(--teal); font-weight: 800; }
+    .en { font-family: "DM Sans", "Cairo", system-ui, sans-serif; direction: ltr; text-align: left; }
+    .en section h2 { font-family: inherit; }
+    .hidden { display: none; }
+    @media (max-width: 520px) {
+      .wrap { padding: 18px 14px 48px; }
+      .hero, section, .contact { border-radius: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="../">
+        <div class="brand-mark">س</div>
+        <div>
+          <strong>سبوره</strong>
+          <span>Saboora · Creative Synthesis</span>
+        </div>
+      </a>
+      <div class="langs">
+        <a href="#ar" onclick="showLang('ar');return false;">العربية</a>
+        <a href="#en" onclick="showLang('en');return false;">English</a>
+      </div>
+    </header>
+
+    <div id="ar">
+      <div class="hero">
+        <h1>سياسة الخصوصية</h1>
+        <p>سبوره: مجتمع تعليمي تفاعلي للتعلّم والنقاش ومتابعة مسارك الدراسي بسهولة.</p>
+        <div class="meta">
+          <span class="pill">آخر تحديث: 3 أغسطس 2026</span>
+          <span class="pill">الإصدار 1.0.0</span>
+          <span class="pill">Apple &amp; Google Store ready</span>
+        </div>
+      </div>
+
+      <nav class="toc" aria-label="أقسام السياسة">
+        <a href="#ar-collect">البيانات</a>
+        <a href="#ar-local">التخزين المحلي</a>
+        <a href="#ar-cloud">المزامنة</a>
+        <a href="#ar-use">الاستخدام</a>
+        <a href="#ar-rights">حقوقك</a>
+        <a href="#ar-contact">التواصل</a>
+      </nav>
+
+      <section id="ar-intro">
+        <h2>1. مقدمة</h2>
+        <p>تحترم منصة سبوره (Saboora / Saporh) خصوصيتك. توضح هذه السياسة كيف نجمع البيانات التعليمية والمجتمعية ونستخدمها ونحميها داخل تطبيق الهاتف (Android وiOS) والواجهات المرتبطة به.</p>
+      </section>
+
+      <section id="ar-collect">
+        <h2>2. البيانات التي نجمعها</h2>
+        <p>قد تشمل البيانات التي تُعالَج داخل التطبيق:</p>
+        <ul>
+          <li>اسم العرض داخل المجتمع والصورة الرمزية النصية.</li>
+          <li>الدورات، الدروس، والتقدّم الدراسي.</li>
+          <li>المنشورات والنقاشات والردود والتفاعلات.</li>
+          <li>إعدادات المزامنة وحالة الاتصال عند الحاجة.</li>
+        </ul>
+        <p>لا نطلب حالياً بيانات بطاقات الدفع أو كلمات مرور للمدفوعات داخل التطبيق. لا نطلب صلاحيات الكاميرا أو الموقع أو جهات الاتصال في الإصدار الحالي.</p>
+      </section>
+
+      <section id="ar-local">
+        <h2>3. التخزين المحلي</h2>
+        <p>تُحفظ بياناتك أولاً على جهازك عبر قاعدة بيانات SQLite محلية (<code>sabora_community.db</code>) لتعمل المنصة دون اتصال قدر الإمكان.</p>
+      </section>
+
+      <section id="ar-cloud">
+        <h2>4. المزامنة السحابية (اختيارية)</h2>
+        <p>عند تفعيل Supabase عبر مفاتيح يعدّها المطوّر/المؤسسة، قد تُزامَن البيانات مع خوادم PostgreSQL لتسهيل الوصول من أكثر من جهاز. يمكنك الإبقاء على التخزين المحلي فقط وعدم تفعيل المزامنة.</p>
+      </section>
+
+      <section id="ar-use">
+        <h2>5. كيف نستخدم البيانات</h2>
+        <ul>
+          <li>عرض تقدّمك التعليمي وتشغيل المجتمع والنقاشات.</li>
+          <li>تحسين تجربة الاستخدام داخل سبوره.</li>
+          <li>الرد على طلبات الخصوصية والدعم عبر قنوات التواصل المعلنة.</li>
+        </ul>
+        <p>لا نبيع بياناتك الشخصية لأطراف خارجية.</p>
+      </section>
+
+      <section>
+        <h2>6. المشاركة داخل المجتمع</h2>
+        <p>المحتوى الذي تنشره (منشورات، أسئلة، ردود) يظهر للمستخدمين الآخرين وفق طبيعة المنصة التفاعلية. أنت مسؤول عن المحتوى الذي تشارك به.</p>
+      </section>
+
+      <section>
+        <h2>7. حماية البيانات</h2>
+        <p>نتخذ إجراءات تقنية وتنظيمية مناسبة، بما في ذلك عزل المفاتيح الحساسة عبر ملفات البيئة وعدم تضمين الأسرار في المستودع العام. نقل البيانات عبر الإنترنت يتم عبر HTTPS عند استخدام الخدمات السحابية.</p>
+      </section>
+
+      <section id="ar-rights">
+        <h2>8. حقوقك</h2>
+        <p>يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذف المحتوى الذي نشرته عبر مراسلتنا على سناب شات. سنسعى للرد في أقرب وقت ممكن.</p>
+      </section>
+
+      <section>
+        <h2>9. خصوصية القاصرين</h2>
+        <p>سبوره منصة تعليمية. إذا كان المستخدم دون سن الأهلية القانونية في بلده، يجب استخدام التطبيق بإشراف ولي الأمر أو الجهة التعليمية المسؤولة.</p>
+      </section>
+
+      <section>
+        <h2>10. أذونات التطبيق</h2>
+        <p>يستخدم التطبيق الإنترنت وحالة الشبكة فقط عند الحاجة للمزامنة الاختيارية أو فتح روابط الدعم. لا نطلب الكاميرا أو الموقع أو جهات الاتصال في هذا الإصدار.</p>
+      </section>
+
+      <section>
+        <h2>11. التحديثات</h2>
+        <p>قد نحدّث هذه السياسة عند إضافة ميزات جديدة. يُنشر تاريخ آخر تحديث أعلى هذه الصفحة، ويُفضَّل مراجعتها دورياً.</p>
+      </section>
+
+      <div class="contact" id="ar-contact">
+        <h2>التواصل لطلبات الخصوصية</h2>
+        <p>للحذف أو الاستفسارات المتعلقة بالبيانات راسلنا على سناب شات:</p>
+        <p><strong>Saporh</strong> · <strong>@fmd268267</strong></p>
+        <a class="btn" href="https://www.snapchat.com/add/fmd268267" rel="noopener">فتح سناب شات</a>
+      </div>
+    </div>
+
+    <div id="en" class="en hidden">
+      <div class="hero">
+        <h1>Privacy Policy</h1>
+        <p>Saboora is an interactive educational community for learning, discussion, and tracking your study path.</p>
+        <div class="meta">
+          <span class="pill">Last updated: August 3, 2026</span>
+          <span class="pill">Version 1.0.0</span>
+        </div>
+      </div>
+
+      <section>
+        <h2>1. Introduction</h2>
+        <p>Saboora (also referred to as Saporh) respects your privacy. This policy explains how learning and community data are collected, used, and protected in our Android and iOS apps.</p>
+      </section>
+      <section>
+        <h2>2. Data we process</h2>
+        <ul>
+          <li>Display name and text avatar initials in the community.</li>
+          <li>Courses, lessons, and learning progress.</li>
+          <li>Posts, discussions, replies, and reactions.</li>
+          <li>Sync preferences and connectivity status when needed.</li>
+        </ul>
+        <p>We do not currently collect payment card data or payment passwords in-app. This version does not request camera, location, or contacts permissions.</p>
+      </section>
+      <section>
+        <h2>3. Local storage</h2>
+        <p>Data is stored first on your device in a local SQLite database (<code>sabora_community.db</code>) so core features can work offline.</p>
+      </section>
+      <section>
+        <h2>4. Optional cloud sync</h2>
+        <p>If Supabase is configured by the developer/organization, data may sync to PostgreSQL for multi-device access. You can keep data local-only by not enabling sync.</p>
+      </section>
+      <section>
+        <h2>5. How we use data</h2>
+        <p>We use data to power learning progress, community features, product improvement, and privacy/support requests. We do not sell your personal data.</p>
+      </section>
+      <section>
+        <h2>6. Community content</h2>
+        <p>Content you publish may be visible to other community members. You are responsible for what you share.</p>
+      </section>
+      <section>
+        <h2>7. Security</h2>
+        <p>We apply reasonable technical and organizational measures, including keeping secrets out of the public repository and using HTTPS for cloud traffic.</p>
+      </section>
+      <section>
+        <h2>8. Your rights</h2>
+        <p>You may request access, correction, or deletion of content you posted by contacting us on Snapchat. We aim to respond as soon as reasonably possible.</p>
+      </section>
+      <section>
+        <h2>9. Children</h2>
+        <p>Saboora is an educational product. Users below the age of digital consent in their country should use the app with a parent/guardian or responsible educational institution.</p>
+      </section>
+      <section>
+        <h2>10. Permissions</h2>
+        <p>Internet and network-state access are used only when needed for optional sync or support links.</p>
+      </section>
+      <section>
+        <h2>11. Changes</h2>
+        <p>We may update this policy when features change. The “Last updated” date at the top will change accordingly.</p>
+      </section>
+      <div class="contact">
+        <h2>Contact</h2>
+        <p>Privacy requests via Snapchat: <strong>Saporh</strong> · <strong>@fmd268267</strong></p>
+        <a class="btn" href="https://www.snapchat.com/add/fmd268267" rel="noopener">Open Snapchat</a>
+      </div>
+    </div>
+
+    <footer>
+      <div>© 2026 سبوره / Saboora</div>
+      <div>
+        <a href="./">سياسة الخصوصية</a> ·
+        <a href="../terms/">الشروط والأحكام</a>
+      </div>
+    </footer>
+  </div>
+  <script>
+    function showLang(lang) {
+      document.getElementById('ar').classList.toggle('hidden', lang !== 'ar');
+      document.getElementById('en').classList.toggle('hidden', lang !== 'en');
+      document.documentElement.lang = lang === 'ar' ? 'ar' : 'en';
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      if (history.replaceState) history.replaceState(null, '', '#' + lang);
+    }
+    if (location.hash === '#en') showLang('en');
+  </script>
+</body>
+</html>

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_colors.dart';
+import '../utils/platform_ui.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/responsive.dart';
 import 'privacy_policy_screen.dart';
 import 'shell_screen.dart';
 
@@ -41,24 +43,24 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   void _enter() {
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 450),
-        pageBuilder: (_, animation, __) => FadeTransition(
-          opacity: animation,
-          child: const ShellScreen(),
-        ),
-      ),
-    );
+    PlatformUi.replace(context, const ShellScreen());
   }
 
   @override
   Widget build(BuildContext context) {
+    final compact = isCompactPhone(context);
+    final logoSize = compact ? 108.0 : 140.0;
+
     return Scaffold(
       body: GradientBackground(
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+            padding: EdgeInsets.fromLTRB(
+              compact ? 16 : 24,
+              compact ? 16 : 28,
+              compact ? 16 : 24,
+              compact ? 16 : 24,
+            ),
             child: FadeTransition(
               opacity: _fade,
               child: SlideTransition(
@@ -67,27 +69,27 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const BrandMark(compact: true),
-                    const SizedBox(height: 18),
+                    SizedBox(height: compact ? 12 : 18),
                     Center(
                       child: Hero(
                         tag: 'saboora-logo',
                         child: ClipOval(
                           child: Image.asset(
                             BrandMark.logoAsset,
-                            width: 140,
-                            height: 140,
+                            width: logoSize,
+                            height: logoSize,
                             fit: BoxFit.cover,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    SizedBox(height: compact ? 12 : 18),
                     Text(
                       'ابدأ خلال ثوانٍ',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.cairo(
                         color: AppColors.ink,
-                        fontSize: 24,
+                        fontSize: compact ? 22 : 24,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -102,7 +104,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    SizedBox(height: compact ? 12 : 18),
                     const SoftPanel(
                       child: Column(
                         children: [
@@ -133,6 +135,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         backgroundColor: AppColors.deepTeal,
                         foregroundColor: AppColors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
+                        minimumSize: const Size.fromHeight(52),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
                         ),
@@ -148,11 +151,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const PrivacyPolicyScreen(),
-                          ),
-                        );
+                        PlatformUi.push(context, const PrivacyPolicyScreen());
                       },
                       child: Text(
                         'الخصوصية · الشروط · سناب شات',

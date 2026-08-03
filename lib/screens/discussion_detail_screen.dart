@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../utils/platform_ui.dart';
+
 import '../app_scope.dart';
 import '../models/models.dart';
 import '../repositories/community_repository.dart';
@@ -86,7 +88,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
               pinned: true,
               leading: IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_forward_rounded),
+                icon: Icon(PlatformUi.backIcon, size: PlatformUi.isCupertino ? 18 : 24),
               ),
               title: const Text('تفاصيل النقاش'),
             ),

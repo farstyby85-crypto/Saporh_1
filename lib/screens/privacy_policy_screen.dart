@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import '../utils/platform_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/contact_config.dart';
@@ -7,6 +9,7 @@ import '../services/connectivity_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/connectivity_scope.dart';
+import '../widgets/snapchat_contact_card.dart';
 import 'terms_of_service_screen.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
@@ -103,6 +106,28 @@ class PrivacyPolicyScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _openWebPolicy(BuildContext context) async {
+    final uri = ContactConfig.privacyPolicyUri;
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.coral,
+          content: Text(
+            'تعذر فتح الرابط. انسخه يدوياً:\n${ContactConfig.privacyPolicyUrl}',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -113,9 +138,16 @@ class PrivacyPolicyScreen extends StatelessWidget {
               pinned: true,
               leading: IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_forward_rounded),
+                icon: Icon(PlatformUi.backIcon, size: PlatformUi.isCupertino ? 18 : 24),
               ),
               title: const Text('سياسة الخصوصية'),
+              actions: [
+                IconButton(
+                  tooltip: 'فتح على الويب',
+                  onPressed: () => _openWebPolicy(context),
+                  icon: const Icon(Icons.open_in_browser_rounded),
+                ),
+              ],
             ),
             SliverToBoxAdapter(
               child: Padding(
@@ -142,6 +174,33 @@ class PrivacyPolicyScreen extends StatelessWidget {
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppColors.inkFaint,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'النسخة العامة على الويب (مطلوبة لمتاجر Apple وGoogle):',
+                        style: GoogleFonts.cairo(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.inkMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      SelectableText(
+                        ContactConfig.privacyPolicyUrl,
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.deepTeal,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () => _openWebPolicy(context),
+                        icon: const Icon(Icons.public_rounded),
+                        label: Text(
+                          'فتح سياسة الخصوصية على الويب',
+                          style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
                         ),
                       ),
                     ],
@@ -173,22 +232,14 @@ class PrivacyPolicyScreen extends StatelessWidget {
                           height: 1.55,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'الحساب: @${ContactConfig.snapchatUsername}',
-                        style: GoogleFonts.cairo(
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.deepTeal,
-                        ),
+                      const SizedBox(height: 14),
+                      SnapchatContactCard(
+                        onTap: () => _messageOnSnapchat(context),
                       ),
                       const SizedBox(height: 14),
                       OutlinedButton(
                         onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const TermsOfServiceScreen(),
-                            ),
-                          );
+                          PlatformUi.push(context, const TermsOfServiceScreen());
                         },
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.deepTeal,
