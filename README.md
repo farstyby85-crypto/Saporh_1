@@ -69,21 +69,16 @@ flutter run \
 
 ## الخصوصية والدعم
 
-- **سياسة الخصوصية على الويب (جاهزة لـ Apple وGoogle):**
-  https://rawcdn.githack.com/farstyby85-crypto/Saporh_1/cursor/sabora-database-4f0b/docs/privacy/index.html
-- **الشروط والأحكام:**
-  https://rawcdn.githack.com/farstyby85-crypto/Saporh_1/cursor/sabora-database-4f0b/docs/terms/index.html
-- الرابط المختصر بعد تفعيل Pages على `main`:
-  https://farstyby85-crypto.github.io/Saporh_1/privacy/
-- شاشة سياسة الخصوصية داخل التطبيق + زر فتح النسخة على الويب
+- **سياسة الخصوصية (Production):** https://farstyby85-crypto.github.io/Saporh_1/privacy/
+- **الشروط والأحكام:** https://farstyby85-crypto.github.io/Saporh_1/terms/
+- نفّذ أيضاً `supabase/migrations/002_production_rls.sql` قبل الإطلاق السحابي
 - سناب شات: `Saporh` · `@fmd268267`
 
-### تفعيل GitHub Pages (رابط دائم أجمل)
+### تفعيل GitHub Pages
 
-1. ادمج الـ PR على `main`
-2. GitHub → المستودع → **Settings** → **Pages**
-3. Source: **GitHub Actions**
-4. شغّل workflow: **Deploy legal pages**
+1. ادمج على `main`
+2. Settings → Pages → Source: **GitHub Actions**
+3. شغّل workflow **Deploy legal pages**
 
 ## وصف المتاجر
 

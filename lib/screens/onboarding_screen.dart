@@ -65,7 +65,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               opacity: _fade,
               child: SlideTransition(
                 position: _slide,
-                child: Column(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                        child: IntrinsicHeight(
+                          child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const BrandMark(compact: true),
@@ -128,7 +134,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         ],
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(height: 24),
                     FilledButton(
                       onPressed: _enter,
                       style: FilledButton.styleFrom(
@@ -162,6 +168,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       ),
                     ),
                   ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),

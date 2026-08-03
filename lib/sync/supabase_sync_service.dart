@@ -77,7 +77,9 @@ class SupabaseSyncService {
         pulled: pulled,
       );
     } catch (error, stack) {
-      debugPrint('Supabase sync failed: $error\n$stack');
+      if (kDebugMode) {
+        debugPrint('Supabase sync failed: $error\n$stack');
+      }
       final offlineLooking = error.toString().toLowerCase().contains('socket') ||
           error.toString().toLowerCase().contains('network') ||
           error.toString().toLowerCase().contains('failed host lookup') ||

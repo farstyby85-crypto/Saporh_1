@@ -38,19 +38,22 @@ class SupabaseConfig {
     try {
       await dotenv.load(fileName: '.env', isOptional: true);
     } catch (error) {
-      debugPrint('Optional .env skipped: $error');
+      if (kDebugMode) {
+        debugPrint('Optional .env skipped: $error');
+      }
     }
 
+    // Never load .env.example in release — avoids baking template/secrets into UX.
+    if (kReleaseMode) return;
     if (url.isNotEmpty && anonKey.isNotEmpty) return;
 
     try {
       await dotenv.load(fileName: '.env.example', isOptional: true);
     } catch (error, stack) {
-      debugPrint('Supabase env template not loaded: $error');
-      assert(() {
+      if (kDebugMode) {
+        debugPrint('Supabase env template not loaded: $error');
         debugPrint('$stack');
-        return true;
-      }());
+      }
     }
   }
 }

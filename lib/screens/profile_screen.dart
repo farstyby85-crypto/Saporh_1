@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../sync/supabase_config.dart';
 import '../theme/app_colors.dart';
 import '../utils/platform_ui.dart';
+import '../widgets/async_error_view.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/connectivity_scope.dart';
 import 'privacy_policy_screen.dart';
@@ -39,6 +40,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return FutureBuilder<_ProfileData>(
       future: _future,
       builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return AsyncErrorView(
+            onRetry: () => setState(() => _future = _load()),
+          );
+        }
         if (!snapshot.hasData) {
           return const Center(
             child: CircularProgressIndicator(color: AppColors.deepTeal),

@@ -202,11 +202,48 @@ class CommunityRepository {
   }
 
   Future<DiscussionTopic?> getDiscussion(String id) async {
-    final rows = await getDiscussions();
-    for (final topic in rows) {
-      if (topic.id == id) return topic;
-    }
-    return null;
+    final rows = await _database.db.rawQuery(
+      '''
+      SELECT
+        d.id AS discussion_id,
+        d.title,
+        d.body,
+        d.replies,
+        d.views,
+        d.category,
+        d.time_ago,
+        d.answered,
+        m.id AS author_id,
+        m.name AS author_name,
+        m.role AS author_role,
+        m.avatar_label AS author_avatar,
+        m.points AS author_points
+      FROM discussions d
+      INNER JOIN members m ON m.id = d.author_id
+      WHERE d.id = ?
+      LIMIT 1
+      ''',
+      [id],
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.first;
+    return DiscussionTopic(
+      id: row['discussion_id']! as String,
+      title: row['title']! as String,
+      body: row['body']! as String,
+      replies: row['replies']! as int,
+      views: row['views']! as int,
+      category: row['category']! as String,
+      timeAgo: row['time_ago']! as String,
+      answered: (row['answered']! as int) == 1,
+      author: CommunityMember(
+        id: row['author_id']! as String,
+        name: row['author_name']! as String,
+        role: row['author_role']! as String,
+        avatarLabel: row['author_avatar']! as String,
+        points: row['author_points']! as int,
+      ),
+    );
   }
 
   Future<List<DiscussionReply>> getReplies(String discussionId) async {

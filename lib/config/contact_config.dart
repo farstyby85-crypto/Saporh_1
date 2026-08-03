@@ -36,16 +36,20 @@ class ContactConfig {
     return defaultTermsUrl;
   }
 
-  /// Canonical GitHub Pages URLs (enable Pages → Actions after merge to main).
+  /// Canonical production URLs for App Store / Play Console.
   static const githubPagesPrivacyUrl =
       'https://farstyby85-crypto.github.io/Saporh_1/privacy/';
   static const githubPagesTermsUrl =
       'https://farstyby85-crypto.github.io/Saporh_1/terms/';
 
-  /// Public HTTPS mirrors that serve HTML today (store-ready until Pages is on).
-  static const defaultPrivacyPolicyUrl =
+  /// Defaults prefer GitHub Pages; override via dart-define/.env if needed.
+  static const defaultPrivacyPolicyUrl = githubPagesPrivacyUrl;
+  static const defaultTermsUrl = githubPagesTermsUrl;
+
+  /// Temporary CDN mirror (feature branch) — use only via dart-define if Pages is down.
+  static const fallbackPrivacyPolicyUrl =
       'https://rawcdn.githack.com/farstyby85-crypto/Saporh_1/cursor/sabora-database-4f0b/docs/privacy/index.html';
-  static const defaultTermsUrl =
+  static const fallbackTermsUrl =
       'https://rawcdn.githack.com/farstyby85-crypto/Saporh_1/cursor/sabora-database-4f0b/docs/terms/index.html';
 
   /// Snapchat username for privacy/support messaging.

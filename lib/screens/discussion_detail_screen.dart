@@ -8,6 +8,7 @@ import '../models/models.dart';
 import '../repositories/community_repository.dart';
 import '../theme/app_colors.dart';
 import '../utils/validators.dart';
+import '../widgets/async_error_view.dart';
 import '../widgets/common_widgets.dart';
 
 class DiscussionDetailScreen extends StatefulWidget {
@@ -51,29 +52,33 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
       return;
     }
 
-    final repo = AppScope.read(context);
-    final user = await repo.getCurrentUser();
-    await repo.addReply(
-      discussionId: widget.topic.id,
-      authorName: user.name,
-      authorAvatar: user.avatarLabel,
-      body: _replyController.text,
-    );
-    _replyController.clear();
-    if (!mounted) return;
-    setState(() {
-      _repliesFuture = repo.getReplies(widget.topic.id);
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.deepTeal,
-        content: Text(
-          'تم إرسال ردّك بنجاح.',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+    try {
+      final repo = AppScope.read(context);
+      final user = await repo.getCurrentUser();
+      await repo.addReply(
+        discussionId: widget.topic.id,
+        authorName: user.name,
+        authorAvatar: user.avatarLabel,
+        body: _replyController.text,
+      );
+      _replyController.clear();
+      if (!mounted) return;
+      setState(() {
+        _repliesFuture = repo.getReplies(widget.topic.id);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.deepTeal,
+          content: Text(
+            'تم إرسال ردّك بنجاح.',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+          ),
         ),
-      ),
-    );
+      );
+    } catch (_) {
+      if (mounted) showAppErrorSnackBar(context);
+    }
   }
 
   @override
@@ -181,6 +186,16 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
             FutureBuilder<List<DiscussionReply>>(
               future: _repliesFuture,
               builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return SliverToBoxAdapter(
+                    child: AsyncErrorView(
+                      onRetry: () => setState(() {
+                        _repliesFuture =
+                            AppScope.read(context).getReplies(widget.topic.id);
+                      }),
+                    ),
+                  );
+                }
                 if (!snapshot.hasData) {
                   return const SliverToBoxAdapter(
                     child: Padding(

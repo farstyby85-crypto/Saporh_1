@@ -5,6 +5,7 @@ import '../app_scope.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../utils/platform_ui.dart';
+import '../widgets/async_error_view.dart';
 import '../widgets/common_widgets.dart';
 import 'course_detail_screen.dart';
 
@@ -46,6 +47,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return FutureBuilder<_HomeData>(
       future: _future,
       builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return AsyncErrorView(
+            onRetry: () => setState(() => _future = _load()),
+          );
+        }
         if (!snapshot.hasData) {
           return const Center(
             child: CircularProgressIndicator(color: AppColors.deepTeal),
@@ -132,9 +138,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           return _FeedPostTile(
                             post: data.posts[index],
                             onLike: () async {
-                              await AppScope.read(context)
-                                  .likePost(data.posts[index].id);
-                              await _refresh();
+                              try {
+                                await AppScope.read(context)
+                                    .likePost(data.posts[index].id);
+                                await _refresh();
+                              } catch (_) {
+                                if (context.mounted) {
+                                  showAppErrorSnackBar(context);
+                                }
+                              }
                             },
                           );
                         },

@@ -6,6 +6,7 @@ import '../utils/platform_ui.dart';
 import '../app_scope.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
+import '../widgets/async_error_view.dart';
 import '../widgets/common_widgets.dart';
 
 class CourseDetailScreen extends StatefulWidget {
@@ -34,38 +35,46 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   }
 
   Future<void> _enrollOrContinue() async {
-    final repo = AppScope.read(context);
-    final nextProgress = _course.progress > 0
-        ? (_course.progress + 0.1).clamp(0.0, 1.0)
-        : 0.1;
-    await repo.updateCourseProgress(_course.id, nextProgress);
-    final updated = await repo.getCourse(_course.id);
-    if (!mounted) return;
-    setState(() {
-      if (updated != null) _course = updated;
-      _lessonsFuture = repo.getLessonsForCourse(_course.id);
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.deepTeal,
-        content: Text(
-          widget.course.progress > 0
-              ? 'تم حفظ تقدّمك في قاعدة البيانات'
-              : 'تم تسجيلك في الدورة وحفظها محلياً',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+    try {
+      final repo = AppScope.read(context);
+      final nextProgress = _course.progress > 0
+          ? (_course.progress + 0.1).clamp(0.0, 1.0)
+          : 0.1;
+      await repo.updateCourseProgress(_course.id, nextProgress);
+      final updated = await repo.getCourse(_course.id);
+      if (!mounted) return;
+      setState(() {
+        if (updated != null) _course = updated;
+        _lessonsFuture = repo.getLessonsForCourse(_course.id);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.deepTeal,
+          content: Text(
+            widget.course.progress > 0
+                ? 'تم حفظ تقدّمك في قاعدة البيانات'
+                : 'تم تسجيلك في الدورة وحفظها محلياً',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+          ),
         ),
-      ),
-    );
+      );
+    } catch (_) {
+      if (mounted) showAppErrorSnackBar(context);
+    }
   }
 
   Future<void> _toggleLesson(Lesson lesson) async {
-    final repo = AppScope.read(context);
-    await repo.toggleLessonCompleted(lesson.id, !lesson.completed);
-    if (!mounted) return;
-    setState(() {
-      _lessonsFuture = repo.getLessonsForCourse(_course.id);
-    });
+    try {
+      final repo = AppScope.read(context);
+      await repo.toggleLessonCompleted(lesson.id, !lesson.completed);
+      if (!mounted) return;
+      setState(() {
+        _lessonsFuture = repo.getLessonsForCourse(_course.id);
+      });
+    } catch (_) {
+      if (mounted) showAppErrorSnackBar(context);
+    }
   }
 
   @override
@@ -204,6 +213,16 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             FutureBuilder<List<Lesson>>(
               future: _lessonsFuture,
               builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return SliverToBoxAdapter(
+                    child: AsyncErrorView(
+                      onRetry: () => setState(() {
+                        _lessonsFuture = AppScope.read(context)
+                            .getLessonsForCourse(_course.id);
+                      }),
+                    ),
+                  );
+                }
                 if (!snapshot.hasData) {
                   return const SliverToBoxAdapter(
                     child: Padding(
