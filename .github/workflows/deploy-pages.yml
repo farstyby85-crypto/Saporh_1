@@ -31,7 +31,6 @@ jobs:
       - name: Prepare site from repo root
         run: |
           mkdir -p _site
-          # Prefer root privacy/terms; fall back to docs/ for older commits.
           if [ -d privacy ] && [ -d terms ]; then
             cp -r privacy terms _site/
             if [ -f index.html ]; then cp index.html _site/; fi
@@ -52,10 +51,20 @@ jobs:
               '</body></html>' > _site/index.html
           fi
 
-      - name: Setup Pages (auto-enable Actions source)
+      - name: Setup Pages
+        id: setup_pages
+        continue-on-error: true
         uses: actions/configure-pages@v5
         with:
           enablement: true
+
+      - name: Require Pages enabled by repo admin
+        if: steps.setup_pages.outcome != 'success'
+        run: |
+          echo "::error::GitHub Pages is not enabled for this repository."
+          echo "Open: https://github.com/${{ github.repository }}/settings/pages"
+          echo "Set Source → GitHub Actions → Save, then re-run this workflow."
+          exit 1
 
       - name: Upload legal pages
         uses: actions/upload-pages-artifact@v3

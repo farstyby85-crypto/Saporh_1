@@ -33,7 +33,12 @@ class SupabaseSyncService {
   final AppDatabase _database;
   bool _initialized = false;
   RealtimeChannel? _realtimeChannel;
+  Timer? _softPullTimer;
   VoidCallback? onRealtimeChange;
+
+  /// Increments when Realtime delivers a change or a soft pull finishes.
+  /// UI (e.g. [ShellScreen]) can listen and refresh lists.
+  final ValueNotifier<int> realtimeTick = ValueNotifier<int>(0);
 
   static const authRequiredMessage =
       'سجّل الدخول أولاً لإرسال JWT مع طلبات المزامنة الكتابية والبث المباشر.';
@@ -149,7 +154,10 @@ class SupabaseSyncService {
     await stopRealtime();
 
     final channel = _client.channel('sabora-community');
-    void notify() => onRealtimeChange?.call();
+    void notify() {
+      onRealtimeChange?.call();
+      _scheduleSoftPull();
+    }
 
     channel
         .onPostgresChanges(
@@ -178,7 +186,24 @@ class SupabaseSyncService {
     }
   }
 
+  void _scheduleSoftPull() {
+    _softPullTimer?.cancel();
+    _softPullTimer = Timer(const Duration(milliseconds: 900), () async {
+      try {
+        await _pullCatalogAndPublicContent();
+        realtimeTick.value = realtimeTick.value + 1;
+        onRealtimeChange?.call();
+      } catch (error, stack) {
+        if (kDebugMode) {
+          debugPrint('Realtime soft pull failed: $error\n$stack');
+        }
+      }
+    });
+  }
+
   Future<void> stopRealtime() async {
+    _softPullTimer?.cancel();
+    _softPullTimer = null;
     final channel = _realtimeChannel;
     if (channel == null) return;
     await _client.removeChannel(channel);
@@ -207,8 +232,9 @@ class SupabaseSyncService {
       try {
         final pulled = await _pullCatalogAndPublicContent();
         return SyncResult(
-          success: false,
-          message: authRequiredMessage,
+          success: true,
+          message:
+              'تم سحب المحتوى العام. للكتابة و Realtime: $authRequiredMessage',
           pulled: pulled,
         );
       } catch (error, stack) {
@@ -411,19 +437,44 @@ class SupabaseSyncService {
       };
 
   Future<void> _writeMember(Map<String, dynamic> row) async {
+    final id = row['id'] as String;
+    final existing = await _database.db.query(
+      'members',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    final localWasCurrent =
+        existing.isNotEmpty && (existing.first['is_current'] as int? ?? 0) == 1;
+    final authId = currentUserId;
+    final rowAuth = row['auth_user_id']?.toString();
+    final matchesAuth = authId != null && rowAuth != null && rowAuth == authId;
+    // Never let a remote demo row steal the local "current user" flag.
+    final isCurrent = localWasCurrent || matchesAuth;
+
     await _database.db.insert(
       'members',
       {
-        'id': row['id'],
+        'id': id,
         'name': row['name'],
         'role': row['role'],
         'avatar_label': row['avatar_label'],
         'points': row['points'] ?? 0,
-        'is_current': (row['is_current'] == true) ? 1 : 0,
-        'auth_user_id': row['auth_user_id'],
+        'is_current': isCurrent ? 1 : 0,
+        'auth_user_id': row['auth_user_id'] ??
+            (existing.isNotEmpty ? existing.first['auth_user_id'] : null),
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+
+    if (isCurrent) {
+      await _database.db.update(
+        'members',
+        {'is_current': 0},
+        where: 'id != ?',
+        whereArgs: [id],
+      );
+    }
   }
 
   Future<void> _writeCourse(Map<String, dynamic> row) async {
