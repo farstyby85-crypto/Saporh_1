@@ -50,11 +50,15 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
-# Android signing / local config (do not commit)
+# Android signing / local config (do not commit by default)
 *.jks
 *.keystore
+*.p12
 key.properties
 local.properties
+# Exception: private-repo backup under android/signing/ (repo must stay PRIVATE)
+!android/signing/
+!android/signing/**
 
 # Android Studio will place build artifacts here
 /android/app/debug

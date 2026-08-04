@@ -8,9 +8,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing: android/key.properties (gitignored) + keystore under android/app/
+// Release signing: prefer android/key.properties, else android/signing/key.properties
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
+val keystorePropertiesFile = listOf(
+    rootProject.file("key.properties"),
+    rootProject.file("signing/key.properties"),
+).firstOrNull { it.exists() } ?: rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
@@ -40,7 +43,7 @@ android {
     signingConfigs {
         create("release") {
             check(keystorePropertiesFile.exists()) {
-                "Missing android/key.properties — copy android/key.properties.example and fill passwords. Refusing debug-signed release builds."
+                "Missing signing config — copy android/signing/key.properties to android/key.properties (or keep android/signing/). Refusing debug-signed release builds."
             }
             val alias = keystoreProperties["keyAlias"] as? String
             val keyPass = keystoreProperties["keyPassword"] as? String

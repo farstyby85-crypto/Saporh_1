@@ -12,7 +12,12 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+**/*.p12
 
-# Saboora release signing (never commit)
-sabora-release*
-app/sabora-release*
+# Local copies used by Gradle (prefer android/signing/ for the private backup)
+/key.properties
+/app/sabora-release*
+
+# Tracked private-repo backup (keep repository PRIVATE)
+!signing/
+!signing/**
