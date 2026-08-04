@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 import '../app_scope.dart';
 import '../mixins/realtime_refresh_mixin.dart';
@@ -107,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> with RealtimeRefreshMixin {
                         const SizedBox(height: 22),
                         Text(
                           'مرحباً، ${data.user.name.split(' ').first}',
-                          style: GoogleFonts.cairo(
+                          style: AppFonts.cairo(
                             fontSize: 26,
                             fontWeight: FontWeight.w800,
                             color: AppColors.ink,
@@ -117,7 +117,7 @@ class _HomeScreenState extends State<HomeScreen> with RealtimeRefreshMixin {
                         const SizedBox(height: 6),
                         Text(
                           'واصل تعلّمك وشارك المجتمع اليوم.',
-                          style: GoogleFonts.cairo(
+                          style: AppFonts.cairo(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                             color: AppColors.inkMuted,
@@ -145,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen> with RealtimeRefreshMixin {
                         child: SoftPanel(
                           child: Text(
                             'لا يوجد نشاط بعد. ابدأ بالمشاركة في النقاشات.',
-                            style: GoogleFonts.cairo(
+                            style: AppFonts.cairo(
                               fontWeight: FontWeight.w600,
                               color: AppColors.inkMuted,
                             ),
@@ -160,8 +160,12 @@ class _HomeScreenState extends State<HomeScreen> with RealtimeRefreshMixin {
                             post: data.posts[index],
                             onLike: () async {
                               try {
-                                await AppScope.read(context)
-                                    .likePost(data.posts[index].id);
+                                final ownerId =
+                                    AppScope.syncRead(context).currentUserId;
+                                await AppScope.read(context).likePost(
+                                      data.posts[index].id,
+                                      ownerId: ownerId,
+                                    );
                                 await _refresh();
                               } catch (error, stack) {
                                 if (kDebugMode) {
@@ -222,7 +226,7 @@ class _ContinueLearningCard extends StatelessWidget {
                 ),
                 child: Text(
                   'أكمل التعلّم',
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontWeight: FontWeight.w800,
                     fontSize: 12,
                     color: AppColors.ink,
@@ -232,7 +236,7 @@ class _ContinueLearningCard extends StatelessWidget {
               const Spacer(),
               Text(
                 '${(course.progress * 100).round()}%',
-                style: GoogleFonts.cairo(
+                style: AppFonts.cairo(
                   fontWeight: FontWeight.w800,
                   color: AppColors.teal,
                 ),
@@ -242,7 +246,7 @@ class _ContinueLearningCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             course.title,
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               fontSize: 17,
               fontWeight: FontWeight.w800,
               color: AppColors.ink,
@@ -251,7 +255,7 @@ class _ContinueLearningCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'المدرّب: ${course.instructor}',
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               color: AppColors.inkMuted,
               fontWeight: FontWeight.w600,
             ),
@@ -288,7 +292,7 @@ class _StatsRow extends StatelessWidget {
                 children: [
                   Text(
                     items[i].$2,
-                    style: GoogleFonts.cairo(
+                    style: AppFonts.cairo(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       color: AppColors.deepTeal,
@@ -296,7 +300,7 @@ class _StatsRow extends StatelessWidget {
                   ),
                   Text(
                     items[i].$1,
-                    style: GoogleFonts.cairo(
+                    style: AppFonts.cairo(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: AppColors.inkMuted,
@@ -336,7 +340,7 @@ class _FeedPostTile extends StatelessWidget {
                       post.author.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.cairo(
+                      style: AppFonts.cairo(
                         fontWeight: FontWeight.w800,
                         fontSize: 14,
                       ),
@@ -345,7 +349,7 @@ class _FeedPostTile extends StatelessWidget {
                       '${post.author.role} · ${post.timeAgo}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.cairo(
+                      style: AppFonts.cairo(
                         fontSize: 12,
                         color: AppColors.inkFaint,
                         fontWeight: FontWeight.w600,
@@ -370,7 +374,7 @@ class _FeedPostTile extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             post.content,
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               height: 1.65,
               fontWeight: FontWeight.w600,
               color: AppColors.ink,
@@ -394,7 +398,7 @@ class _FeedPostTile extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         '${post.likes}',
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontWeight: FontWeight.w700,
                           color: AppColors.inkMuted,
                         ),
@@ -412,7 +416,7 @@ class _FeedPostTile extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 '${post.comments}',
-                style: GoogleFonts.cairo(
+                style: AppFonts.cairo(
                   fontWeight: FontWeight.w700,
                   color: AppColors.inkMuted,
                 ),

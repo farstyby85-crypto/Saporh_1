@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/contact_config.dart';
@@ -47,7 +47,7 @@ class SettingsScreen extends StatelessWidget {
                       const SizedBox(height: 10),
                       Text(
                         'إعدادات سريعة وواضحة لتجربة آمنة وسهلة.',
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontWeight: FontWeight.w700,
                           color: AppColors.inkMuted,
                         ),
@@ -88,7 +88,7 @@ class SettingsScreen extends StatelessWidget {
                             SnackBar(
                               content: Text(
                                 ContactConfig.privacyPolicyUrl,
-                                style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                                style: AppFonts.cairo(fontWeight: FontWeight.w700),
                               ),
                             ),
                           );
@@ -98,7 +98,7 @@ class SettingsScreen extends StatelessWidget {
                           SnackBar(
                             content: Text(
                               ContactConfig.privacyPolicyUrl,
-                              style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                              style: AppFonts.cairo(fontWeight: FontWeight.w700),
                             ),
                           ),
                         );
@@ -128,14 +128,14 @@ class SettingsScreen extends StatelessWidget {
                       children: [
                         Text(
                           'الصلاحيات المطلوبة حالياً',
-                          style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                          style: AppFonts.cairo(fontWeight: FontWeight.w800),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           '• الإنترنت: للمزامنة الاختيارية وفتح روابط الدعم فقط عند الحاجة.\n'
                           '• حالة الشبكة: لإظهار تنبيه واضح عند انقطاع الاتصال.\n'
                           '• لا نطلب الكاميرا أو الموقع أو جهات الاتصال في هذا الإصدار.',
-                          style: GoogleFonts.cairo(
+                          style: AppFonts.cairo(
                             height: 1.65,
                             fontWeight: FontWeight.w600,
                             color: AppColors.inkMuted,
@@ -151,7 +151,7 @@ class SettingsScreen extends StatelessWidget {
                       children: [
                         Text(
                           'البيانات الحساسة',
-                          style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                          style: AppFonts.cairo(fontWeight: FontWeight.w800),
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -159,7 +159,7 @@ class SettingsScreen extends StatelessWidget {
                           '• بدون جلسة يبقى العميل كـ anon والقراءة فقط وفق RLS.\n'
                           '• بيانات التعلّم تُحفظ محلياً على جهازك (SQLite).\n'
                           '• مفاتيح الخدمات السحابية لا تُضمَّن في المستودع وتُمرَّر عبر بيئة آمنة.',
-                          style: GoogleFonts.cairo(
+                          style: AppFonts.cairo(
                             height: 1.65,
                             fontWeight: FontWeight.w600,
                             color: AppColors.inkMuted,
@@ -182,7 +182,7 @@ class SettingsScreen extends StatelessWidget {
                             online
                                 ? 'أنت متصل بالإنترنت'
                                 : ConnectivityService.offlineShortMessage,
-                            style: GoogleFonts.cairo(
+                            style: AppFonts.cairo(
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -225,13 +225,13 @@ class SettingsScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   'مراسلة سناب شات',
-                                  style: GoogleFonts.cairo(
+                                  style: AppFonts.cairo(
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
                                 Text(
                                   '${ContactConfig.displayName} · @${ContactConfig.snapchatUsername}',
-                                  style: GoogleFonts.cairo(
+                                  style: AppFonts.cairo(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.inkFaint,
@@ -293,11 +293,11 @@ class _SettingsNavTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                  style: AppFonts.cairo(fontWeight: FontWeight.w800),
                 ),
                 Text(
                   subtitle,
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppColors.inkFaint,

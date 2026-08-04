@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 import '../theme/app_colors.dart';
 
@@ -72,7 +72,7 @@ class BrandMark extends StatelessWidget {
           SizedBox(width: compact ? 8 : 12),
           Text(
             'سبوره',
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               fontSize: compact ? 20 : 28,
               fontWeight: FontWeight.w800,
               color: AppColors.ink,
@@ -106,7 +106,7 @@ class SectionHeader extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: GoogleFonts.cairo(
+              style: AppFonts.cairo(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: AppColors.ink,
@@ -118,7 +118,7 @@ class SectionHeader extends StatelessWidget {
               onPressed: onAction,
               child: Text(
                 actionLabel!,
-                style: GoogleFonts.cairo(
+                style: AppFonts.cairo(
                   fontWeight: FontWeight.w700,
                   color: AppColors.teal,
                 ),
@@ -158,7 +158,7 @@ class AvatarBubble extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: GoogleFonts.cairo(
+        style: AppFonts.cairo(
           color: AppColors.white,
           fontWeight: FontWeight.w800,
           fontSize: size * 0.38,
@@ -253,7 +253,7 @@ class TagPill extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               fontWeight: FontWeight.w700,
               fontSize: 13,
               color: fg,

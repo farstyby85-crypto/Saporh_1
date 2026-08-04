@@ -14,7 +14,8 @@ class ConnectivityService {
   final Connectivity _connectivity;
   final _controller = StreamController<bool>.broadcast();
   StreamSubscription<List<ConnectivityResult>>? _subscription;
-  bool _online = true;
+  // Fail closed until the first real probe completes.
+  bool _online = false;
   bool _started = false;
 
   bool get isOnline => _online;

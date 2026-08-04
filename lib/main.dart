@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'theme/app_fonts.dart';
 
 import 'app_scope.dart';
 import 'config/preview_config.dart';
@@ -168,7 +168,7 @@ class _StartupErrorApp extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   'تعذر تشغيل سبوره',
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
@@ -177,7 +177,7 @@ class _StartupErrorApp extends StatelessWidget {
                 Text(
                   'حدث خطأ أثناء التهيئة. أعد فتح التطبيق. إذا استمر المشكلة أعد تثبيته.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontWeight: FontWeight.w600,
                     color: AppColors.inkMuted,
                   ),
@@ -187,7 +187,7 @@ class _StartupErrorApp extends StatelessWidget {
                   Text(
                     message,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.cairo(fontSize: 12, color: AppColors.coral),
+                    style: AppFonts.cairo(fontSize: 12, color: AppColors.coral),
                   ),
                 ],
               ],

@@ -39,7 +39,7 @@ class AppDatabase {
     final path = useMemory ? inMemoryDatabasePath : await _resolvePath();
     _db = await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
       onConfigure: (db) async {
@@ -180,6 +180,50 @@ class AppDatabase {
         value TEXT NOT NULL
       )
     ''');
+
+    await _createProgressAndLikesTables(db);
+  }
+
+  Future<void> _createProgressAndLikesTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS user_course_progress (
+        id TEXT PRIMARY KEY NOT NULL,
+        owner_id TEXT NOT NULL,
+        course_id TEXT NOT NULL,
+        progress REAL NOT NULL DEFAULT 0,
+        updated_at INTEGER NOT NULL,
+        UNIQUE(owner_id, course_id)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS user_lesson_progress (
+        id TEXT PRIMARY KEY NOT NULL,
+        owner_id TEXT NOT NULL,
+        lesson_id TEXT NOT NULL,
+        course_id TEXT NOT NULL,
+        completed INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER NOT NULL,
+        UNIQUE(owner_id, lesson_id)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS post_likes (
+        id TEXT PRIMARY KEY NOT NULL,
+        owner_id TEXT NOT NULL,
+        post_id TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        UNIQUE(owner_id, post_id)
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_ucp_owner ON user_course_progress(owner_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_ulp_owner ON user_lesson_progress(owner_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_post_likes_post ON post_likes(post_id)',
+    );
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -198,6 +242,9 @@ class AppDatabase {
       await db.execute(
         'ALTER TABLE discussion_replies ADD COLUMN owner_id TEXT',
       );
+    }
+    if (oldVersion < 4) {
+      await _createProgressAndLikesTables(db);
     }
   }
 
