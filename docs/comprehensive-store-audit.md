@@ -1,10 +1,11 @@
 # فحص شامل جاهزية المتاجر والأمان — سبوره 1.0.5+6
 
-**التاريخ:** 2026-08-04 (إعادة فحص بعد جولة الإصلاحات)  
-**الفرع المفحوص:** `cursor/audit-fixes-round2-828d` @ `6f42649`  
+**التاريخ:** 2026-08-04 (إعادة فحص بعد جولة الإصلاحات + التحسينات الهندسية)  
+**الفرع المفحوص:** `cursor/audit-fixes-round2-828d`  
 **التطبيق:** سبوره / Sabora · `com.sabora.sabora` · `1.0.5+6`  
 **المستودع:** Private  
-**PR الإصلاحات:** [#29](https://github.com/farstyby85-crypto/Saporh_1/pull/29) (يجب دمجه في `main`)
+**PR الإصلاحات:** [#29](https://github.com/farstyby85-crypto/Saporh_1/pull/29) (يجب دمجه في `main`)  
+**مراجع:** `docs/audit-fixes-round2.md` · `docs/engineering-improvements.md`
 
 ---
 
