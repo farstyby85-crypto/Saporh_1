@@ -38,20 +38,18 @@ flutter build appbundle --release \
 2. فعّل **Email**  
 3. (اختياري) عطّل Confirm email أثناء التجربة لتسجيل دخول فوري
 
-## 4) تفعيل GitHub Pages
+## 4) الروابط القانونية العامة ✅
 
-الـ API يعيد 403 من توكن الوكيل — يجب التفعيل يدوياً:
+المستودع **عام**؛ jsDelivr يعمل (HTTPS 200):
 
-1. https://github.com/farstyby85-crypto/Saporh_1/settings/pages  
-2. Source → **GitHub Actions** → Save  
-3. Actions → **Deploy legal pages** → Run workflow  
+- سياسة الخصوصية: https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html  
+- شروط الاستخدام: https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html  
 
-بعد النجاح:
-- https://farstyby85-crypto.github.io/Saporh_1/privacy/  
-- https://farstyby85-crypto.github.io/Saporh_1/terms/  
+الصقها في Play Console و App Store Connect. التفاصيل: [`docs/legal-public-urls.md`](legal-public-urls.md)
 
-بديل يعمل الآن (مستخدم في التطبيق):
-- https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html  
+اختياري — تفعيل GitHub Pages مرآة:
+1. https://github.com/farstyby85-crypto/Saporh_1/settings/pages → Source → **GitHub Actions**  
+2. Actions → **Deploy legal pages** → Run workflow
 
 ## 5) App Store — بناء IPA على Mac
 

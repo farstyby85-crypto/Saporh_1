@@ -36,23 +36,22 @@ class ContactConfig {
     return defaultTermsUrl;
   }
 
-  /// Canonical production URLs for App Store / Play Console.
-  /// Prefer GitHub Pages once enabled; jsDelivr mirrors work today.
-  static const githubPagesPrivacyUrl =
-      'https://farstyby85-crypto.github.io/Saporh_1/privacy/';
-  static const githubPagesTermsUrl =
-      'https://farstyby85-crypto.github.io/Saporh_1/terms/';
-
+  /// Canonical production URLs for App Store / Play Console (repo is public).
   static const jsdelivrPrivacyUrl =
       'https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html';
   static const jsdelivrTermsUrl =
       'https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html';
 
-  /// Defaults use a public URL that already resolves (Pages still 404 until enabled).
+  static const githubPagesPrivacyUrl =
+      'https://farstyby85-crypto.github.io/Saporh_1/privacy/';
+  static const githubPagesTermsUrl =
+      'https://farstyby85-crypto.github.io/Saporh_1/terms/';
+
+  /// Defaults: jsDelivr CDN serving repo HTML over HTTPS.
   static const defaultPrivacyPolicyUrl = jsdelivrPrivacyUrl;
   static const defaultTermsUrl = jsdelivrTermsUrl;
 
-  /// Temporary CDN mirror — use only via dart-define if needed.
+  /// Optional mirrors after GitHub Pages deploy succeeds.
   static const fallbackPrivacyPolicyUrl = githubPagesPrivacyUrl;
   static const fallbackTermsUrl = githubPagesTermsUrl;
 
