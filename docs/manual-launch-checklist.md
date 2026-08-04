@@ -48,17 +48,15 @@ flutter build appbundle --release \
 
 ## 5) App Store (يحتاج Mac + Xcode)
 
-1. افتح `ios/Runner.xcworkspace` على Mac  
-2. Signing & Capabilities → اختر **Team**  
-3. Bundle ID: `com.sabora.sabora`  
-4. Product → Archive → Distribute App  
-5. ارفع إلى App Store Connect  
+دليل كامل: [`docs/ios-app-store-release.md`](ios-app-store-release.md)
 
-```bash
-flutter build ipa --release \
-  --dart-define=SUPABASE_URL=https://rpcdbplmlfryajoonyzb.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=المفتاح
-```
+1. على Mac: `flutter pub get && cd ios && pod install`  
+2. افتح `ios/Runner.xcworkspace` → Signing & Capabilities → **Team**  
+3. Bundle ID: `com.sabora.sabora`  
+4. نفّذ: `./scripts/build_ios_release.sh`  
+5. ارفع `build/ios/ipa/*.ipa` إلى App Store Connect  
+
+ملفات جاهزة في المستودع: `ios/Podfile` · `ios/ExportOptions.plist`
 
 ## 6) لقطات المتجر — جاهزة
 
