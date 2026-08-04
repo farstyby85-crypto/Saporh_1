@@ -43,7 +43,7 @@ android {
     signingConfigs {
         create("release") {
             check(keystorePropertiesFile.exists()) {
-                "Missing signing config — copy android/signing/key.properties to android/key.properties (or keep android/signing/). Refusing debug-signed release builds."
+                "Missing signing config — copy android/signing/key.properties.example to android/key.properties and add your local keystore. Refusing debug-signed release builds."
             }
             val alias = keystoreProperties["keyAlias"] as? String
             val keyPass = keystoreProperties["keyPassword"] as? String

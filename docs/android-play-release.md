@@ -9,8 +9,8 @@
 | أيقونة Adaptive | جاهزة |
 | شاشة الإطلاق | شعار على خلفية تركواز |
 | AAB / APK | يُبنى بـ `flutter build appbundle --release` |
-| سياسة الخصوصية (عامة) | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html |
-| الشروط | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html |
+| سياسة الخصوصية (عامة) | https://telegra.ph/Saboora-Privacy-Policy-08-04 |
+| الشروط | https://telegra.ph/Saboora-Terms-of-Service-08-04 |
 
 ## أوامر البناء
 
@@ -23,8 +23,8 @@ flutter pub get
 flutter build appbundle --release \
   --dart-define=SUPABASE_URL=https://rpcdbplmlfryajoonyzb.supabase.co \
   --dart-define=SUPABASE_ANON_KEY=YOUR_ANON_KEY \
-  --dart-define=PRIVACY_POLICY_URL=https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html \
-  --dart-define=TERMS_URL=https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html
+  --dart-define=PRIVACY_POLICY_URL=https://telegra.ph/Saboora-Privacy-Policy-08-04 \
+  --dart-define=TERMS_URL=https://telegra.ph/Saboora-Terms-of-Service-08-04
 
 # الناتج:
 # build/app/outputs/bundle/release/app-release.aab

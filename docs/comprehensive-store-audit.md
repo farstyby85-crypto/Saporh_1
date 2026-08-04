@@ -1,9 +1,11 @@
 # فحص شامل جاهزية المتاجر والأمان — سبوره 1.0.5+6
 
-**التاريخ:** 2026-08-04  
-**التطبيق:** سبوره / Sabora · `com.sabora.sabora` · `pubspec.yaml` = `1.0.5+6`  
-**المستودع:** `farstyby85-crypto/Saporh_1` (حالياً **Private**)  
-**النطاق:** الكود + إعدادات Android/iOS + Supabase SQL + التوقيع + الروابط القانونية
+**التاريخ:** 2026-08-04 (إعادة فحص بعد جولة الإصلاحات + التحسينات الهندسية)  
+**الفرع المفحوص:** `cursor/audit-fixes-round2-828d`  
+**التطبيق:** سبوره / Sabora · `com.sabora.sabora` · `1.0.5+6`  
+**المستودع:** Private  
+**PR الإصلاحات:** [#29](https://github.com/farstyby85-crypto/Saporh_1/pull/29) (يجب دمجه في `main`)  
+**مراجع:** `docs/audit-fixes-round2.md` · `docs/engineering-improvements.md`
 
 ---
 
@@ -11,292 +13,249 @@
 
 | الحكم | التفاصيل |
 |--------|-----------|
-| جاهزية الكود للمتاجر | **عالية** — معظم محاور الأمان والشبكة والصلاحيات والتخزين Offline جاهزة |
-| حواجز الإطلاق الفورية | **Critical:** مفتاح توقيع Android + كلمات مروره داخل Git · **High:** روابط الخصوصية/الشروط تعتمد على jsDelivr بينما المستودع Private (قد تنكسر بعد انتهاء الكاش) · لا يوجد IPA موقّع بعد |
-| هل يصلح للرفع التجريبي؟ | Android AAB نعم بعد تأمين المفتاح · iOS يحتاج Mac + شهادة Apple |
+| كود التطبيق (بعد #29) | **جاهز بنسبة عالية جداً** للمتاجر من ناحية الأمان/الصلاحيات/التخزين/Offline/الإصدار |
+| حواجز متبقية | **تشغيلية:** دمج #29 · تنظيف تاريخ Git من المفتاح · التحقق من RLS على مشروع Supabase الحي · IPA على Mac · لصق روابط الخصوصية في Console |
+| `main` بدون دمج #29 | ما زال يحتوي ملفات توقيع Android الحساسة → **Critical على main حتى الدمج** |
 
 ---
 
-## 1) المفاتيح والأسرار المدمجة (Hardcoded Secrets)
+## 1) المفاتيح والأسرار (Hardcoded Secrets)
 
 | الحالة | النتيجة |
 |--------|---------|
-| ❌ Critical | يحتاج إصلاح فوري |
-| ✅ جاهز | لا يوجد `service_role` / Firebase / Google client secret / JWT signing secret في `lib/` |
+| ✅ جاهز على فرع الإصلاحات | لا keystore/كلمات مرور في الشجرة المتتبَّعة |
+| ⚠️ High | الأسرار ما زالت في **تاريخ Git** (`b0d541a`) وفي `main` حتى يُدمج #29 |
 
-### Critical — يحتاج إصلاح فوراً
+### ما هو موجود الآن (فرع الإصلاحات)
 
-**C1. مفتاح توقيع Android + كلمات المرور في Git**
+| عنصر | الحكم |
+|------|--------|
+| `android/signing/` | `README.md` + `key.properties.example` فقط (placeholders) |
+| `service_role` / JWT secrets / Firebase / Google client secret | غير موجود |
+| مفتاح Supabase publishable/anon في `supabase_config.dart` | ✅ مقبول بالتصميم (عميل + RLS) |
 
-| ملف | المحتوى |
-|-----|---------|
-| `android/signing/sabora-release.keystore` | مفتاح خاص |
-| `android/signing/sabora-release.p12` | مفتاح خاص |
-| `android/signing/key.properties` | `storePassword=sabora-release-store` · `keyPassword=sabora-release-key` |
-| `android/signing/CREDENTIALS.txt` | نفس كلمات المرور نصاً صريحاً |
+### Critical على `main` قبل دمج #29
 
-رغم أن المستودع **Private** الآن، أي تسريب/متعاون = السيطرة على هوية تحديث Play. كلمات المرور ضعيفة وواضحة.
+| ملف على `main` | المشكلة |
+|----------------|---------|
+| `android/signing/sabora-release.keystore` / `.p12` | مفتاح خاص |
+| `android/signing/key.properties` / `CREDENTIALS.txt` | كلمات مرور ضعيفة نصاً |
 
-**الإصلاح المقترح:**
-1. احذف الملفات الحساسة من Git (وأعد كتابة التاريخ إن رُفعت للمتجر بهذا المفتاح أو كان المستودع عاماً فترة).
-2. خزّن المفتاح في مكان سري (Password manager / Play App Signing).
-3. أزل استثناءات `.gitignore` التي تفرض تتبع `android/signing/**`.
-4. إن رُفع AAB بهذا المفتاح سابقاً: فعّل Play App Signing و/أو دوّر المفتاح حسب سياسة Google.
-
-### Info — مقبول بالتصميم
-
-**I1. مفتاح Supabase publishable/anon** في `lib/sync/supabase_config.dart` و`.env.example`  
-→ آمن للعميل؛ الحماية الحقيقية عبر RLS + JWT.
+**الإجراء الفوري:**
+1. ادمج [#29](https://github.com/farstyby85-crypto/Saporh_1/pull/29)
+2. إن رُفع المفتاح لأي مكان غير موثوق: دوّر مفتاح Play / فعّل Play App Signing
+3. اختياري قوي: `git filter-repo` لإزالة الملفات من التاريخ
 
 ---
 
-## 2) حماية الـ API والتشفير أثناء النقل (SSL/TLS)
+## 2) حماية الـ API و SSL/TLS
 
 | البند | الحالة | الدليل |
 |-------|--------|--------|
-| HTTPS فقط للـ API | ✅ | `https://rpcdbplmlfryajoonyzb.supabase.co` |
-| Android cleartext معطّل | ✅ | `network_security_config.xml` → `cleartextTrafficPermitted="false"` |
-| iOS ATS افتراضي | ✅ | لا `NSAllowsArbitraryLoads` في `Info.plist` |
-| لا HttpOverrides / badCertificate | ✅ | لا يوجد في `lib/` |
-| Certificate pinning | ⬜ اختياري | غير موجود — مقبول لمعظم تطبيقات المستهلك |
-| حماية الكتابة | ✅ | يتطلب JWT (`hasJwtSession`) + سياسات RLS في `setup_all.sql` |
+| HTTPS للـ API | ✅ | `https://rpcdbplmlfryajoonyzb.supabase.co` |
+| Android cleartext معطّل | ✅ | `network_security_config.xml` |
+| iOS ATS افتراضي | ✅ | لا `NSAllowsArbitraryLoads` |
+| لا HttpOverrides / ثقة عمياء | ✅ | — |
+| كتابات تتطلب JWT | ✅ | `hasJwtSession` + Secure Storage |
+| RLS في المستودع | ✅ | `setup_all.sql` + `003` بملكية `auth.uid()` |
+| `001` بدون سياسات مفتوحة | ✅ بعد الإصلاح | يسقط السياسات القديمة فقط |
+| `002` بدون كتابة عامة | ✅ بعد الإصلاح | SELECT فقط ثم `003` للكتابة |
+| Certificate pinning | ⬜ اختياري | غير مطلوب لمعظم التطبيقات |
 
-### High — مخاطر تشغيلية (SQL)
+### High — تشغيلي
 
-| ID | المشكلة | الملف |
-|----|---------|-------|
-| H1 | سياسات تجريبية `FOR ALL USING (true)` إن شُغّل الملف وحده | `supabase/migrations/001_sabora_schema.sql` |
-| H2 | `002_production_rls.sql` يعطي أي مستخدم مصادق كتابة عامة بدون ملكية | يُستبدل بـ `003` / `setup_all.sql` |
-
-**الإصلاح:** اعتمد **فقط** `supabase/setup_all.sql` في الإنتاج، أو احذف السياسات المفتوحة من `001`/`002`.
+| ID | المشكلة | الإجراء |
+|----|---------|---------|
+| H1 | لا يمكن التأكد من سياسات المشروع الحي من Git | أعد تشغيل `supabase/setup_all.sql` على المشروع إن لم تكن متأكداً |
 
 ### Medium — تصميم
 
 | ID | المشكلة | اقتراح |
 |----|---------|--------|
-| M1 | `members` SELECT عام يكشف `auth_user_id` | View بدون العمود أو تقييد الأعمدة |
-| M2 | ربط الردود بالملكية عبر تطابق اسم العرض | اربط دائماً بـ `auth.uid()` فقط |
+| M1 | ادعاء ملكية posts/discussions عبر `author_id` المحلي للبذرة (`u0`) | بعد أول تسجيل، أنشئ عضواً بـ `auth.uid()` كـ id أو أعد ربط المؤلف |
+| M2 | `members` SELECT عام قد يكشف `auth_user_id` | View بدون العمود (اختياري) |
 
 ---
 
-## 3) صلاحيات التطبيق (Permissions)
+## 3) صلاحيات التطبيق
 
 | المنصة | الصلاحيات | الحكم |
 |--------|-----------|--------|
 | Android | `INTERNET` + `ACCESS_NETWORK_STATE` فقط | ✅ جاهز 100% |
-| iOS | لا Camera/Location/Contacts/Photo Library usage | ✅ جاهز 100% |
-| إضافات | لا صلاحيات حساسة زائدة من plugins | ✅ |
+| iOS | لا Camera/Location/Contacts/Photos | ✅ جاهز 100% |
+| `allowBackup="false"` | ✅ | — |
 
-`allowBackup="false"` مضبوط. لا صلاحيات غير ضرورية.
+لا صلاحيات غير ضرورية.
 
 ---
 
-## 4) المصادقة والتخزين الآمن محلياً
+## 4) المصادقة والتخزين الآمن
 
 | البند | الحالة | الملف |
 |-------|--------|-------|
-| جلسة JWT في Secure Storage | ✅ | `lib/sync/secure_session_storage.dart` (Keychain / Keystore AES-GCM) |
-| كلمات المرور لا تُحفظ محلياً | ✅ | تُرسل لـ Supabase Auth فقط |
-| قواعد كلمة المرور ≥8 + حرف ورقم | ✅ | `lib/utils/validators.dart` |
-| SQLite المجتمع | ⚠️ Medium اختياري | بيانات مجتمع غير شديدة الحساسية — SQLCipher لاحقاً إن لزم |
-| SharedPreferences للتوكن | ✅ غير مستخدم للجلسة | — |
+| JWT في Secure Storage | ✅ | `secure_session_storage.dart` (Keychain / Keystore) |
+| كلمة المرور لا تُحفظ محلياً | ✅ | — |
+| تحقق ≥8 + حرف ورقم | ✅ | `validators.dart` |
+| SQLite المجتمع | ⚠️ اختياري | بيانات غير شديدة الحساسية — SQLCipher لاحقاً إن لزم |
 
-**جاهز 100%** لمتطلبات المتاجر الأساسية في هذا المحور.
+**جاهز 100%** لمتطلبات المتاجر الأساسية.
 
 ---
 
-## 5) طباعة Debug في Release (`print` / `debugPrint`)
+## 5) الطباعة في Release
 
 | البند | الحالة |
 |-------|--------|
-| لا `print(` عاري في `lib/` | ✅ |
-| كل `debugPrint` خلف `kDebugMode` | ✅ |
-| `FlutterError.presentError` يعمل دائماً | ⚠️ Low — قد يكتب لـ logcat في Release |
-
-**اقتراح تحسين (اختياري):**
-
-```dart
-FlutterError.onError = (details) {
-  if (kDebugMode) {
-    FlutterError.presentError(details);
-    debugPrint('FlutterError: ${details.exceptionAsString()}');
-  }
-  // TODO: أرسل لـ Crashlytics/Sentry في Release
-};
-```
+| لا `print(` في `lib/` | ✅ |
+| كل `debugPrint` تحت `kDebugMode` | ✅ |
+| `FlutterError.presentError` في Debug فقط | ✅ بعد الإصلاح |
 
 ---
 
-## 6) تسريب ذاكرة / استعلامات غير محسّنة
-
-| الشدة | المشكلة | الموقع |
-|-------|---------|--------|
-| Medium | استعلامات بلا `LIMIT` (feed/discussions/courses/replies) | `community_repository.dart` |
-| Medium | مزامنة صف-بصف (N+1 awaits) | `supabase_sync_service.dart` `_pullTable` |
-| Medium | احتمال `setState` بعد dispose في Home like | `home_screen.dart` `_refresh()` بلا فحص `mounted` |
-| Low | Realtime soft-pull يعيد تحميل جداول كاملة (debounce 900ms) | مقبول الآن؛ حسّن عند النمو |
-| ✅ | Controllers/Subscriptions تُلغى في معظم الشاشات | Ready |
-
-**اقتراح إصلاح `mounted`:**
-
-```dart
-Future<void> _refresh() async {
-  if (!mounted) return;
-  setState(() => _future = _load());
-}
-```
-
-**اقتراح pagination:**
-
-```sql
-SELECT * FROM posts ORDER BY created_at DESC LIMIT 50;
-```
-
----
-
-## 7) معالجة الأخطاء ومنع الانهيار
+## 6) الذاكرة والاستعلامات
 
 | البند | الحالة |
 |-------|--------|
-| `runZonedGuarded` + `FlutterError.onError` + `PlatformDispatcher.onError` | ✅ `main.dart` |
-| شاشة خطأ عند فشل الإقلاع | ✅ `_StartupErrorApp` |
-| SnackBars عربية لمسارات Auth/Sync | ✅ |
-| catch فارغ فقط على dotenv fallback | ✅ آمن |
-| Crashlytics / Sentry | ❌ غير موجود — **Should-fix** قبل النطاق الواسع |
-
-**Medium:** رسالة المصادقة قد تعرض نص السيرفر الخام:
-
-```dart
-// supabase_auth_service.dart — تجنّب:
-return 'خطأ في المصادقة: $message';
-// استبدل برسالة عامة ثابتة للمستخدم
-```
+| LIMIT على feed/discussions/courses/replies | ✅ بعد الإصلاح |
+| حارس `mounted` في Home | ✅ بعد الإصلاح |
+| Controllers/subscriptions تُلغى | ✅ |
+| سحب المزامنة داخل transaction + صفحات 200 | ✅ محسّن |
+| `getEnrolledCourses` / دروس بلا حد صارم | ⚠️ Low — حجم كتالوج صغير حالياً |
 
 ---
 
-## 8) حالة عدم الاتصال (Offline)
+## 7) معالجة الأخطاء
 
 | البند | الحالة |
 |-------|--------|
-| راية/تنبيه Offline | ✅ `connectivity_gate.dart` |
+| `runZonedGuarded` + معالجات عامة | ✅ `main.dart` |
+| شاشة فشل الإقلاع | ✅ |
+| رسائل Auth عامة (بدون نص سيرفر خام) | ✅ بعد الإصلاح |
+| Crashlytics / Sentry | ❌ Should-fix قبل النطاق الواسع |
+
+---
+
+## 8) Offline
+
+| البند | الحالة |
+|-------|--------|
+| راية Offline + SnackBars | ✅ |
 | منع Auth/Sync بدون شبكة | ✅ |
-| مزامنة تلقائية عند العودة | ✅ |
-| مجتمع محلي SQLite يعمل Offline | ✅ |
-| فحص رابط حقيقي (reachability) لا مجرد الواجهة | ⚠️ Medium — `connectivity_plus` فقط |
-| مزامنة تقدّم الدورات للسحابة | ⚠️ غير مفعّل (محلي + دمج عند السحب) |
+| auto-sync عند العودة | ✅ |
+| SQLite محلي | ✅ |
+| فحص reachability حقيقي | ⚠️ Medium — يعتمد `connectivity_plus` |
+| مزامنة تقدّم الدورات للسحابة | ⚠️ غير مفعّل (محلي) |
 
 **جاهز للمتاجر** مع فجوات تحسين معروفة.
 
 ---
 
-## 9) توافق الشاشات والاتجاهات
+## 9) الشاشات والاتجاهات
 
 | البند | الحالة |
 |-------|--------|
-| قفل Portrait (هاتف + iPad) | ✅ مقصود منتجياً |
-| Tablet rail عند ≥600px | ✅ `responsive.dart` / `shell_screen.dart` |
-| clamp لحجم النص 0.9–1.25 | ✅ |
-| `pagePadding()` معرف لكن غير مستخدم في أغلب الشاشات | ⚠️ Medium |
-| صفوف tags/author قد تفيض بنصوص طويلة | ⚠️ Medium — أضف `Flexible`/`ellipsis` |
+| Portrait مقفل (هاتف + iPad) | ✅ مقصود |
+| Tablet rail ≥600 | ✅ |
+| `pagePadding` في Home/Courses/Discussions | ✅ بعد الإصلاح |
+| ellipsis / Flexible للوسوم | ✅ بعد الإصلاح |
+| شاشات detail/profile ما زال بعضها `EdgeInsets(20)` | ⚠️ Low |
 
 ---
 
-## 10) الإصدار في ملفات الإعداد
+## 10) الإصدار
 
 | المصدر | القيمة | الحالة |
 |--------|--------|--------|
 | `pubspec.yaml` | `1.0.5+6` | ✅ |
-| Android `versionName` / `versionCode` | من Flutter → `1.0.5` / `6` | ✅ |
-| iOS `CFBundleShortVersionString` / `CFBundleVersion` | `$(FLUTTER_BUILD_NAME)` / `$(FLUTTER_BUILD_NUMBER)` | ✅ |
-| `applicationId` / Bundle ID | `com.sabora.sabora` | ✅ متطابق |
-| RunnerTests `MARKETING_VERSION` | `1.0.4` | ⚠️ Low — هدف اختبار فقط |
+| Android versionName/Code | `1.0.5` / `6` | ✅ |
+| iOS عبر Flutter | `FLUTTER_BUILD_NAME/NUMBER` | ✅ |
+| Bundle / applicationId | `com.sabora.sabora` | ✅ متطابق |
+| RunnerTests | `1.0.4` | ⚠️ Low — هدف اختبار فقط |
 
 ---
 
-## 11) روابط الإنتاج vs التطوير
+## 11) الإنتاج vs التطوير
 
 | البند | الحالة |
 |-------|--------|
-| لا `localhost` / `127.0.0.1` / `10.0.2.2` في Dart | ✅ |
-| API الإنتاج موحّد | ✅ `rpcdbplmlfryajoonyzb.supabase.co` |
-| روابط قانونية افتراضية | jsDelivr على `@main` |
+| لا localhost / 10.0.2.2 / staging في Dart | ✅ |
+| API الإنتاج موحّد | ✅ |
+| روابط قانونية عامة (Telegraph) | ✅ HTTP 200 |
+| jsDelivr | كاش قديم محتمل — **لا تعتمد عليه** والمستودع Private |
 
-### High — بسبب Private repo
+روابط المتجر الحالية:
 
-| الرابط | نتيجة الفحص الآن |
-|--------|-------------------|
-| jsDelivr privacy/terms | 200 (غالباً كاش CDN) |
-| `raw.githubusercontent.com/.../privacy` | **404** (المستودع Private) |
-| GitHub Pages | **404** |
-
-**خطر:** عند انتهاء كاش jsDelivr ستفشل روابط المتجر. انشر الصفحات على استضافة عامة دائمة (Telegraph/Netlify/مستودع قانوني عام) أو أبقِ المستودع عاماً لملفات `privacy/` و`terms/` فقط.
+- Privacy: https://telegra.ph/Saboora-Privacy-Policy-08-04  
+- Terms: https://telegra.ph/Saboora-Terms-of-Service-08-04  
 
 ---
 
-## قائمة Critical / High — أصلح فوراً
+## يحتاج إصلاح فوراً (Critical / High)
 
-| # | الشدة | الموضوع | الإجراء |
-|---|--------|---------|---------|
-| 1 | **Critical** | مفتاح Android + كلمات المرور في `android/signing/` | احذف من Git · خزّن سراً · دوّر إن لزم |
-| 2 | **High** | روابط Privacy/Terms مع مستودع Private | استضافة عامة دائمة غير معتمدة على كاش |
-| 3 | **High** | سياسات SQL التجريبية في `001`/`002` | لا تشغّل إلا `setup_all.sql` |
-| 4 | **High (تشغيلي)** | لا IPA موقّع بعد | Mac + Apple Distribution cert |
-| 5 | **Medium** | `HomeScreen._refresh` بدون `mounted` | أضف الحارس |
-| 6 | **Medium** | استعلامات بلا حد + مزامنة صفية | LIMIT/pagination + batch |
-| 7 | **Medium** | رسائل Auth الخام في UI | رسائل عامة ثابتة |
-| 8 | **Should** | لا Crash reporting | أضف Sentry/Crashlytics |
+| # | الشدة | الموضوع | أين | الإجراء |
+|---|--------|---------|-----|---------|
+| 1 | **Critical** على `main` | مفتاح Android في Git | `main` قبل #29 | **ادمج #29 فوراً** |
+| 2 | **High** | أسرار التوقيع في تاريخ Git | history | دوّر المفتاح / filter-repo إن لزم |
+| 3 | **High** | التحقق من RLS الحي | Supabase | شغّل `setup_all.sql` |
+| 4 | **High** تشغيلي | لا IPA موقّع | iOS | Mac + Apple cert |
+| 5 | **Medium** | لصق روابط الخصوصية في Console | Play/App Store | الصق روابط Telegraph |
+| 6 | **Should** | Crash reporting | الكود | Sentry/Crashlytics |
 
 ---
 
-## النقاط المكتملة وجاهزة 100%
+## جاهز 100% (بعد دمج #29)
 
 | المحور | جاهز |
 |--------|------|
-| لا `service_role` أو أسرار خادم في العميل | ✅ |
-| HTTPS + منع cleartext Android + ATS iOS | ✅ |
-| صلاحيات الحد الأدنى فقط | ✅ |
-| JWT في Secure Storage (Keychain/Keystore) | ✅ |
-| كلمات المرور لا تُخزَّن محلياً + تحقق قوة | ✅ |
-| `debugPrint` محمي بـ `kDebugMode` | ✅ |
-| معالجات أخطاء عامة تمنع الانهيار الصامت | ✅ |
-| Offline banner + منع عمليات الشبكة + auto-sync | ✅ |
-| Portrait + تخطيط tablet أساسي | ✅ |
-| الإصدار `1.0.5+6` متسق Android/iOS | ✅ |
-| لا روابط localhost/staging في كود التطبيق | ✅ |
-| هوية الحزمة `com.sabora.sabora` موحّدة | ✅ |
+| لا أسرار خادم / لا keystore في الشجرة الحالية | ✅ |
+| HTTPS + منع cleartext + ATS | ✅ |
+| صلاحيات الحد الأدنى | ✅ |
+| JWT في Secure Storage | ✅ |
+| `debugPrint` آمن في Release | ✅ |
+| Offline banner + auto-sync | ✅ |
+| LIMIT + mounted + تعقيم Auth + UI أساسي | ✅ |
+| الإصدار `1.0.5+6` متسق | ✅ |
+| لا localhost/staging | ✅ |
+| روابط قانونية عامة تعمل | ✅ |
+| سياسات SQL التجريبية مُزالَة من المسار الآمن | ✅ |
 
 ---
 
-## تعديلات مقترحة سريعة (نسخ جاهز)
+## تعديلات مقترحة متبقية (اختيارية)
 
-### أ) حارس `mounted` — `lib/screens/home_screen.dart`
-
-```dart
-Future<void> _refresh() async {
-  if (!mounted) return;
-  setState(() => _future = _load());
-}
-```
-
-### ب) تعقيم خطأ المصادقة — `lib/sync/supabase_auth_service.dart`
+### أ) حد لدروس الدورة المسجّلة
 
 ```dart
-String _mapAuthError(Object error) {
-  // ... مطابقات معروفة ...
-  return 'تعذر إتمام المصادقة. تحقق من البيانات أو حاول لاحقاً.';
-}
-```
-
-### ج) حد استعلام المنشورات — `community_repository.dart`
-
-```dart
-Future<List<Post>> fetchPosts({int limit = 50}) async {
-  final rows = await db.rawQuery(
-    'SELECT * FROM posts ORDER BY created_at DESC LIMIT ?',
-    [limit],
+Future<List<Course>> getEnrolledCourses({int limit = 50}) async {
+  final rows = await _database.db.query(
+    'courses',
+    where: 'progress > ?',
+    whereArgs: [0],
+    orderBy: 'progress DESC',
+    limit: limit,
   );
-  // ...
+  return rows.map(_courseFromMap).toList();
 }
+```
+
+### ب) Crash reporting في `main.dart`
+
+```dart
+FlutterError.onError = (details) {
+  if (kDebugMode) {
+    FlutterError.presentError(details);
+  } else {
+    // FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+  }
+};
+```
+
+### ج) تنظيف تاريخ المفتاح (على جهازك)
+
+```bash
+# بعد دمج #29 — إن احتجت محو التاريخ بالكامل:
+git filter-repo --path android/signing/sabora-release.keystore --invert-paths
+# ثم دوّر كلمات المرور / المفتاح
 ```
 
 ---
@@ -305,9 +264,8 @@ Future<List<Post>> fetchPosts({int limit = 50}) async {
 
 | المنصة | الحكم |
 |--------|--------|
-| **Google Play (Internal testing)** | ممكن بعد: تأمين/تدوير مفتاح التوقيع + لصق روابط خصوصية عامة مضمونة |
-| **App Store / TestFlight** | غير جاهز حتى بناء IPA على Mac بشهادة Apple |
-| **Production عام** | بعد Internal/TestFlight ناجح + Crash reporting مُفضّل + التحقق أن RLS = `setup_all.sql` فقط |
+| **Google Play Internal** | جاهز بعد: دمج #29 + مفتاح محلي/Play App Signing + لصق روابط Telegraph |
+| **App Store / TestFlight** | يحتاج Mac + شهادة Apple Distribution |
+| **Production عام** | بعد Internal/TestFlight ناجح + التحقق من RLS الحي + (مفضّل) Crash reporting |
 
-**تفاصيل إضافية لمحاور الصلاحيات/التخزين/Offline/الأخطاء:**  
-`docs/store-readiness-permissions-auth-offline-errors.md`
+**مرجع إصلاحات الجولة 2:** `docs/audit-fixes-round2.md`

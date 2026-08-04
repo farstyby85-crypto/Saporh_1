@@ -11,6 +11,7 @@ import '../theme/app_colors.dart';
 import '../utils/platform_ui.dart';
 import '../widgets/async_error_view.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/responsive.dart';
 import 'course_detail_screen.dart';
 
 class CoursesScreen extends StatefulWidget {
@@ -90,7 +91,7 @@ class _CoursesScreenState extends State<CoursesScreen>
           child: SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              padding: pagePadding(context, top: 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -193,7 +194,7 @@ class _CoursesList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      padding: pagePadding(context, top: 16, bottom: 28),
       sliver: SliverList.separated(
         itemCount: courses.length,
         separatorBuilder: (_, __) => const SizedBox(height: 12),

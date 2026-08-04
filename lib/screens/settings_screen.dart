@@ -9,6 +9,7 @@ import '../utils/platform_ui.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/connectivity_scope.dart';
 import '../widgets/snapchat_contact_card.dart';
+import '../widgets/responsive.dart';
 import 'privacy_policy_screen.dart';
 import 'terms_of_service_screen.dart';
 
@@ -37,7 +38,7 @@ class SettingsScreen extends StatelessWidget {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                padding: pagePadding(context, top: 8, bottom: 0),
                 child: SoftPanel(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,7 +61,7 @@ class SettingsScreen extends StatelessWidget {
               child: SectionHeader(title: 'القانونية'),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              padding: pagePadding(context, top: 8, bottom: 8),
               sliver: SliverList.list(
                 children: [
                   _SettingsNavTile(
@@ -118,7 +119,7 @@ class SettingsScreen extends StatelessWidget {
               child: SectionHeader(title: 'الصلاحيات والأمان'),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              padding: pagePadding(context, top: 8, bottom: 8),
               sliver: SliverList.list(
                 children: [
                   SoftPanel(
@@ -196,7 +197,7 @@ class SettingsScreen extends StatelessWidget {
               child: SectionHeader(title: 'الدعم'),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              padding: pagePadding(context, top: 8, bottom: 28),
               sliver: SliverToBoxAdapter(
                 child: Column(
                   children: [

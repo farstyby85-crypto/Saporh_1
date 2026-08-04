@@ -6,8 +6,7 @@
 
 اتبع: [`docs/launch-day-checklist.md`](launch-day-checklist.md)
 
-⚠️ بعد جعل المستودع Private توقّفت روابط jsDelivr للخصوصية/الشروط (404).  
-فعّل GitHub Pages أو استضف الصفحات عاماً قبل رفع Play/App Store.
+✅ الروابط القانونية العامة عبر Telegraph جاهزة (المستودع Private). انظر القسم 4.
 
 ## 1) المفتاح العام (anon / publishable)
 
@@ -40,16 +39,12 @@ flutter build appbundle --release \
 
 ## 4) الروابط القانونية العامة ✅
 
-المستودع **عام**؛ jsDelivr يعمل (HTTPS 200):
+المستودع **Private** — استخدم روابط Telegraph العامة (HTTPS 200):
 
-- سياسة الخصوصية: https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html  
-- شروط الاستخدام: https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html  
+- سياسة الخصوصية: https://telegra.ph/Saboora-Privacy-Policy-08-04  
+- شروط الاستخدام: https://telegra.ph/Saboora-Terms-of-Service-08-04  
 
 الصقها في Play Console و App Store Connect. التفاصيل: [`docs/legal-public-urls.md`](legal-public-urls.md)
-
-اختياري — تفعيل GitHub Pages مرآة:
-1. https://github.com/farstyby85-crypto/Saporh_1/settings/pages → Source → **GitHub Actions**  
-2. Actions → **Deploy legal pages** → Run workflow
 
 ## 5) App Store — بناء IPA على Mac
 

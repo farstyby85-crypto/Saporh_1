@@ -12,6 +12,7 @@ import '../theme/app_colors.dart';
 import '../utils/validators.dart';
 import '../widgets/async_error_view.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/responsive.dart';
 
 class DiscussionDetailScreen extends StatefulWidget {
   const DiscussionDetailScreen({super.key, required this.topic});
@@ -118,7 +119,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen>
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                padding: pagePadding(context, top: 8, bottom: 0),
                 child: SoftPanel(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,7 +193,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen>
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                padding: pagePadding(context, top: 20, bottom: 8),
                 child: Text(
                   'الردود',
                   style: GoogleFonts.cairo(
@@ -247,7 +248,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen>
                 }
 
                 return SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                  padding: pagePadding(context, top: 0, bottom: 100),
                   sliver: SliverList.separated(
                     itemCount: replies.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),

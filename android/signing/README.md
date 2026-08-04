@@ -1,34 +1,25 @@
-# مفتاح توقيع Android (سبوره)
+# توقيع Android — سبوره
 
-> المستودع يجب أن يبقى **Private**. لا تجعل المستودع عاماً وفي داخله هذا المجلد.
+**لا ترفع** ملفات `.keystore` / `.p12` / `key.properties` / كلمات المرور إلى Git.
 
-## الملفات
+## الإعداد المحلي
 
-| ملف | الوصف |
-|-----|--------|
-| `sabora-release.keystore` | JKS |
-| `sabora-release.p12` | PKCS12 |
-| `sabora-release.cer` | الشهادة العامة |
-| `key.properties` | إعدادات Gradle |
-| `CREDENTIALS.txt` | كلمات المرور + البصمات |
+1. ضع ملف المفتاح خارج Git، مثلاً:
+   - `android/app/sabora-release.keystore` (مُتجاهل عبر `.gitignore`)
+2. أنشئ إعدادات Gradle:
+   ```bash
+   cp android/signing/key.properties.example android/key.properties
+   ```
+3. عبّئ `storePassword` / `keyPassword` / `storeFile` محلياً فقط.
 
-## تفعيل البناء المحلي
-
-```bash
-cp android/signing/key.properties android/key.properties
-# storeFile يشير إلى signing/sabora-release.keystore — جاهز
-```
-
-أو:
+## البناء
 
 ```bash
-cp android/signing/sabora-release.keystore android/app/
-# وعدّل android/key.properties:
-# storeFile=sabora-release.keystore
+./scripts/build_android_release.sh
 ```
 
-## بيانات الدخول
+Gradle يقرأ `android/key.properties` أولاً، ثم `android/signing/key.properties` إن وُجد.
 
-- **alias:** `sabora`
-- **storePassword:** `sabora-release-store`
-- **keyPassword:** `sabora-release-key`
+## Play App Signing
+
+يُفضّل تفعيل **Play App Signing** في Google Play Console والاحتفاظ بنسخة احتياطية مشفّرة للمفتاح خارج المستودع.
