@@ -52,9 +52,10 @@
 | `001`/`002` بلا سياسات كتابة مفتوحة | ✅ | بعد #29 |
 | Certificate pinning | ⬜ اختياري | — |
 
-### High — تشغيلي
+### RLS الحي ✅ (تم التحقق 2026-08-04)
 
-أعد تشغيل `supabase/setup_all.sql` على المشروع الحي إن لم تكن متأكداً من السياسات.
+فحص سلوكي عبر REST (anon) يطابق `setup_all.sql`: قراءة 200 · رفض كتابة anon · تحديث 0 صفوف.  
+التفاصيل: `docs/rls-live-verification.md` · السكربت: `scripts/verify_rls_live.sh`
 
 ### Medium — تصميم
 
@@ -175,10 +176,9 @@
 | # | الشدة | الموضوع | الإجراء |
 |---|--------|---------|---------|
 | 1 | **High** | أسرار التوقيع في تاريخ Git + ريبو عام | دوّر المفتاح / Play App Signing · اختياري filter-repo |
-| 2 | **High** | التحقق من RLS الحي | شغّل `setup_all.sql` |
-| 3 | **High** | لا IPA موقّع | Mac + شهادة Apple |
-| 4 | **Medium** | لصق روابط الخصوصية في Console | الصق روابط Telegraph |
-| 5 | **Should** | Crash reporting | اربط Crashlytics داخل `CrashReporter` |
+| 2 | **High** | لا IPA موقّع | Mac + شهادة Apple |
+| 3 | **Medium** | لصق روابط الخصوصية في Console | الصق روابط Telegraph |
+| 4 | **Should** | Crash reporting | اربط Crashlytics داخل `CrashReporter` |
 
 **لا Critical في شجرة `main` الحالية.**
 
@@ -199,6 +199,7 @@
 | لا localhost/staging | ✅ |
 | روابط قانونية عامة تعمل | ✅ |
 | سياسات SQL الآمنة في المسار الموثّق | ✅ |
+| RLS الحي يطابق `setup_all.sql` (anon) | ✅ |
 
 ---
 
@@ -234,4 +235,4 @@ git filter-repo --path android/signing/sabora-release.keystore --invert-paths
 |--------|--------|
 | **Google Play Internal** | ✅ كود جاهز بعد مفتاح محلي/Play Signing + لصق الروابط القانونية |
 | **App Store / TestFlight** | ⬜ يحتاج Mac + شهادة Apple |
-| **Production عام** | بعد Internal/TestFlight + تأكيد RLS الحي + (مفضّل) Crash reporting |
+| **Production عام** | بعد Internal/TestFlight + (مفضّل) Crash reporting |
