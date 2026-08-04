@@ -30,6 +30,8 @@ flutter build appbundle --release \
    (أو `/opt/cursor/artifacts/sabora-supabase-setup_all.sql`)  
 3. اضغط **Run**
 
+الملف الواحد ينشئ الجداول + PK/FK + RLS (`auth.uid`) + Realtime، ويمكن إعادة تشغيله بأمان.
+
 ## 3) تفعيل Email Auth
 
 1. افتح: https://supabase.com/dashboard/project/rpcdbplmlfryajoonyzb/auth/providers  
