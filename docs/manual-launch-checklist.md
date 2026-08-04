@@ -2,17 +2,18 @@
 
 هذه الخطوات **لا يمكن تنفيذها من الوكيل** بدون صلاحيات حسابك. نفّذها بالترتيب.
 
-## 1) لصق anon public في `.env.local`
+## 1) المفتاح العام (anon / publishable)
 
-- [x] المفتاح موجود محلياً في `.env.local` (غير مُضمَّن في Git)
+- [x] مرفوع إلى Git في `.env.example` و `.env.local.example`
 - [x] تم التحقق من REST: الجداول الستة تستجيب `200` بالمفتاح
-
-لإعادة البناء على جهازك:
+- [ ] لا ترفع مفتاح `service_role` أبداً
 
 ```bash
+cp .env.local.example .env.local   # اختياري للتطوير المحلي
+
 flutter build appbundle --release \
   --dart-define=SUPABASE_URL=https://rpcdbplmlfryajoonyzb.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=المفتاح_من_.env.local
+  --dart-define=SUPABASE_ANON_KEY=sb_publishable_mSOQlKPwHHtSbtwz8qqZuw_SBiuv6Ad
 ```
 
 ## 2) تنفيذ `setup_all.sql`
