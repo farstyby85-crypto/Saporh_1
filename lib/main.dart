@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_scope.dart';
+import 'config/preview_config.dart';
 import 'database/app_database.dart';
 import 'repositories/community_repository.dart';
 import 'screens/onboarding_screen.dart';
@@ -20,6 +21,7 @@ import 'utils/crash_reporter.dart';
 import 'utils/platform_ui.dart';
 import 'widgets/connectivity_gate.dart';
 import 'widgets/connectivity_scope.dart';
+import 'widgets/preview_banner.dart';
 
 Future<void> main() async {
   await runZonedGuarded(() async {
@@ -101,8 +103,8 @@ class SaboraApp extends StatelessWidget {
         syncService: syncService,
         authService: authService,
         child: MaterialApp(
-          title: 'سبوره',
-          debugShowCheckedModeBanner: false,
+          title: PreviewConfig.isPreview ? 'سبوره (تجريبي)' : 'سبوره',
+          debugShowCheckedModeBanner: PreviewConfig.isPreview,
           theme: AppTheme.light(),
           scrollBehavior: const SabooraScrollBehavior(),
           locale: const Locale('ar'),
@@ -128,9 +130,11 @@ class SaboraApp extends StatelessWidget {
               child: Directionality(
                 textDirection: TextDirection.rtl,
                 child: ScaffoldMessenger(
-                  child: ConnectivityGate(
-                    service: connectivity,
-                    child: child ?? const SizedBox.shrink(),
+                  child: PreviewBannerHost(
+                    child: ConnectivityGate(
+                      service: connectivity,
+                      child: child ?? const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),
