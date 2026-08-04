@@ -33,12 +33,16 @@ flutter build appbundle --release \
 
 ## 4) الروابط القانونية العامة ✅
 
-بعد جعل المستودع Private توقفت jsDelivr/GitHub Pages. الروابط العامة الحالية (HTTPS 200):
+المستودع **عام**؛ jsDelivr يعمل (HTTPS 200):
 
-- سياسة الخصوصية: https://telegra.ph/Saboora-Privacy-Policy-08-04  
-- شروط الاستخدام: https://telegra.ph/Saboora-Terms-of-Service-08-04  
+- سياسة الخصوصية: https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html  
+- شروط الاستخدام: https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html  
 
 الصقها في Play Console و App Store Connect. التفاصيل: [`docs/legal-public-urls.md`](legal-public-urls.md)
+
+اختياري — تفعيل GitHub Pages مرآة:
+1. https://github.com/farstyby85-crypto/Saporh_1/settings/pages → Source → **GitHub Actions**  
+2. Actions → **Deploy legal pages** → Run workflow
 
 ## 5) App Store (يحتاج Mac + Xcode)
 

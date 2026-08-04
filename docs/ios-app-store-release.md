@@ -9,8 +9,8 @@
 | الحد الأدنى | iOS 13.0 |
 | Podfile | `ios/Podfile` |
 | Export | `ios/ExportOptions.plist` |
-| سياسة الخصوصية | https://telegra.ph/Saboora-Privacy-Policy-08-04 |
-| الشروط | https://telegra.ph/Saboora-Terms-of-Service-08-04 |
+| سياسة الخصوصية | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html |
+| الشروط | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html |
 
 > بناء ملف `.ipa` **يتطلب Mac + Xcode**. لا يمكن إنتاج IPA من بيئة Linux للوكيل.
 
@@ -32,8 +32,8 @@ flutter build ipa --release \
   --export-options-plist=ios/ExportOptions.plist \
   --dart-define=SUPABASE_URL=https://rpcdbplmlfryajoonyzb.supabase.co \
   --dart-define=SUPABASE_ANON_KEY=sb_publishable_mSOQlKPwHHtSbtwz8qqZuw_SBiuv6Ad \
-  --dart-define=PRIVACY_POLICY_URL=https://telegra.ph/Saboora-Privacy-Policy-08-04 \
-  --dart-define=TERMS_URL=https://telegra.ph/Saboora-Terms-of-Service-08-04
+  --dart-define=PRIVACY_POLICY_URL=https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html \
+  --dart-define=TERMS_URL=https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html
 ```
 
 الناتج المتوقع: `build/ios/ipa/*.ipa`

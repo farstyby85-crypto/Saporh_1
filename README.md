@@ -91,14 +91,20 @@ flutter run \
 
 ## الخصوصية والدعم
 
-الملفات المصدر في المستودع: `privacy/index.html` · `terms/index.html` · `index.html`
+الملفات في جذر المستودع: `privacy/index.html` · `terms/index.html` · `index.html`
 
-لأن المستودع **Private**، الروابط العامة للمتاجر والتطبيق (HTTPS):
+المستودع **عام** — روابط عامة للمتاجر والتطبيق:
 
-- **سياسة الخصوصية:** https://telegra.ph/Saboora-Privacy-Policy-08-04
-- **الشروط والأحكام:** https://telegra.ph/Saboora-Terms-of-Service-08-04
+- **سياسة الخصوصية:** https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html
+- **الشروط والأحكام:** https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html
+- مرآة GitHub Pages (بعد تفعيل Pages): `…/Saporh_1/privacy/` · `…/Saporh_1/terms/`
 - التفاصيل: [`docs/legal-public-urls.md`](docs/legal-public-urls.md)
 - سناب شات: `Saporh` · `@fmd268267`
+
+### تفعيل GitHub Pages (اختياري)
+
+1. https://github.com/farstyby85-crypto/Saporh_1/settings/pages → Source → **GitHub Actions** → Save  
+2. Actions → **Deploy legal pages (GitHub Pages)** → **Run workflow** على `main`
 
 ## وصف المتاجر
 

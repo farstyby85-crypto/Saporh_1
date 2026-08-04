@@ -173,7 +173,7 @@
 | URL | الاستخدام |
 |-----|-----------|
 | `https://rpcdbplmlfryajoonyzb.supabase.co` | API الإنتاج (افتراضي في الكود) |
-| Telegraph privacy/terms | روابط قانونية عامة (HTTP 200) |
+| jsDelivr privacy/terms | روابط قانونية عامة (HTTP 200، مستودع عام) |
 | لا staging/localhost في Dart | ✅ |
 
 ---

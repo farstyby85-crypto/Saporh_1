@@ -36,28 +36,22 @@ class ContactConfig {
     return defaultTermsUrl;
   }
 
-  /// Canonical production URLs for App Store / Play Console.
-  /// Public HTTPS pages (repo is private — jsDelivr/GitHub Pages cannot serve it).
-  static const publicPrivacyUrl =
-      'https://telegra.ph/Saboora-Privacy-Policy-08-04';
-  static const publicTermsUrl =
-      'https://telegra.ph/Saboora-Terms-of-Service-08-04';
+  /// Canonical production URLs for App Store / Play Console (repo is public).
+  static const jsdelivrPrivacyUrl =
+      'https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html';
+  static const jsdelivrTermsUrl =
+      'https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html';
 
   static const githubPagesPrivacyUrl =
       'https://farstyby85-crypto.github.io/Saporh_1/privacy/';
   static const githubPagesTermsUrl =
       'https://farstyby85-crypto.github.io/Saporh_1/terms/';
 
-  static const jsdelivrPrivacyUrl =
-      'https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html';
-  static const jsdelivrTermsUrl =
-      'https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html';
+  /// Defaults: jsDelivr CDN serving repo HTML over HTTPS.
+  static const defaultPrivacyPolicyUrl = jsdelivrPrivacyUrl;
+  static const defaultTermsUrl = jsdelivrTermsUrl;
 
-  /// Defaults: public legal pages that resolve over HTTPS for store listings.
-  static const defaultPrivacyPolicyUrl = publicPrivacyUrl;
-  static const defaultTermsUrl = publicTermsUrl;
-
-  /// Optional mirrors after GitHub Pages is enabled for this private repo.
+  /// Optional mirrors after GitHub Pages deploy succeeds.
   static const fallbackPrivacyPolicyUrl = githubPagesPrivacyUrl;
   static const fallbackTermsUrl = githubPagesTermsUrl;
 

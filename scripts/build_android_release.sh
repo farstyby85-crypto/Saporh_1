@@ -7,8 +7,8 @@ source "$ROOT/scripts/android_env.sh" 2>/dev/null || true
 cd "$ROOT"
 : "${SUPABASE_URL:=https://rpcdbplmlfryajoonyzb.supabase.co}"
 : "${SUPABASE_ANON_KEY:=sb_publishable_mSOQlKPwHHtSbtwz8qqZuw_SBiuv6Ad}"
-: "${PRIVACY_POLICY_URL:=https://telegra.ph/Saboora-Privacy-Policy-08-04}"
-: "${TERMS_URL:=https://telegra.ph/Saboora-Terms-of-Service-08-04}"
+: "${PRIVACY_POLICY_URL:=https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html}"
+: "${TERMS_URL:=https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html}"
 
 if [[ ! -f android/key.properties ]]; then
   echo "Missing android/key.properties — copy from android/key.properties.example" >&2

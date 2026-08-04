@@ -1,13 +1,21 @@
 # الروابط القانونية العامة — سبوره
 
-بعد جعل المستودع **Private** توقّفت روابط jsDelivr/GitHub Pages عن العمل.
-تم نشر نسخ عامة دائمة (HTTPS) للاستخدام في المتاجر والتطبيق:
+المستودع **عام**؛ روابط jsDelivr تعمل مباشرة من ملفات `privacy/` و `terms/`.
 
-| الصفحة | الرابط العام |
-|--------|---------------|
-| سياسة الخصوصية | https://telegra.ph/Saboora-Privacy-Policy-08-04 |
-| شروط الاستخدام | https://telegra.ph/Saboora-Terms-of-Service-08-04 |
+| الصفحة | الرابط العام (افتراضي) |
+|--------|-------------------------|
+| سياسة الخصوصية | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html |
+| شروط الاستخدام | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html |
 | المصدر في المستودع | `privacy/index.html` · `terms/index.html` |
+
+## مرآة GitHub Pages (اختياري)
+
+بعد تفعيل Pages ونشر workflow `Deploy legal pages`:
+
+| الصفحة | الرابط |
+|--------|--------|
+| سياسة الخصوصية | https://farstyby85-crypto.github.io/Saporh_1/privacy/ |
+| شروط الاستخدام | https://farstyby85-crypto.github.io/Saporh_1/terms/ |
 
 ## أين تُستخدم
 
@@ -18,6 +26,6 @@
 
 ## تحديث المحتوى لاحقاً
 
-1. عدّل `privacy/index.html` و `terms/index.html` في المستودع  
-2. أعد النشر على Telegraph (أو فعّل GitHub Pages)  
-3. حدّث الروابط في `ContactConfig` إن تغيّر المسار  
+1. عدّل `privacy/index.html` و `terms/index.html` في المستودع وادمج على `main`
+2. jsDelivr يتحدّث تلقائياً من `@main` (قد يلزم بضع دقائق للـ CDN)
+3. إن استخدمت GitHub Pages: أعد تشغيل workflow `Deploy legal pages`
