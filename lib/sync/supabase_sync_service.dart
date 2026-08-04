@@ -232,6 +232,12 @@ class SupabaseSyncService {
           table: 'discussion_replies',
           callback: (_) => notify(),
         )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'post_likes',
+          callback: (_) => notify(),
+        )
         .subscribe();
 
     _realtimeChannel = channel;
@@ -342,7 +348,7 @@ class SupabaseSyncService {
         message: offlineLooking
             ? ConnectivityService.offlineMessage
             : rlsLooking
-                ? 'رفضت سياسات RLS الكتابة. تأكد من تسجيل الدخول وتشغيل 003_auth_uid_rls.sql'
+                ? 'رفضت سياسات RLS الكتابة. تأكد من تسجيل الدخول وتشغيل setup_all.sql (يشمل 003/004)'
                 : 'فشلت المزامنة. تحقق من الاتصال وحاول مرة أخرى.',
       );
     }
@@ -370,6 +376,8 @@ class SupabaseSyncService {
   Future<int> _pushOwnedContent() async {
     final uid = currentUserId;
     if (uid == null) return 0;
+
+    await _captureLocalProgressForUser(uid);
 
     var count = 0;
 
@@ -413,13 +421,106 @@ class SupabaseSyncService {
       replies.map((row) => _mapReply(row, uid)).toList(),
     );
 
+    final courseProgress = await _database.db.query(
+      'user_course_progress',
+      where: 'owner_id = ?',
+      whereArgs: [uid],
+    );
+    count += await _upsertTable(
+      'user_course_progress',
+      courseProgress.map(_mapCourseProgress).toList(),
+    );
+
+    final lessonProgress = await _database.db.query(
+      'user_lesson_progress',
+      where: 'owner_id = ?',
+      whereArgs: [uid],
+    );
+    count += await _upsertTable(
+      'user_lesson_progress',
+      lessonProgress.map(_mapLessonProgress).toList(),
+    );
+
+    final likes = await _database.db.query(
+      'post_likes',
+      where: 'owner_id = ?',
+      whereArgs: [uid],
+    );
+    count += await _upsertTable(
+      'post_likes',
+      likes.map(_mapPostLike).toList(),
+    );
+
     return count;
+  }
+
+  /// Copies denormalized local catalog progress into owned sync tables.
+  Future<void> _captureLocalProgressForUser(String uid) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final courses = await _database.db.query(
+      'courses',
+      columns: ['id', 'progress'],
+      where: 'progress > ?',
+      whereArgs: [0],
+    );
+    for (final course in courses) {
+      final courseId = course['id'] as String?;
+      if (courseId == null) continue;
+      final progress = (course['progress'] as num?)?.toDouble() ?? 0;
+      final existing = await _database.db.query(
+        'user_course_progress',
+        columns: ['progress'],
+        where: 'owner_id = ? AND course_id = ?',
+        whereArgs: [uid, courseId],
+        limit: 1,
+      );
+      final localOwned = existing.isEmpty
+          ? 0.0
+          : (existing.first['progress'] as num?)?.toDouble() ?? 0.0;
+      final merged = progress >= localOwned ? progress : localOwned;
+      await _database.db.insert(
+        'user_course_progress',
+        {
+          'id': '${uid}_$courseId',
+          'owner_id': uid,
+          'course_id': courseId,
+          'progress': merged,
+          'updated_at': now,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
+
+    final lessons = await _database.db.query(
+      'lessons',
+      columns: ['id', 'course_id', 'completed'],
+      where: 'completed = ?',
+      whereArgs: [1],
+    );
+    for (final lesson in lessons) {
+      final lessonId = lesson['id'] as String?;
+      final courseId = lesson['course_id'] as String?;
+      if (lessonId == null || courseId == null) continue;
+      await _database.db.insert(
+        'user_lesson_progress',
+        {
+          'id': '${uid}_$lessonId',
+          'owner_id': uid,
+          'lesson_id': lessonId,
+          'course_id': courseId,
+          'completed': 1,
+          'updated_at': now,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
   }
 
   Future<int> _pullCatalogAndPublicContent() async {
     var count = 0;
     count += await _pullTable('courses', _writeCourse);
     count += await _pullTable('lessons', _writeLesson);
+    count += await _pullOwnedProgress();
     count += await _pullCommunityContent();
     return count;
   }
@@ -430,6 +531,15 @@ class SupabaseSyncService {
     count += await _pullTable('posts', _writePost);
     count += await _pullTable('discussions', _writeDiscussion);
     count += await _pullTable('discussion_replies', _writeReply);
+    count += await _pullTable('post_likes', _writePostLike);
+    return count;
+  }
+
+  Future<int> _pullOwnedProgress() async {
+    if (!hasJwtSession) return 0;
+    var count = 0;
+    count += await _pullTable('user_course_progress', _writeCourseProgress);
+    count += await _pullTable('user_lesson_progress', _writeLessonProgress);
     return count;
   }
 
@@ -485,7 +595,7 @@ class SupabaseSyncService {
         'author_id': row['author_id'],
         'content': row['content'],
         'time_ago': row['time_ago'],
-        'likes': row['likes'],
+        // likes are maintained via post_likes + DB trigger — do not clobber.
         'comments': row['comments'],
         'tag': row['tag'],
         'created_at': row['created_at'],
@@ -517,6 +627,30 @@ class SupabaseSyncService {
         'created_at': row['created_at'],
         'owner_id': uid,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
+      };
+
+  Map<String, dynamic> _mapCourseProgress(Map<String, Object?> row) => {
+        'id': row['id'],
+        'owner_id': row['owner_id'],
+        'course_id': row['course_id'],
+        'progress': row['progress'],
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      };
+
+  Map<String, dynamic> _mapLessonProgress(Map<String, Object?> row) => {
+        'id': row['id'],
+        'owner_id': row['owner_id'],
+        'lesson_id': row['lesson_id'],
+        'course_id': row['course_id'],
+        'completed': (row['completed'] as int? ?? 0) == 1,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      };
+
+  Map<String, dynamic> _mapPostLike(Map<String, Object?> row) => {
+        'id': row['id'],
+        'owner_id': row['owner_id'],
+        'post_id': row['post_id'],
+        'created_at': row['created_at'] ?? 0,
       };
 
   Future<void> _writeMember(Map<String, dynamic> row) async {
@@ -662,16 +796,125 @@ class SupabaseSyncService {
   }
 
   Future<void> _writeReply(Map<String, dynamic> row) async {
+    final id = row['id']?.toString();
+    final discussionId = row['discussion_id']?.toString();
+    if (id == null || discussionId == null) return;
     await _database.db.insert(
       'discussion_replies',
       {
-        'id': row['id'],
-        'discussion_id': row['discussion_id'],
-        'author_name': row['author_name'],
-        'author_avatar': row['author_avatar'],
-        'body': row['body'],
+        'id': id,
+        'discussion_id': discussionId,
+        'author_name': row['author_name'] ?? '',
+        'author_avatar': row['author_avatar'] ?? '',
+        'body': row['body'] ?? '',
         'created_at': row['created_at'] ?? 0,
-        'owner_id': row['owner_id'],
+        'owner_id': row['owner_id']?.toString(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> _writeCourseProgress(Map<String, dynamic> row) async {
+    final ownerId = row['owner_id']?.toString();
+    final courseId = row['course_id']?.toString();
+    final id = row['id']?.toString() ??
+        (ownerId != null && courseId != null ? '${ownerId}_$courseId' : null);
+    if (ownerId == null || courseId == null || id == null) return;
+
+    final remoteProgress = (row['progress'] as num?)?.toDouble() ?? 0;
+    final updatedAt = row['updated_at'] is int
+        ? row['updated_at'] as int
+        : DateTime.tryParse(row['updated_at']?.toString() ?? '')
+                ?.millisecondsSinceEpoch ??
+            DateTime.now().millisecondsSinceEpoch;
+
+    await _database.db.insert(
+      'user_course_progress',
+      {
+        'id': id,
+        'owner_id': ownerId,
+        'course_id': courseId,
+        'progress': remoteProgress,
+        'updated_at': updatedAt,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+
+    // Apply owned progress onto local catalog row for the signed-in user only.
+    if (ownerId == currentUserId) {
+      final existing = await _database.db.query(
+        'courses',
+        columns: ['progress'],
+        where: 'id = ?',
+        whereArgs: [courseId],
+        limit: 1,
+      );
+      if (existing.isEmpty) return;
+      final local = (existing.first['progress'] as num?)?.toDouble() ?? 0;
+      final merged = remoteProgress >= local ? remoteProgress : local;
+      await _database.db.update(
+        'courses',
+        {'progress': merged},
+        where: 'id = ?',
+        whereArgs: [courseId],
+      );
+    }
+  }
+
+  Future<void> _writeLessonProgress(Map<String, dynamic> row) async {
+    final ownerId = row['owner_id']?.toString();
+    final lessonId = row['lesson_id']?.toString();
+    final courseId = row['course_id']?.toString();
+    final id = row['id']?.toString() ??
+        (ownerId != null && lessonId != null ? '${ownerId}_$lessonId' : null);
+    if (ownerId == null || lessonId == null || courseId == null || id == null) {
+      return;
+    }
+
+    final completed = row['completed'] == true || row['completed'] == 1;
+    final updatedAt = row['updated_at'] is int
+        ? row['updated_at'] as int
+        : DateTime.tryParse(row['updated_at']?.toString() ?? '')
+                ?.millisecondsSinceEpoch ??
+            DateTime.now().millisecondsSinceEpoch;
+
+    await _database.db.insert(
+      'user_lesson_progress',
+      {
+        'id': id,
+        'owner_id': ownerId,
+        'lesson_id': lessonId,
+        'course_id': courseId,
+        'completed': completed ? 1 : 0,
+        'updated_at': updatedAt,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+
+    if (ownerId == currentUserId && completed) {
+      await _database.db.update(
+        'lessons',
+        {'completed': 1},
+        where: 'id = ?',
+        whereArgs: [lessonId],
+      );
+    }
+  }
+
+  Future<void> _writePostLike(Map<String, dynamic> row) async {
+    final ownerId = row['owner_id']?.toString();
+    final postId = row['post_id']?.toString();
+    final id = row['id']?.toString() ??
+        (ownerId != null && postId != null ? '${ownerId}_$postId' : null);
+    if (ownerId == null || postId == null || id == null) return;
+
+    await _database.db.insert(
+      'post_likes',
+      {
+        'id': id,
+        'owner_id': ownerId,
+        'post_id': postId,
+        'created_at': row['created_at'] ?? 0,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 import '../utils/platform_ui.dart';
 
@@ -57,10 +57,15 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
   Future<void> _enrollOrContinue() async {
     try {
       final repo = AppScope.read(context);
+      final ownerId = AppScope.syncRead(context).currentUserId;
       final nextProgress = _course.progress > 0
           ? (_course.progress + 0.1).clamp(0.0, 1.0)
           : 0.1;
-      await repo.updateCourseProgress(_course.id, nextProgress);
+      await repo.updateCourseProgress(
+        _course.id,
+        nextProgress,
+        ownerId: ownerId,
+      );
       final updated = await repo.getCourse(_course.id);
       if (!mounted) return;
       setState(() {
@@ -75,7 +80,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
             widget.course.progress > 0
                 ? 'تم حفظ تقدّمك في قاعدة البيانات'
                 : 'تم تسجيلك في الدورة وحفظها محلياً',
-            style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+            style: AppFonts.cairo(fontWeight: FontWeight.w700),
           ),
         ),
       );
@@ -90,7 +95,13 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
   Future<void> _toggleLesson(Lesson lesson) async {
     try {
       final repo = AppScope.read(context);
-      await repo.toggleLessonCompleted(lesson.id, !lesson.completed);
+      final ownerId = AppScope.syncRead(context).currentUserId;
+      await repo.toggleLessonCompleted(
+        lesson.id,
+        !lesson.completed,
+        ownerId: ownerId,
+        courseId: _course.id,
+      );
       if (!mounted) return;
       setState(() {
         _lessonsFuture = repo.getLessonsForCourse(_course.id);
@@ -156,7 +167,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                           const SizedBox(height: 16),
                           Text(
                             _course.title,
-                            style: GoogleFonts.cairo(
+                            style: AppFonts.cairo(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
                               height: 1.3,
@@ -165,7 +176,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                           const SizedBox(height: 8),
                           Text(
                             _course.subtitle,
-                            style: GoogleFonts.cairo(
+                            style: AppFonts.cairo(
                               height: 1.6,
                               fontWeight: FontWeight.w600,
                               color: AppColors.inkMuted,
@@ -200,14 +211,14 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                               children: [
                                 Text(
                                   'تقدّمك',
-                                  style: GoogleFonts.cairo(
+                                  style: AppFonts.cairo(
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
                                 const Spacer(),
                                 Text(
                                   '${(_course.progress * 100).round()}%',
-                                  style: GoogleFonts.cairo(
+                                  style: AppFonts.cairo(
                                     fontWeight: FontWeight.w800,
                                     color: accent,
                                   ),
@@ -226,7 +237,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                     const SizedBox(height: 18),
                     Text(
                       'الدروس',
-                      style: GoogleFonts.cairo(
+                      style: AppFonts.cairo(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                       ),
@@ -293,13 +304,13 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                                 children: [
                                   Text(
                                     lesson.title,
-                                    style: GoogleFonts.cairo(
+                                    style: AppFonts.cairo(
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                   Text(
                                     '${lesson.minutes} دقيقة',
-                                    style: GoogleFonts.cairo(
+                                    style: AppFonts.cairo(
                                       fontSize: 12,
                                       color: AppColors.inkFaint,
                                       fontWeight: FontWeight.w600,
@@ -334,7 +345,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
             ),
             child: Text(
               _course.progress > 0 ? 'متابعة التعلّم' : 'الانضمام للدورة',
-              style: GoogleFonts.cairo(
+              style: AppFonts.cairo(
                 fontWeight: FontWeight.w800,
                 fontSize: 16,
               ),
@@ -367,7 +378,7 @@ class _MetaChip extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             label,
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppColors.deepTeal,

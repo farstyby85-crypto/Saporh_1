@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 import '../theme/app_colors.dart';
 import '../utils/platform_ui.dart';
@@ -93,7 +93,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     Text(
                       'ابدأ خلال ثوانٍ',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.cairo(
+                      style: AppFonts.cairo(
                         color: AppColors.ink,
                         fontSize: compact ? 22 : 24,
                         fontWeight: FontWeight.w800,
@@ -103,7 +103,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     Text(
                       'سبوره: مجتمع تعليمي تفاعلي للتعلّم والنقاش ومتابعة مسارك الدراسي بسهولة.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.cairo(
+                      style: AppFonts.cairo(
                         fontSize: 14,
                         height: 1.65,
                         color: AppColors.inkMuted,
@@ -148,7 +148,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       ),
                       child: Text(
                         'ابدأ الآن',
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                         ),
@@ -161,7 +161,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       },
                       child: Text(
                         'الخصوصية · الشروط · سناب شات',
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           color: AppColors.teal,
                           fontWeight: FontWeight.w700,
                         ),
@@ -208,7 +208,7 @@ class _QuickTip extends StatelessWidget {
           ),
           child: Text(
             step,
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               fontWeight: FontWeight.w800,
               color: AppColors.deepTeal,
             ),
@@ -221,11 +221,11 @@ class _QuickTip extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                style: AppFonts.cairo(fontWeight: FontWeight.w800),
               ),
               Text(
                 subtitle,
-                style: GoogleFonts.cairo(
+                style: AppFonts.cairo(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppColors.inkMuted,

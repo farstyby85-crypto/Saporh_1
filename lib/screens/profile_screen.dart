@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 import '../app_scope.dart';
 import '../mixins/realtime_refresh_mixin.dart';
@@ -95,7 +95,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                           user.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.cairo(
+                          style: AppFonts.cairo(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
                           ),
@@ -104,7 +104,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                           user.role,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.cairo(
+                          style: AppFonts.cairo(
                             fontWeight: FontWeight.w600,
                             color: AppColors.inkMuted,
                           ),
@@ -112,7 +112,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         const SizedBox(height: 8),
                         Text(
                           'البيانات محفوظة محلياً عبر SQLite',
-                          style: GoogleFonts.cairo(
+                          style: AppFonts.cairo(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: AppColors.teal,
@@ -149,7 +149,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       child: SoftPanel(
                         child: Text(
                           'لم تسجّل في أي دورة بعد.',
-                          style: GoogleFonts.cairo(
+                          style: AppFonts.cairo(
                             fontWeight: FontWeight.w600,
                             color: AppColors.inkMuted,
                           ),
@@ -167,7 +167,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                             children: [
                               Text(
                                 course.title,
-                                style: GoogleFonts.cairo(
+                                style: AppFonts.cairo(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -179,7 +179,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                               const SizedBox(height: 6),
                               Text(
                                 '${(course.progress * 100).round()}% مكتمل',
-                                style: GoogleFonts.cairo(
+                                style: AppFonts.cairo(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.inkMuted,
@@ -234,13 +234,13 @@ class _ProfileScreenState extends State<ProfileScreen>
                             children: [
                               Text(
                                 'الإعدادات',
-                                style: GoogleFonts.cairo(
+                                style: AppFonts.cairo(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               Text(
                                 'الصلاحيات · الأمان · الشروط · الخصوصية',
-                                style: GoogleFonts.cairo(
+                                style: AppFonts.cairo(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.inkFaint,
@@ -282,13 +282,13 @@ class _ProfileScreenState extends State<ProfileScreen>
                             children: [
                               Text(
                                 'سياسة الخصوصية',
-                                style: GoogleFonts.cairo(
+                                style: AppFonts.cairo(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               Text(
                                 'و زر مراسلة على سناب شات',
-                                style: GoogleFonts.cairo(
+                                style: AppFonts.cairo(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.inkFaint,
@@ -361,7 +361,7 @@ class _ProfileStat extends StatelessWidget {
         children: [
           Text(
             value,
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: AppColors.deepTeal,
@@ -369,7 +369,7 @@ class _ProfileStat extends StatelessWidget {
           ),
           Text(
             label,
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppColors.inkMuted,
@@ -413,11 +413,11 @@ class _SettingsTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                  style: AppFonts.cairo(fontWeight: FontWeight.w800),
                 ),
                 Text(
                   subtitle,
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppColors.inkFaint,
@@ -487,7 +487,7 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
           backgroundColor: AppColors.coral,
           content: Text(
             ConnectivityService.offlineMessage,
-            style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+            style: AppFonts.cairo(fontWeight: FontWeight.w700),
           ),
         ),
       );
@@ -508,6 +508,9 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
             isOnline: () => connectivity.isOnline,
           );
     if (!mounted) return;
+    if (result.success) {
+      _passwordController.clear();
+    }
     setState(() {
       _busy = false;
       _status = result.message;
@@ -519,7 +522,7 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
         backgroundColor: result.success ? AppColors.deepTeal : AppColors.coral,
         content: Text(
           result.message,
-          style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+          style: AppFonts.cairo(fontWeight: FontWeight.w700),
         ),
       ),
     );
@@ -556,7 +559,7 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
           result.success
               ? '${result.message}\nرفع: ${result.pushed} · سحب: ${result.pulled}'
               : result.message,
-          style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+          style: AppFonts.cairo(fontWeight: FontWeight.w700),
         ),
       ),
     );
@@ -582,7 +585,7 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
                     ? 'جلسة نشطة: ${email ?? "مستخدم"}'
                     : 'يلزم تسجيل الدخول لإرفاق JWT مع الكتابة و WebSocket')
                 : 'أضف مفاتيح Supabase في .env.local أو عبر --dart-define',
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               fontWeight: FontWeight.w700,
               color: AppColors.inkMuted,
             ),
@@ -590,7 +593,7 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
           const SizedBox(height: 6),
           Text(
             statusText,
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: signedIn ? AppColors.teal : AppColors.inkFaint,
@@ -600,7 +603,7 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
             const SizedBox(height: 4),
             Text(
               'آخر مزامنة: $_lastSync',
-              style: GoogleFonts.cairo(
+              style: AppFonts.cairo(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppColors.inkFaint,
@@ -623,12 +626,12 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
                       validator: AppValidators.email,
                       decoration: InputDecoration(
                         labelText: 'البريد الإلكتروني',
-                        labelStyle: GoogleFonts.cairo(),
+                        labelStyle: AppFonts.cairo(),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+                      style: AppFonts.cairo(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 10),
                     TextFormField(
@@ -640,12 +643,12 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
                       validator: AppValidators.password,
                       decoration: InputDecoration(
                         labelText: 'كلمة المرور',
-                        labelStyle: GoogleFonts.cairo(),
+                        labelStyle: AppFonts.cairo(),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+                      style: AppFonts.cairo(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -665,7 +668,7 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
                 _busy
                     ? 'جاري التحقق...'
                     : (_registerMode ? 'إنشاء حساب' : 'تسجيل الدخول'),
-                style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                style: AppFonts.cairo(fontWeight: FontWeight.w800),
               ),
             ),
             TextButton(
@@ -676,7 +679,7 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
                 _registerMode
                     ? 'لديك حساب؟ سجّل الدخول'
                     : 'حساب جديد للمزامنة الكتابية',
-                style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                style: AppFonts.cairo(fontWeight: FontWeight.w700),
               ),
             ),
           ],
@@ -686,7 +689,7 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
               icon: const Icon(Icons.logout_rounded),
               label: Text(
                 'تسجيل الخروج',
-                style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                style: AppFonts.cairo(fontWeight: FontWeight.w800),
               ),
             ),
             const SizedBox(height: 10),
@@ -716,7 +719,7 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
                   : (signedIn
                       ? 'مزامنة الآن (JWT + Realtime)'
                       : 'سحب عام / يلزم دخول للكتابة'),
-              style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+              style: AppFonts.cairo(fontWeight: FontWeight.w800),
             ),
           ),
         ],

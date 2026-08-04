@@ -36,13 +36,22 @@ void main() {
     expect(lessons, isNotEmpty);
 
     final before = posts.first.likes;
-    await repo.likePost(posts.first.id);
+    final likedOnce = await repo.likePost(posts.first.id, ownerId: 'test-user');
+    expect(likedOnce, isTrue);
+    final likedAgain = await repo.likePost(posts.first.id, ownerId: 'test-user');
+    expect(likedAgain, isFalse);
     final liked = await repo.getFeedPosts();
     expect(liked.first.likes, before + 1);
 
-    await repo.updateCourseProgress('c1', 0.8);
+    await repo.updateCourseProgress('c1', 0.8, ownerId: 'test-user');
     final course = await repo.getCourse('c1');
     expect(course!.progress, closeTo(0.8, 0.001));
+    final progressRows = await db.db.query(
+      'user_course_progress',
+      where: 'owner_id = ? AND course_id = ?',
+      whereArgs: ['test-user', 'c1'],
+    );
+    expect(progressRows, isNotEmpty);
 
     await repo.addReply(
       discussionId: discussions.first.id,

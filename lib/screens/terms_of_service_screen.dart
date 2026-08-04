@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../utils/platform_ui.dart';
@@ -88,7 +88,7 @@ class TermsOfServiceScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       Text(
                         'شروط استخدام منصة سبوره التعليمية.',
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           height: 1.6,
@@ -97,7 +97,7 @@ class TermsOfServiceScreen extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         'آخر تحديث: 3 أغسطس 2026',
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppColors.inkFaint,
@@ -106,7 +106,7 @@ class TermsOfServiceScreen extends StatelessWidget {
                       const SizedBox(height: 8),
                       SelectableText(
                         ContactConfig.termsOfServiceUrl,
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppColors.deepTeal,
@@ -130,7 +130,7 @@ class TermsOfServiceScreen extends StatelessWidget {
                       children: [
                         Text(
                           '${index + 1}. ${section.$1}',
-                          style: GoogleFonts.cairo(
+                          style: AppFonts.cairo(
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                             color: AppColors.deepTeal,
@@ -139,7 +139,7 @@ class TermsOfServiceScreen extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           section.$2,
-                          style: GoogleFonts.cairo(
+                          style: AppFonts.cairo(
                             height: 1.7,
                             fontWeight: FontWeight.w600,
                             color: AppColors.inkMuted,

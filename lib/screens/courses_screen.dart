@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 import '../app_scope.dart';
 import '../data/sample_data.dart';
@@ -97,7 +97,7 @@ class _CoursesScreenState extends State<CoursesScreen>
                 children: [
                   Text(
                     'الدورات',
-                    style: GoogleFonts.cairo(
+                    style: AppFonts.cairo(
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
                       color: AppColors.ink,
@@ -106,7 +106,7 @@ class _CoursesScreenState extends State<CoursesScreen>
                   const SizedBox(height: 6),
                   Text(
                     'مسارات تعليمية تفاعلية بقيادة المجتمع.',
-                    style: GoogleFonts.cairo(
+                    style: AppFonts.cairo(
                       color: AppColors.inkMuted,
                       fontWeight: FontWeight.w600,
                     ),
@@ -168,7 +168,7 @@ class _CoursesScreenState extends State<CoursesScreen>
                       _query.trim().isEmpty
                           ? 'لا توجد دورات في هذا التصنيف حالياً.'
                           : 'لا توجد نتائج مطابقة لبحثك. جرّب كلمة أخرى.',
-                      style: GoogleFonts.cairo(
+                      style: AppFonts.cairo(
                         fontWeight: FontWeight.w600,
                         color: AppColors.inkMuted,
                       ),
@@ -242,7 +242,7 @@ class _CourseTile extends StatelessWidget {
               children: [
                 Text(
                   course.category,
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: accent,
@@ -250,7 +250,7 @@ class _CourseTile extends StatelessWidget {
                 ),
                 Text(
                   course.title,
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     height: 1.35,
@@ -259,7 +259,7 @@ class _CourseTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '${course.lessons} درساً · ${course.durationHours} ساعات · ${course.learners} متعلّم',
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontSize: 12,
                     color: AppColors.inkFaint,
                     fontWeight: FontWeight.w600,

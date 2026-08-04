@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 import '../theme/app_colors.dart';
 
@@ -28,7 +28,7 @@ class AsyncErrorView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: GoogleFonts.cairo(
+              style: AppFonts.cairo(
                 fontWeight: FontWeight.w700,
                 color: AppColors.inkMuted,
               ),
@@ -39,7 +39,7 @@ class AsyncErrorView extends StatelessWidget {
                 onPressed: onRetry,
                 child: Text(
                   'إعادة المحاولة',
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                  style: AppFonts.cairo(fontWeight: FontWeight.w800),
                 ),
               ),
             ],
@@ -57,7 +57,7 @@ void showAppErrorSnackBar(BuildContext context, [String? message]) {
       backgroundColor: AppColors.coral,
       content: Text(
         message ?? 'حدث خطأ غير متوقع. حاول مرة أخرى.',
-        style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+        style: AppFonts.cairo(fontWeight: FontWeight.w700),
       ),
     ),
   );

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 import '../utils/platform_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -70,7 +70,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
             backgroundColor: AppColors.coral,
             content: Text(
               ConnectivityService.offlineMessage,
-              style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+              style: AppFonts.cairo(fontWeight: FontWeight.w700),
             ),
           ),
         );
@@ -100,7 +100,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           backgroundColor: AppColors.coral,
           content: Text(
             'تعذر فتح سناب شات حالياً. تأكد من الاتصال أو افتح الحساب يدوياً: @${ContactConfig.snapchatUsername}',
-            style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+            style: AppFonts.cairo(fontWeight: FontWeight.w700),
           ),
         ),
       );
@@ -122,7 +122,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           backgroundColor: AppColors.coral,
           content: Text(
             'تعذر فتح الرابط. انسخه يدوياً:\n${ContactConfig.privacyPolicyUrl}',
-            style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+            style: AppFonts.cairo(fontWeight: FontWeight.w700),
           ),
         ),
       );
@@ -161,7 +161,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       Text(
                         'خصوصيتك جزء من تجربة التعلّم الآمنة في سبوره.',
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           height: 1.6,
@@ -171,7 +171,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         'آخر تحديث: 3 أغسطس 2026',
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppColors.inkFaint,
@@ -180,7 +180,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       Text(
                         'النسخة العامة على الويب (مطلوبة لمتاجر Apple وGoogle):',
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: AppColors.inkMuted,
@@ -189,7 +189,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       const SizedBox(height: 6),
                       SelectableText(
                         ContactConfig.privacyPolicyUrl,
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppColors.deepTeal,
@@ -201,7 +201,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                         icon: const Icon(Icons.public_rounded),
                         label: Text(
                           'فتح سياسة الخصوصية على الويب',
-                          style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                          style: AppFonts.cairo(fontWeight: FontWeight.w800),
                         ),
                       ),
                     ],
@@ -219,7 +219,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     children: [
                       Text(
                         'تواصل لطلبات الخصوصية',
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                         ),
@@ -227,7 +227,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         'راسلنا على سناب شات لأي استفسار متعلق بالبيانات أو حذف الحساب أو المحتوى.',
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontWeight: FontWeight.w600,
                           color: AppColors.inkMuted,
                           height: 1.55,
@@ -251,7 +251,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                         ),
                         child: Text(
                           'عرض الشروط والأحكام',
-                          style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                          style: AppFonts.cairo(fontWeight: FontWeight.w800),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -268,7 +268,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                         icon: const Icon(Icons.chat_bubble_rounded),
                         label: Text(
                           'مراسلة على سناب شات',
-                          style: GoogleFonts.cairo(
+                          style: AppFonts.cairo(
                             fontWeight: FontWeight.w800,
                             fontSize: 15,
                           ),
@@ -306,7 +306,7 @@ class _PrivacySections extends StatelessWidget {
               children: [
                 Text(
                   '${index + 1}. ${section.$1}',
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: AppColors.deepTeal,
@@ -315,7 +315,7 @@ class _PrivacySections extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   section.$2,
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     height: 1.7,
                     fontWeight: FontWeight.w600,
                     color: AppColors.inkMuted,

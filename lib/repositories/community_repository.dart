@@ -1,3 +1,5 @@
+import 'package:sqflite/sqflite.dart' show ConflictAlgorithm;
+
 import '../database/app_database.dart';
 import '../data/sample_data.dart';
 import '../models/models.dart';
@@ -33,7 +35,7 @@ class CommunityRepository {
       limit: 1,
     );
     if (rows.isEmpty) return SampleData.currentUser;
-    return _memberFromMap(rows.first);
+    return _memberFromMap(rows.first) ?? SampleData.currentUser;
   }
 
   Future<List<Course>> getCourses({
@@ -53,7 +55,7 @@ class CommunityRepository {
             orderBy: 'title COLLATE NOCASE',
             limit: limit,
           );
-    return rows.map(_courseFromMap).toList();
+    return rows.map(_courseFromMap).whereType<Course>().toList();
   }
 
   Future<Course?> getCourse(String id) async {
@@ -75,7 +77,7 @@ class CommunityRepository {
       orderBy: 'progress DESC',
       limit: limit,
     );
-    return rows.map(_courseFromMap).toList();
+    return rows.map(_courseFromMap).whereType<Course>().toList();
   }
 
   Future<List<Lesson>> getLessonsForCourse(
@@ -93,24 +95,75 @@ class CommunityRepository {
       // Shared starter curriculum until per-course content is authored.
       return getLessonsForCourse('c1', limit: limit);
     }
-    return rows.map(_lessonFromMap).toList();
+    return rows.map(_lessonFromMap).whereType<Lesson>().toList();
   }
 
-  Future<void> updateCourseProgress(String courseId, double progress) async {
+  Future<void> updateCourseProgress(
+    String courseId,
+    double progress, {
+    String? ownerId,
+  }) async {
+    final clamped = progress.clamp(0.0, 1.0);
     await _database.db.update(
       'courses',
-      {'progress': progress.clamp(0.0, 1.0)},
+      {'progress': clamped},
       where: 'id = ?',
       whereArgs: [courseId],
     );
+    if (ownerId == null || ownerId.isEmpty) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _database.db.insert(
+      'user_course_progress',
+      {
+        'id': '${ownerId}_$courseId',
+        'owner_id': ownerId,
+        'course_id': courseId,
+        'progress': clamped,
+        'updated_at': now,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
-  Future<void> toggleLessonCompleted(String lessonId, bool completed) async {
+  Future<void> toggleLessonCompleted(
+    String lessonId,
+    bool completed, {
+    String? ownerId,
+    String? courseId,
+  }) async {
     await _database.db.update(
       'lessons',
       {'completed': completed ? 1 : 0},
       where: 'id = ?',
       whereArgs: [lessonId],
+    );
+    if (ownerId == null || ownerId.isEmpty) return;
+
+    var resolvedCourseId = courseId;
+    if (resolvedCourseId == null || resolvedCourseId.isEmpty) {
+      final rows = await _database.db.query(
+        'lessons',
+        columns: ['course_id'],
+        where: 'id = ?',
+        whereArgs: [lessonId],
+        limit: 1,
+      );
+      resolvedCourseId = rows.isEmpty ? null : rows.first['course_id'] as String?;
+    }
+    if (resolvedCourseId == null) return;
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _database.db.insert(
+      'user_lesson_progress',
+      {
+        'id': '${ownerId}_$lessonId',
+        'owner_id': ownerId,
+        'lesson_id': lessonId,
+        'course_id': resolvedCourseId,
+        'completed': completed ? 1 : 0,
+        'updated_at': now,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
 
@@ -134,42 +187,45 @@ class CommunityRepository {
       LIMIT ?
     ''', [limit]);
 
-    return rows
-        .map(
-          (row) => FeedPost(
-            id: row['post_id']! as String,
-            content: row['content']! as String,
-            timeAgo: row['time_ago']! as String,
-            likes: row['likes']! as int,
-            comments: row['comments']! as int,
-            tag: row['tag']! as String,
-            author: CommunityMember(
-              id: row['author_id']! as String,
-              name: row['author_name']! as String,
-              role: row['author_role']! as String,
-              avatarLabel: row['author_avatar']! as String,
-              points: row['author_points']! as int,
-            ),
-          ),
-        )
-        .toList();
+    return rows.map(_feedPostFromMap).whereType<FeedPost>().toList();
   }
 
-  Future<void> likePost(String postId) async {
+  /// Returns true when a new like was recorded (false if already liked).
+  Future<bool> likePost(String postId, {String? ownerId}) async {
+    if (ownerId != null && ownerId.isNotEmpty) {
+      final existing = await _database.db.query(
+        'post_likes',
+        columns: ['id'],
+        where: 'owner_id = ? AND post_id = ?',
+        whereArgs: [ownerId, postId],
+        limit: 1,
+      );
+      if (existing.isNotEmpty) return false;
+      await _database.db.insert(
+        'post_likes',
+        {
+          'id': '${ownerId}_$postId',
+          'owner_id': ownerId,
+          'post_id': postId,
+          'created_at': DateTime.now().millisecondsSinceEpoch,
+        },
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    }
     await _database.db.rawUpdate(
       'UPDATE posts SET likes = likes + 1 WHERE id = ?',
       [postId],
     );
+    return true;
   }
 
   Future<List<DiscussionTopic>> getDiscussions({
     String category = 'الكل',
     int limit = 50,
   }) async {
-    final filter = category == 'الكل'
-        ? ''
-        : 'WHERE d.category = ?';
-    final args = category == 'الكل' ? <Object>[limit] : <Object>[category, limit];
+    final filter = category == 'الكل' ? '' : 'WHERE d.category = ?';
+    final args =
+        category == 'الكل' ? <Object>[limit] : <Object>[category, limit];
 
     final rows = await _database.db.rawQuery(
       '''
@@ -196,27 +252,7 @@ class CommunityRepository {
       args,
     );
 
-    return rows
-        .map(
-          (row) => DiscussionTopic(
-            id: row['discussion_id']! as String,
-            title: row['title']! as String,
-            body: row['body']! as String,
-            replies: row['replies']! as int,
-            views: row['views']! as int,
-            category: row['category']! as String,
-            timeAgo: row['time_ago']! as String,
-            answered: (row['answered']! as int) == 1,
-            author: CommunityMember(
-              id: row['author_id']! as String,
-              name: row['author_name']! as String,
-              role: row['author_role']! as String,
-              avatarLabel: row['author_avatar']! as String,
-              points: row['author_points']! as int,
-            ),
-          ),
-        )
-        .toList();
+    return rows.map(_discussionFromMap).whereType<DiscussionTopic>().toList();
   }
 
   Future<DiscussionTopic?> getDiscussion(String id) async {
@@ -244,24 +280,7 @@ class CommunityRepository {
       [id],
     );
     if (rows.isEmpty) return null;
-    final row = rows.first;
-    return DiscussionTopic(
-      id: row['discussion_id']! as String,
-      title: row['title']! as String,
-      body: row['body']! as String,
-      replies: row['replies']! as int,
-      views: row['views']! as int,
-      category: row['category']! as String,
-      timeAgo: row['time_ago']! as String,
-      answered: (row['answered']! as int) == 1,
-      author: CommunityMember(
-        id: row['author_id']! as String,
-        name: row['author_name']! as String,
-        role: row['author_role']! as String,
-        avatarLabel: row['author_avatar']! as String,
-        points: row['author_points']! as int,
-      ),
-    );
+    return _discussionFromMap(rows.first);
   }
 
   Future<List<DiscussionReply>> getReplies(
@@ -275,17 +294,7 @@ class CommunityRepository {
       orderBy: 'created_at ASC',
       limit: limit,
     );
-    return rows
-        .map(
-          (row) => DiscussionReply(
-            id: row['id']! as String,
-            discussionId: row['discussion_id']! as String,
-            authorName: row['author_name']! as String,
-            authorAvatar: row['author_avatar']! as String,
-            body: row['body']! as String,
-          ),
-        )
-        .toList();
+    return rows.map(_replyFromMap).whereType<DiscussionReply>().toList();
   }
 
   Future<void> addReply({
@@ -334,37 +343,113 @@ class CommunityRepository {
     });
   }
 
-  CommunityMember _memberFromMap(Map<String, Object?> row) {
+  CommunityMember? _memberFromMap(Map<String, Object?> row) {
+    final id = row['id'] as String?;
+    final name = row['name'] as String?;
+    final role = row['role'] as String?;
+    final avatar = row['avatar_label'] as String?;
+    if (id == null || name == null || role == null || avatar == null) {
+      return null;
+    }
     return CommunityMember(
-      id: row['id']! as String,
-      name: row['name']! as String,
-      role: row['role']! as String,
-      avatarLabel: row['avatar_label']! as String,
-      points: row['points']! as int,
+      id: id,
+      name: name,
+      role: role,
+      avatarLabel: avatar,
+      points: (row['points'] as num?)?.toInt() ?? 0,
     );
   }
 
-  Course _courseFromMap(Map<String, Object?> row) {
+  Course? _courseFromMap(Map<String, Object?> row) {
+    final id = row['id'] as String?;
+    final title = row['title'] as String?;
+    if (id == null || title == null) return null;
     return Course(
-      id: row['id']! as String,
-      title: row['title']! as String,
-      subtitle: row['subtitle']! as String,
-      category: row['category']! as String,
-      instructor: row['instructor']! as String,
-      lessons: row['lessons_count']! as int,
-      durationHours: row['duration_hours']! as int,
-      learners: row['learners']! as int,
-      progress: (row['progress']! as num).toDouble(),
-      accent: row['accent']! as int,
+      id: id,
+      title: title,
+      subtitle: (row['subtitle'] as String?) ?? '',
+      category: (row['category'] as String?) ?? '',
+      instructor: (row['instructor'] as String?) ?? '',
+      lessons: (row['lessons_count'] as num?)?.toInt() ?? 0,
+      durationHours: (row['duration_hours'] as num?)?.toInt() ?? 0,
+      learners: (row['learners'] as num?)?.toInt() ?? 0,
+      progress: (row['progress'] as num?)?.toDouble() ?? 0,
+      accent: (row['accent'] as num?)?.toInt() ?? 0,
     );
   }
 
-  Lesson _lessonFromMap(Map<String, Object?> row) {
+  Lesson? _lessonFromMap(Map<String, Object?> row) {
+    final id = row['id'] as String?;
+    final title = row['title'] as String?;
+    if (id == null || title == null) return null;
     return Lesson(
-      id: row['id']! as String,
-      title: row['title']! as String,
-      minutes: row['minutes']! as int,
-      completed: (row['completed']! as int) == 1,
+      id: id,
+      title: title,
+      minutes: (row['minutes'] as num?)?.toInt() ?? 0,
+      completed: ((row['completed'] as num?)?.toInt() ?? 0) == 1,
+    );
+  }
+
+  FeedPost? _feedPostFromMap(Map<String, Object?> row) {
+    final id = row['post_id'] as String?;
+    final content = row['content'] as String?;
+    final author = CommunityMember(
+      id: (row['author_id'] as String?) ?? '',
+      name: (row['author_name'] as String?) ?? '',
+      role: (row['author_role'] as String?) ?? '',
+      avatarLabel: (row['author_avatar'] as String?) ?? '',
+      points: (row['author_points'] as num?)?.toInt() ?? 0,
+    );
+    if (id == null || content == null || author.id.isEmpty) return null;
+    return FeedPost(
+      id: id,
+      content: content,
+      timeAgo: (row['time_ago'] as String?) ?? '',
+      likes: (row['likes'] as num?)?.toInt() ?? 0,
+      comments: (row['comments'] as num?)?.toInt() ?? 0,
+      tag: (row['tag'] as String?) ?? '',
+      author: author,
+    );
+  }
+
+  DiscussionTopic? _discussionFromMap(Map<String, Object?> row) {
+    final id = row['discussion_id'] as String?;
+    final title = row['title'] as String?;
+    final body = row['body'] as String?;
+    final authorId = row['author_id'] as String?;
+    if (id == null || title == null || body == null || authorId == null) {
+      return null;
+    }
+    return DiscussionTopic(
+      id: id,
+      title: title,
+      body: body,
+      replies: (row['replies'] as num?)?.toInt() ?? 0,
+      views: (row['views'] as num?)?.toInt() ?? 0,
+      category: (row['category'] as String?) ?? '',
+      timeAgo: (row['time_ago'] as String?) ?? '',
+      answered: ((row['answered'] as num?)?.toInt() ?? 0) == 1,
+      author: CommunityMember(
+        id: authorId,
+        name: (row['author_name'] as String?) ?? '',
+        role: (row['author_role'] as String?) ?? '',
+        avatarLabel: (row['author_avatar'] as String?) ?? '',
+        points: (row['author_points'] as num?)?.toInt() ?? 0,
+      ),
+    );
+  }
+
+  DiscussionReply? _replyFromMap(Map<String, Object?> row) {
+    final id = row['id'] as String?;
+    final discussionId = row['discussion_id'] as String?;
+    final body = row['body'] as String?;
+    if (id == null || discussionId == null || body == null) return null;
+    return DiscussionReply(
+      id: id,
+      discussionId: discussionId,
+      authorName: (row['author_name'] as String?) ?? '',
+      authorAvatar: (row['author_avatar'] as String?) ?? '',
+      body: body,
     );
   }
 }

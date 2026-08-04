@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 import '../utils/platform_ui.dart';
 
@@ -60,7 +60,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen>
           backgroundColor: AppColors.coral,
           content: Text(
             error,
-            style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+            style: AppFonts.cairo(fontWeight: FontWeight.w700),
           ),
         ),
       );
@@ -89,7 +89,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen>
           backgroundColor: AppColors.deepTeal,
           content: Text(
             'تم إرسال ردّك بنجاح.',
-            style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+            style: AppFonts.cairo(fontWeight: FontWeight.w700),
           ),
         ),
       );
@@ -142,7 +142,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen>
                       const SizedBox(height: 12),
                       Text(
                         topic.title,
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                           height: 1.35,
@@ -161,13 +161,13 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen>
                             children: [
                               Text(
                                 topic.author.name,
-                                style: GoogleFonts.cairo(
+                                style: AppFonts.cairo(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               Text(
                                 topic.timeAgo,
-                                style: GoogleFonts.cairo(
+                                style: AppFonts.cairo(
                                   fontSize: 12,
                                   color: AppColors.inkFaint,
                                   fontWeight: FontWeight.w600,
@@ -180,7 +180,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen>
                       const SizedBox(height: 14),
                       Text(
                         topic.body,
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           height: 1.7,
                           fontWeight: FontWeight.w600,
                           color: AppColors.ink,
@@ -196,7 +196,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen>
                 padding: pagePadding(context, top: 20, bottom: 8),
                 child: Text(
                   'الردود',
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                   ),
@@ -237,7 +237,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen>
                       child: SoftPanel(
                         child: Text(
                           'كن أول من يرد على هذا النقاش.',
-                          style: GoogleFonts.cairo(
+                          style: AppFonts.cairo(
                             fontWeight: FontWeight.w600,
                             color: AppColors.inkMuted,
                           ),
@@ -269,14 +269,14 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen>
                                 children: [
                                   Text(
                                     reply.authorName,
-                                    style: GoogleFonts.cairo(
+                                    style: AppFonts.cairo(
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     reply.body,
-                                    style: GoogleFonts.cairo(
+                                    style: AppFonts.cairo(
                                       height: 1.6,
                                       fontWeight: FontWeight.w600,
                                       color: AppColors.inkMuted,

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 import '../app_scope.dart';
 import '../data/sample_data.dart';
@@ -92,7 +92,7 @@ class _DiscussionsScreenState extends State<DiscussionsScreen>
               children: [
                 Text(
                   'سؤال جديد',
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
@@ -100,7 +100,7 @@ class _DiscussionsScreenState extends State<DiscussionsScreen>
                 const SizedBox(height: 6),
                 Text(
                   'اكتب سؤالاً واضحاً ليساعدك المجتمع بسرعة.',
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontWeight: FontWeight.w600,
                     color: AppColors.inkMuted,
                   ),
@@ -152,7 +152,7 @@ class _DiscussionsScreenState extends State<DiscussionsScreen>
                   ),
                   child: Text(
                     'نشر السؤال',
-                    style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                    style: AppFonts.cairo(fontWeight: FontWeight.w800),
                   ),
                 ),
               ],
@@ -173,7 +173,7 @@ class _DiscussionsScreenState extends State<DiscussionsScreen>
           backgroundColor: AppColors.deepTeal,
           content: Text(
             'تم نشر سؤالك بنجاح.',
-            style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+            style: AppFonts.cairo(fontWeight: FontWeight.w700),
           ),
         ),
       );
@@ -189,7 +189,7 @@ class _DiscussionsScreenState extends State<DiscussionsScreen>
         icon: const Icon(Icons.edit_rounded),
         label: Text(
           'سؤال جديد',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+          style: AppFonts.cairo(fontWeight: FontWeight.w800),
         ),
       ),
       body: CustomScrollView(
@@ -204,7 +204,7 @@ class _DiscussionsScreenState extends State<DiscussionsScreen>
                   children: [
                     Text(
                       'النقاشات',
-                      style: GoogleFonts.cairo(
+                      style: AppFonts.cairo(
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
                       ),
@@ -212,7 +212,7 @@ class _DiscussionsScreenState extends State<DiscussionsScreen>
                     const SizedBox(height: 6),
                     Text(
                       'اسأل المجتمع، شارك الحلول، وتعلّم معاً.',
-                      style: GoogleFonts.cairo(
+                      style: AppFonts.cairo(
                         color: AppColors.inkMuted,
                         fontWeight: FontWeight.w600,
                       ),
@@ -264,7 +264,7 @@ class _DiscussionsScreenState extends State<DiscussionsScreen>
                     child: SoftPanel(
                       child: Text(
                         'لا توجد نقاشات في هذا التصنيف. أنشئ سؤالاً جديداً.',
-                        style: GoogleFonts.cairo(
+                        style: AppFonts.cairo(
                           fontWeight: FontWeight.w600,
                           color: AppColors.inkMuted,
                         ),
@@ -330,7 +330,7 @@ class _DiscussionTile extends StatelessWidget {
                 topic.timeAgo,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.cairo(
+                style: AppFonts.cairo(
                   fontSize: 12,
                   color: AppColors.inkFaint,
                   fontWeight: FontWeight.w600,
@@ -343,7 +343,7 @@ class _DiscussionTile extends StatelessWidget {
             topic.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               height: 1.35,
@@ -354,7 +354,7 @@ class _DiscussionTile extends StatelessWidget {
             topic.body,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               height: 1.55,
               color: AppColors.inkMuted,
               fontWeight: FontWeight.w600,
@@ -368,7 +368,7 @@ class _DiscussionTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   topic.author.name,
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppColors.inkMuted,
@@ -380,7 +380,7 @@ class _DiscussionTile extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 '${topic.views}',
-                style: GoogleFonts.cairo(
+                style: AppFonts.cairo(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: AppColors.inkFaint,
@@ -392,7 +392,7 @@ class _DiscussionTile extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 '${topic.replies}',
-                style: GoogleFonts.cairo(
+                style: AppFonts.cairo(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: AppColors.inkFaint,

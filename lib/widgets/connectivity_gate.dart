@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 import '../app_scope.dart';
 import '../services/connectivity_service.dart';
@@ -96,7 +96,7 @@ class _ConnectivityGateState extends State<ConnectivityGate> {
               Expanded(
                 child: Text(
                   message,
-                  style: GoogleFonts.cairo(
+                  style: AppFonts.cairo(
                     fontWeight: FontWeight.w700,
                     height: 1.45,
                   ),
@@ -149,7 +149,7 @@ class _ConnectivityGateState extends State<ConnectivityGate> {
                       Expanded(
                         child: Text(
                           ConnectivityService.offlineMessage,
-                          style: GoogleFonts.cairo(
+                          style: AppFonts.cairo(
                             color: AppColors.white,
                             fontWeight: FontWeight.w700,
                             fontSize: 13,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 import '../config/contact_config.dart';
 import '../theme/app_colors.dart';
@@ -57,7 +57,7 @@ class SnapchatContactCard extends StatelessWidget {
           SizedBox(height: compact ? 10 : 14),
           Text(
             ContactConfig.displayName,
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               fontSize: compact ? 20 : 24,
               fontWeight: FontWeight.w900,
               color: AppColors.ink,
@@ -67,7 +67,7 @@ class SnapchatContactCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '@${ContactConfig.snapchatUsername}',
-            style: GoogleFonts.cairo(
+            style: AppFonts.cairo(
               fontSize: compact ? 13 : 15,
               fontWeight: FontWeight.w700,
               color: AppColors.ink.withValues(alpha: 0.75),
@@ -78,7 +78,7 @@ class SnapchatContactCard extends StatelessWidget {
             Text(
               'امسح السناب كود أو اضغط للمراسلة',
               textAlign: TextAlign.center,
-              style: GoogleFonts.cairo(
+              style: AppFonts.cairo(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppColors.ink.withValues(alpha: 0.65),

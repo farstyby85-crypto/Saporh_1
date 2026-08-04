@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_fonts.dart';
 
 import '../config/preview_config.dart';
 import '../theme/app_colors.dart';
@@ -34,7 +34,7 @@ class PreviewBannerHost extends StatelessWidget {
                   Expanded(
                     child: Text(
                       PreviewConfig.bannerText,
-                      style: GoogleFonts.cairo(
+                      style: AppFonts.cairo(
                         color: AppColors.white,
                         fontWeight: FontWeight.w800,
                         fontSize: 12.5,

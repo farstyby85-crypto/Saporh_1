@@ -1,9 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-
 import 'app_colors.dart';
+import 'app_fonts.dart';
 
 abstract final class AppTheme {
   static const double buttonRadius = 18;
@@ -11,7 +10,7 @@ abstract final class AppTheme {
       EdgeInsets.symmetric(vertical: 16, horizontal: 20);
 
   static ThemeData light() {
-    final baseText = GoogleFonts.cairoTextTheme();
+    final baseText = AppFonts.cairoTextTheme();
     final colorScheme = ColorScheme.light(
       primary: AppColors.deepTeal,
       onPrimary: AppColors.white,
@@ -31,7 +30,7 @@ abstract final class AppTheme {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(buttonRadius),
       ),
-      textStyle: GoogleFonts.cairo(
+      textStyle: AppFonts.cairo(
         fontWeight: FontWeight.w800,
         fontSize: 16,
       ),
@@ -39,6 +38,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: AppFonts.family,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.mintWash,
       visualDensity: VisualDensity.adaptivePlatformDensity,
@@ -72,7 +72,7 @@ abstract final class AppTheme {
           statusBarIconBrightness: Brightness.dark,
           statusBarBrightness: Brightness.light,
         ),
-        titleTextStyle: GoogleFonts.cairo(
+        titleTextStyle: AppFonts.cairo(
           fontSize: 20,
           fontWeight: FontWeight.w800,
           color: AppColors.ink,
@@ -83,7 +83,7 @@ abstract final class AppTheme {
         indicatorColor: AppColors.mint,
         height: 68,
         labelTextStyle: WidgetStatePropertyAll(
-          GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w600),
+          AppFonts.cairo(fontSize: 12, fontWeight: FontWeight.w600),
         ),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
@@ -99,7 +99,7 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(buttonRadius),
           ),
-          textStyle: GoogleFonts.cairo(
+          textStyle: AppFonts.cairo(
             fontWeight: FontWeight.w800,
             fontSize: 15,
           ),
@@ -108,13 +108,13 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.teal,
-          textStyle: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+          textStyle: AppFonts.cairo(fontWeight: FontWeight.w700),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.deepTeal,
-        contentTextStyle: GoogleFonts.cairo(
+        contentTextStyle: AppFonts.cairo(
           fontWeight: FontWeight.w700,
           color: AppColors.white,
         ),
@@ -122,7 +122,7 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.mint,
         selectedColor: AppColors.deepTeal,
-        labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+        labelStyle: AppFonts.cairo(fontWeight: FontWeight.w600),
         side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
@@ -135,8 +135,8 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),
-        hintStyle: GoogleFonts.cairo(color: AppColors.inkFaint),
-        errorStyle: GoogleFonts.cairo(
+        hintStyle: AppFonts.cairo(color: AppColors.inkFaint),
+        errorStyle: AppFonts.cairo(
           color: AppColors.coral,
           fontWeight: FontWeight.w600,
         ),
