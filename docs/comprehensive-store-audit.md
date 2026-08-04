@@ -65,7 +65,7 @@
 
 | ID | المشكلة | الملف |
 |----|---------|-------|
-| H1 | سياسات تجريبية `FOR ALL USING (true)` إن شُغّل الملف وحده | `supabase/001_sabora_schema.sql` |
+| H1 | سياسات تجريبية `FOR ALL USING (true)` إن شُغّل الملف وحده | `supabase/migrations/001_sabora_schema.sql` |
 | H2 | `002_production_rls.sql` يعطي أي مستخدم مصادق كتابة عامة بدون ملكية | يُستبدل بـ `003` / `setup_all.sql` |
 
 **الإصلاح:** اعتمد **فقط** `supabase/setup_all.sql` في الإنتاج، أو احذف السياسات المفتوحة من `001`/`002`.
