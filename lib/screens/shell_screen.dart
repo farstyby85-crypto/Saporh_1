@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../app_scope.dart';
 import '../theme/app_colors.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/responsive.dart';
@@ -18,7 +17,6 @@ class ShellScreen extends StatefulWidget {
 
 class _ShellScreenState extends State<ShellScreen> {
   int _index = 0;
-  ValueNotifier<int>? _realtimeTick;
 
   static const _destinations = [
     (Icons.home_rounded, 'الرئيسية'),
@@ -27,31 +25,11 @@ class _ShellScreenState extends State<ShellScreen> {
     (Icons.person_rounded, 'حسابي'),
   ];
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final tick = AppScope.syncOf(context).realtimeTick;
-    if (!identical(_realtimeTick, tick)) {
-      _realtimeTick?.removeListener(_onRealtimeTick);
-      _realtimeTick = tick;
-      _realtimeTick!.addListener(_onRealtimeTick);
-    }
-  }
-
-  void _onRealtimeTick() {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  void dispose() {
-    _realtimeTick?.removeListener(_onRealtimeTick);
-    super.dispose();
-  }
-
   Widget _pageForIndex() {
-    final tick = _realtimeTick?.value ?? 0;
+    // Stable page identity — tabs refresh via realtimeTick listeners,
+    // without remounting (preserves scroll / form state).
     return KeyedSubtree(
-      key: ValueKey('$_index-$tick'),
+      key: ValueKey(_index),
       child: switch (_index) {
         0 => const HomeScreen(),
         1 => const CoursesScreen(),

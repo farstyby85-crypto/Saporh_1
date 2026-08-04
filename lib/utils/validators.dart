@@ -36,8 +36,14 @@ abstract final class AppValidators {
   static String? password(String? value) {
     final required = requiredText(value, field: 'كلمة المرور');
     if (required != null) return required;
-    if (value!.trim().length < 6) {
-      return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+    final trimmed = value!.trim();
+    if (trimmed.length < 8) {
+      return 'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
+    }
+    final hasLetter = RegExp(r'[A-Za-z\u0600-\u06FF]').hasMatch(trimmed);
+    final hasDigit = RegExp(r'\d').hasMatch(trimmed);
+    if (!hasLetter || !hasDigit) {
+      return 'أدخل كلمة مرور تحتوي على حرف ورقم على الأقل';
     }
     return null;
   }

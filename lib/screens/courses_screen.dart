@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../app_scope.dart';
 import '../data/sample_data.dart';
+import '../mixins/realtime_refresh_mixin.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../utils/platform_ui.dart';
@@ -18,7 +20,8 @@ class CoursesScreen extends StatefulWidget {
   State<CoursesScreen> createState() => _CoursesScreenState();
 }
 
-class _CoursesScreenState extends State<CoursesScreen> {
+class _CoursesScreenState extends State<CoursesScreen>
+    with RealtimeRefreshMixin {
   String _selected = 'الكل';
   String _query = '';
   late Future<List<Course>> _future;
@@ -27,7 +30,15 @@ class _CoursesScreenState extends State<CoursesScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _future = _load();
+    if (claimInitialLoad()) {
+      _future = _load();
+    }
+    bindRealtimeRefresh(_onRealtimeTick);
+  }
+
+  void _onRealtimeTick() {
+    if (!mounted) return;
+    setState(() => _future = _load());
   }
 
   Future<List<Course>> _load() async {
@@ -67,6 +78,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
   @override
   void dispose() {
     _searchDebounce?.cancel();
+    unbindRealtimeRefresh(_onRealtimeTick);
     super.dispose();
   }
 

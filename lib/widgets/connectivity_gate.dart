@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../app_scope.dart';
 import '../services/connectivity_service.dart';
 import '../theme/app_colors.dart';
 
@@ -57,6 +59,20 @@ class _ConnectivityGateState extends State<ConnectivityGate> {
       _showSnack(ConnectivityService.offlineMessage, isError: true);
     } else if (!wasOnline && online) {
       _showSnack(ConnectivityService.backOnlineMessage, isError: false);
+      _autoSyncOnReconnect();
+    }
+  }
+
+  Future<void> _autoSyncOnReconnect() async {
+    final sync = AppScope.syncRead(context);
+    if (!sync.isConfigured) return;
+    try {
+      await sync.syncNow(isOnline: () => widget.service.isOnline);
+    } catch (error, stack) {
+      // Soft background sync — never crash the UI on reconnect.
+      if (kDebugMode) {
+        debugPrint('Auto-sync on reconnect failed: $error\n$stack');
+      }
     }
   }
 

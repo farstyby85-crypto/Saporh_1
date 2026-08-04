@@ -54,15 +54,10 @@ void main() {
     expect(replies.any((r) => r.body.contains('تجريبي')), isTrue);
   });
 
-  test('Supabase sync requires config when keys are missing', () async {
-    final db = AppDatabase.instance;
-    await db.init(inMemory: true);
-    final sync = SupabaseSyncService(database: db);
-
-    expect(SupabaseConfig.isConfigured, isFalse);
-    final result = await sync.syncNow();
-    expect(result.success, isFalse);
-    expect(result.message, contains('Supabase'));
+  test('Supabase production defaults keep client configured', () {
+    expect(SupabaseConfig.isConfigured, isTrue);
+    expect(SupabaseConfig.url, contains('supabase.co'));
+    expect(SupabaseConfig.anonKey, startsWith('sb_publishable_'));
   });
 
   test('Realtime tick notifier exists for UI refresh wiring', () {
@@ -74,8 +69,9 @@ void main() {
     expect(AppValidators.email(null), 'يرجى إدخال البريد الإلكتروني');
     expect(AppValidators.email('bad-email'), 'يرجى إدخال بريد إلكتروني صالح');
     expect(AppValidators.email('user@sabora.app'), isNull);
-    expect(AppValidators.password('123'), contains('6'));
-    expect(AppValidators.password('secret1'), isNull);
+    expect(AppValidators.password('123'), contains('8'));
+    expect(AppValidators.password('secret12'), isNull);
+    expect(AppValidators.password('password'), contains('رقم'));
     expect(
       AppValidators.discussionTitle('abc'),
       'يرجى إدخال عنوان السؤال بحد أدنى 5 أحرف',

@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../app_scope.dart';
+import '../mixins/realtime_refresh_mixin.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../utils/platform_ui.dart';
@@ -16,13 +18,27 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with RealtimeRefreshMixin {
   late Future<_HomeData> _future;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _future = _load();
+    if (claimInitialLoad()) {
+      _future = _load();
+    }
+    bindRealtimeRefresh(_onRealtimeTick);
+  }
+
+  void _onRealtimeTick() {
+    if (!mounted) return;
+    setState(() => _future = _load());
+  }
+
+  @override
+  void dispose() {
+    unbindRealtimeRefresh(_onRealtimeTick);
+    super.dispose();
   }
 
   Future<_HomeData> _load() async {
@@ -142,7 +158,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                 await AppScope.read(context)
                                     .likePost(data.posts[index].id);
                                 await _refresh();
-                              } catch (_) {
+                              } catch (error, stack) {
+                                if (kDebugMode) {
+                                  debugPrint('likePost failed: $error\n$stack');
+                                }
                                 if (context.mounted) {
                                   showAppErrorSnackBar(context);
                                 }

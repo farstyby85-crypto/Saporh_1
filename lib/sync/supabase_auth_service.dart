@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../services/connectivity_service.dart';
 import 'supabase_config.dart';
 import 'supabase_sync_service.dart';
 
@@ -38,7 +39,14 @@ class SupabaseAuthService {
     required String email,
     required String password,
     String? displayName,
+    bool Function()? isOnline,
   }) async {
+    if (isOnline != null && !isOnline()) {
+      return const AuthActionResult(
+        success: false,
+        message: ConnectivityService.offlineMessage,
+      );
+    }
     if (!await _syncService.initialize()) {
       return const AuthActionResult(
         success: false,
@@ -90,7 +98,14 @@ class SupabaseAuthService {
   Future<AuthActionResult> signIn({
     required String email,
     required String password,
+    bool Function()? isOnline,
   }) async {
+    if (isOnline != null && !isOnline()) {
+      return const AuthActionResult(
+        success: false,
+        message: ConnectivityService.offlineMessage,
+      );
+    }
     if (!await _syncService.initialize()) {
       return const AuthActionResult(
         success: false,
@@ -159,7 +174,7 @@ class SupabaseAuthService {
       return 'هذا البريد مسجّل مسبقاً. جرّب تسجيل الدخول.';
     }
     if (lower.contains('password')) {
-      return 'كلمة المرور ضعيفة أو غير مقبولة (6 أحرف على الأقل)';
+      return 'كلمة المرور ضعيفة أو غير مقبولة (8 أحرف على الأقل مع حرف ورقم)';
     }
     if (lower.contains('email')) {
       return 'تحقق من صحة البريد الإلكتروني';

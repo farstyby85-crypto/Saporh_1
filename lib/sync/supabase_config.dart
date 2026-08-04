@@ -9,27 +9,35 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 /// Get values from Supabase → Project Settings → API:
 /// - Project URL → [url]
 /// - anon public → [anonKey]
+///
+/// Production publishable defaults keep release builds configured even when
+/// dart-define / filesystem env files are omitted.
 class SupabaseConfig {
   const SupabaseConfig._();
+
+  static const productionUrl =
+      'https://rpcdbplmlfryajoonyzb.supabase.co';
+  static const productionAnonKey =
+      'sb_publishable_mSOQlKPwHHtSbtwz8qqZuw_SBiuv6Ad';
 
   static String get url {
     const fromDefine = String.fromEnvironment('SUPABASE_URL');
     if (fromDefine.isNotEmpty) return fromDefine;
     try {
-      return dotenv.maybeGet('SUPABASE_URL')?.trim() ?? '';
-    } catch (_) {
-      return '';
-    }
+      final fromEnv = dotenv.maybeGet('SUPABASE_URL')?.trim() ?? '';
+      if (fromEnv.isNotEmpty) return fromEnv;
+    } catch (_) {}
+    return productionUrl;
   }
 
   static String get anonKey {
     const fromDefine = String.fromEnvironment('SUPABASE_ANON_KEY');
     if (fromDefine.isNotEmpty) return fromDefine;
     try {
-      return dotenv.maybeGet('SUPABASE_ANON_KEY')?.trim() ?? '';
-    } catch (_) {
-      return '';
-    }
+      final fromEnv = dotenv.maybeGet('SUPABASE_ANON_KEY')?.trim() ?? '';
+      if (fromEnv.isNotEmpty) return fromEnv;
+    } catch (_) {}
+    return productionAnonKey;
   }
 
   static bool get isConfigured {
@@ -41,7 +49,8 @@ class SupabaseConfig {
         !k.contains('YOUR_SUPABASE_ANON_KEY');
   }
 
-  /// Load order (first value wins): `.env.local` → `.env` → examples (debug only).
+  /// Load order (first value wins): `.env.local` → `.env` → examples (debug).
+  /// Release falls back to [productionUrl] / [productionAnonKey] when empty.
   static Future<void> loadEnv() async {
     final chunks = <String>[];
 
@@ -56,11 +65,10 @@ class SupabaseConfig {
     await tryAdd('.env.local', allowAsset: false);
     await tryAdd('.env', allowAsset: false);
 
-    if (!kReleaseMode) {
-      // Only files declared under pubspec.yaml assets
-      await tryAdd('.env.local.example', allowAsset: true);
-      await tryAdd('.env.example', allowAsset: true);
-    }
+    // Examples are safe (publishable key only) — load in release too so
+    // packaged builds without dart-define still configure Supabase.
+    await tryAdd('.env.local.example', allowAsset: true);
+    await tryAdd('.env.example', allowAsset: true);
 
     if (chunks.isEmpty) {
       dotenv.loadFromString(envString: '', isOptional: true);

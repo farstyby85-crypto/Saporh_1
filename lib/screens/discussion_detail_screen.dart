@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../utils/platform_ui.dart';
 
 import '../app_scope.dart';
+import '../mixins/realtime_refresh_mixin.dart';
 import '../models/models.dart';
 import '../repositories/community_repository.dart';
 import '../theme/app_colors.dart';
@@ -20,18 +22,30 @@ class DiscussionDetailScreen extends StatefulWidget {
   State<DiscussionDetailScreen> createState() => _DiscussionDetailScreenState();
 }
 
-class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
+class _DiscussionDetailScreenState extends State<DiscussionDetailScreen>
+    with RealtimeRefreshMixin {
   final _replyController = TextEditingController();
   late Future<List<DiscussionReply>> _repliesFuture;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _repliesFuture = AppScope.read(context).getReplies(widget.topic.id);
+    if (claimInitialLoad()) {
+      _repliesFuture = AppScope.read(context).getReplies(widget.topic.id);
+    }
+    bindRealtimeRefresh(_onRealtimeTick);
+  }
+
+  void _onRealtimeTick() {
+    if (!mounted) return;
+    setState(() {
+      _repliesFuture = AppScope.read(context).getReplies(widget.topic.id);
+    });
   }
 
   @override
   void dispose() {
+    unbindRealtimeRefresh(_onRealtimeTick);
     _replyController.dispose();
     super.dispose();
   }
@@ -78,7 +92,10 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
           ),
         ),
       );
-    } catch (_) {
+    } catch (error, stack) {
+      if (kDebugMode) {
+        debugPrint('sendReply failed: $error\n$stack');
+      }
       if (mounted) showAppErrorSnackBar(context);
     }
   }
