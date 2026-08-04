@@ -33,7 +33,10 @@ class AppDatabase {
 
     await _configureFactory();
 
-    final path = inMemory ? inMemoryDatabasePath : await _resolvePath();
+    // Web WASM/worker SQLite is flaky behind simple static servers; prefer
+    // in-memory for browser previews unless a path is forced.
+    final useMemory = inMemory || kIsWeb;
+    final path = useMemory ? inMemoryDatabasePath : await _resolvePath();
     _db = await openDatabase(
       path,
       version: 3,
