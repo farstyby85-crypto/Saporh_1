@@ -2,6 +2,13 @@
 
 هذه الخطوات **لا يمكن تنفيذها من الوكيل** بدون صلاحيات حسابك. نفّذها بالترتيب.
 
+## 0) يوم الإطلاق (مرتّب)
+
+اتبع: [`docs/launch-day-checklist.md`](launch-day-checklist.md)
+
+⚠️ بعد جعل المستودع Private توقّفت روابط jsDelivr للخصوصية/الشروط (404).  
+فعّل GitHub Pages أو استضف الصفحات عاماً قبل رفع Play/App Store.
+
 ## 1) المفتاح العام (anon / publishable)
 
 - [x] مرفوع إلى Git في `.env.example` و `.env.local.example`
