@@ -46,6 +46,7 @@ git checkout main && git pull origin main
 | 1.1 | مشروع `rpcdbplmlfryajoonyzb` | ✅ |
 | 1.2 | المفتاح العام في الكود | ✅ |
 | 1.3 | الجداول الستة REST 200 | ✅ |
+| 1.3b | RLS الحي يطابق `setup_all.sql` | ✅ تحقق anon 2026-08-04 (`scripts/verify_rls_live.sh`) |
 | 1.4 | Email Auth | ✅ مفعّل |
 | 1.5 | Google Auth | ✅ مفعّل (اختياري) |
 | 1.6 | Confirm email | ⚠️ ON (`mailer_autoconfirm=false`) |
