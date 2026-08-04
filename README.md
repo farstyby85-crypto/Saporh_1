@@ -91,27 +91,14 @@ flutter run \
 
 ## الخصوصية والدعم
 
-الملفات في جذر المستودع: `privacy/index.html` · `terms/index.html` · `index.html`
+الملفات المصدر في المستودع: `privacy/index.html` · `terms/index.html` · `index.html`
 
-- **سياسة الخصوصية (Production):** https://farstyby85-crypto.github.io/Saporh_1/privacy/
-- **الشروط والأحكام:** https://farstyby85-crypto.github.io/Saporh_1/terms/
-- نفّذ أيضاً `002_production_rls.sql` ثم `003_auth_uid_rls.sql` قبل الإطلاق السحابي
+لأن المستودع **Private**، الروابط العامة للمتاجر والتطبيق (HTTPS):
+
+- **سياسة الخصوصية:** https://telegra.ph/Saboora-Privacy-Policy-08-04
+- **الشروط والأحكام:** https://telegra.ph/Saboora-Terms-of-Service-08-04
+- التفاصيل: [`docs/legal-public-urls.md`](docs/legal-public-urls.md)
 - سناب شات: `Saporh` · `@fmd268267`
-
-### تفعيل GitHub Pages
-
-الوكيل السحابي **لا يملك صلاحية Admin** لتفعيل Pages من الـ API (403). بعد دمج هذا الـ PR نفّذ أحد الخيارين:
-
-**أ) تلقائي (مفضّل):** ادفع/ادمج على `main` — الـ workflow `Deploy legal pages` يستخدم `enablement: true` فيُفعّل Pages على مصدر **GitHub Actions** وينشر الصفحات.
-
-**ب) يدوياً (مرة واحدة):**
-1. افتح: https://github.com/farstyby85-crypto/Saporh_1/settings/pages
-2. Source → **GitHub Actions** → Save
-3. Actions → **Deploy legal pages (GitHub Pages)** → **Run workflow** على `main`
-
-بعد النجاح:
-- https://farstyby85-crypto.github.io/Saporh_1/privacy/
-- https://farstyby85-crypto.github.io/Saporh_1/terms/
 
 ## وصف المتاجر
 

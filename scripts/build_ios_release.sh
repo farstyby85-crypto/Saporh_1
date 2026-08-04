@@ -22,8 +22,8 @@ command -v xcodebuild >/dev/null || { echo "ثبّت Xcode من App Store" >&2; 
 
 : "${SUPABASE_URL:=https://rpcdbplmlfryajoonyzb.supabase.co}"
 : "${SUPABASE_ANON_KEY:=sb_publishable_mSOQlKPwHHtSbtwz8qqZuw_SBiuv6Ad}"
-: "${PRIVACY_POLICY_URL:=https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html}"
-: "${TERMS_URL:=https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html}"
+: "${PRIVACY_POLICY_URL:=https://telegra.ph/Saboora-Privacy-Policy-08-04}"
+: "${TERMS_URL:=https://telegra.ph/Saboora-Terms-of-Service-08-04}"
 
 flutter pub get
 (

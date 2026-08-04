@@ -31,20 +31,14 @@ flutter build appbundle --release \
 2. فعّل **Email**  
 3. (اختياري) عطّل Confirm email أثناء التجربة لتسجيل دخول فوري
 
-## 4) تفعيل GitHub Pages
+## 4) الروابط القانونية العامة ✅
 
-الـ API يعيد 403 من توكن الوكيل — يجب التفعيل يدوياً:
+بعد جعل المستودع Private توقفت jsDelivr/GitHub Pages. الروابط العامة الحالية (HTTPS 200):
 
-1. https://github.com/farstyby85-crypto/Saporh_1/settings/pages  
-2. Source → **GitHub Actions** → Save  
-3. Actions → **Deploy legal pages** → Run workflow  
+- سياسة الخصوصية: https://telegra.ph/Saboora-Privacy-Policy-08-04  
+- شروط الاستخدام: https://telegra.ph/Saboora-Terms-of-Service-08-04  
 
-بعد النجاح:
-- https://farstyby85-crypto.github.io/Saporh_1/privacy/  
-- https://farstyby85-crypto.github.io/Saporh_1/terms/  
-
-بديل يعمل الآن (مستخدم في التطبيق):
-- https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html  
+الصقها في Play Console و App Store Connect. التفاصيل: [`docs/legal-public-urls.md`](legal-public-urls.md)
 
 ## 5) App Store (يحتاج Mac + Xcode)
 
