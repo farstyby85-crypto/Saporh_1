@@ -1,5 +1,8 @@
 # فحص شامل جاهزية المتاجر والأمان — سبوره 1.0.5+6
 
+> **أحدث فحص (بعد إصلاحات #34):** [`docs/comprehensive-store-audit-v2.md`](./comprehensive-store-audit-v2.md)
+
+
 **التاريخ:** 2026-08-04 (فحص بعد دمج #29)  
 **الفرع المفحوص:** `main` @ `8bff596`  
 **التطبيق:** سبوره / Sabora · Bundle ID `com.sabora.sabora` · `1.0.5+6`  
