@@ -8,14 +8,14 @@
 
 | # | الخطوة | الحالة |
 |---|--------|--------|
-| 0.0 | روابط قانونية عامة تعمل | ✅ HTTP 200 |
+| 0.0 | روابط قانونية عامة تعمل | ✅ HTTP 200 (مستودع عام + jsDelivr) |
 
 الصق في Play Console و App Store Connect:
 
 | الصفحة | الرابط |
 |--------|--------|
-| سياسة الخصوصية | https://telegra.ph/Saboora-Privacy-Policy-08-04 |
-| شروط الاستخدام | https://telegra.ph/Saboora-Terms-of-Service-08-04 |
+| سياسة الخصوصية | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html |
+| شروط الاستخدام | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html |
 
 التفاصيل ودمج الكود: [#27](https://github.com/farstyby85-crypto/Saporh_1/pull/27) · `docs/legal-public-urls.md`
 
@@ -62,7 +62,7 @@ git checkout main && git pull origin main
 | 2.1 | AAB `1.0.5+6` | ✅ | `…/sabora-1.0.5-release.aab` |
 | 2.2 | مفتاح التوقيع | ✅ | artifacts + PR #24 |
 | 2.3 | إنشاء تطبيق Play Console | ⬜ | **سبوره** · `com.sabora.sabora` |
-| 2.4 | لصق روابط الخصوصية/الشروط (مرحلة 0) | ⬜ | Telegraph URLs أعلاه |
+| 2.4 | لصق روابط الخصوصية/الشروط (مرحلة 0) | ⬜ | jsDelivr URLs أعلاه |
 | 2.5 | رفع AAB → **Internal testing** | ⬜ | |
 | 2.6 | لقطات + أيقونة 512 | ✅ | `docs/store-screenshots/` |
 | 2.7 | تصنيف المحتوى | ⬜ | تعليمي |
@@ -123,7 +123,7 @@ Key: /opt/cursor/artifacts/android-release/sabora-android-signing-key.zip
 | كود 1.0.5+6 | ✅ |
 | Supabase جداول + Email | ✅ |
 | Confirm email | ⚠️ مطلوب |
-| روابط قانونية عامة | ✅ Telegraph (ادمج #27 + الصق في Console) |
+| روابط قانونية عامة | ✅ jsDelivr (ادمج #27 + الصق في Console) |
 | AAB Android | ✅ جاهز |
 | IPA | ❌ Mac |
 | رفع المتاجر | ⬜ أنت |
