@@ -46,17 +46,18 @@ flutter build appbundle --release \
 بديل يعمل الآن (مستخدم في التطبيق):
 - https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html  
 
-## 5) App Store (يحتاج Mac + Xcode)
+## 5) App Store — بناء IPA على Mac
 
 دليل كامل: [`docs/ios-app-store-release.md`](ios-app-store-release.md)
 
-1. على Mac: `flutter pub get && cd ios && pod install`  
-2. افتح `ios/Runner.xcworkspace` → Signing & Capabilities → **Team**  
-3. Bundle ID: `com.sabora.sabora`  
-4. نفّذ: `./scripts/build_ios_release.sh`  
-5. ارفع `build/ios/ipa/*.ipa` إلى App Store Connect  
+```bash
+# على Mac فقط:
+open ios/Runner.xcworkspace   # Signing → Team → com.sabora.sabora
+DEVELOPMENT_TEAM=XXXXXXXXXX ./scripts/build_ios_release.sh
+open -a Transporter build/ios/ipa/*.ipa
+```
 
-ملفات جاهزة في المستودع: `ios/Podfile` · `ios/ExportOptions.plist`
+> بيئة الوكيل Linux لا تستطيع إنتاج `.ipa` — نفّذ الأوامر أعلاه على Mac.
 
 ## 6) لقطات المتجر — جاهزة
 
