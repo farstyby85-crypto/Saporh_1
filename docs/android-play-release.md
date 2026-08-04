@@ -49,9 +49,25 @@ flutter build apk --release
 
 ## قبل الإطلاق العام
 
-- [ ] لصق `SUPABASE_ANON_KEY` الحقيقي في البناء
-- [ ] تشغيل `supabase/setup_all.sql` على المشروع
+- [x] لصق `SUPABASE_ANON_KEY` الحقيقي في البناء (publishable في `.env.example`)
+- [x] تشغيل `supabase/setup_all.sql` على المشروع (الجداول تستجيب REST 200)
 - [ ] تفعيل Email في Supabase Auth
 - [ ] تفعيل GitHub Pages (اختياري لكنه أفضل من jsDelivr)
 - [ ] اختبار Internal testing على أجهزة حقيقية
 - [ ] تجهيز وصف المتجر القصير/الكامل بالعربية
+
+## ناتج البناء (وكيل)
+
+| الملف | المسار |
+|--------|--------|
+| AAB | `/opt/cursor/artifacts/android-release/sabora-1.0.4-release.aab` |
+| APK | `/opt/cursor/artifacts/android-release/sabora-1.0.4-release.apk` |
+
+إعادة البناء محلياً / في الوكيل:
+
+```bash
+source scripts/android_env.sh   # Flutter + Android SDK على /opt
+./scripts/build_android_release.sh
+```
+
+> مفتاح التوقيع المستخدم في بناء الوكيل مُولَّد حديثاً. إن سبق رفع التطبيق لمتجر Play بمفتاح آخر، استخدم المفتاح الأصلي للتحديثات.
