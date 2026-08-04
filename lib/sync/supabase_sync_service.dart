@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../database/app_database.dart';
 import '../services/connectivity_service.dart';
+import 'secure_session_storage.dart';
 import 'supabase_config.dart';
 
 class SyncResult {
@@ -63,6 +64,9 @@ class SupabaseSyncService {
     await Supabase.initialize(
       url: SupabaseConfig.url,
       publishableKey: SupabaseConfig.anonKey,
+      authOptions: FlutterAuthClientOptions(
+        localStorage: SecureSessionLocalStorage(),
+      ),
     );
     _initialized = true;
 
@@ -190,7 +194,9 @@ class SupabaseSyncService {
     _softPullTimer?.cancel();
     _softPullTimer = Timer(const Duration(milliseconds: 900), () async {
       try {
-        await _pullCatalogAndPublicContent();
+        // Realtime only watches community tables — avoid clobbering local
+        // course/lesson progress with a full catalog pull.
+        await _pullCommunityContent();
         realtimeTick.value = realtimeTick.value + 1;
         onRealtimeChange?.call();
       } catch (error, stack) {
@@ -241,9 +247,16 @@ class SupabaseSyncService {
         if (kDebugMode) {
           debugPrint('Anon pull failed: $error\n$stack');
         }
-        return const SyncResult(
+        final text = error.toString().toLowerCase();
+        final offlineLooking = text.contains('socket') ||
+            text.contains('network') ||
+            text.contains('failed host lookup') ||
+            text.contains('connection');
+        return SyncResult(
           success: false,
-          message: authRequiredMessage,
+          message: offlineLooking
+              ? ConnectivityService.offlineMessage
+              : 'فشل سحب المحتوى. تحقق من الاتصال وإعدادات Supabase ثم أعد المحاولة.',
         );
       }
     }
@@ -357,6 +370,12 @@ class SupabaseSyncService {
     var count = 0;
     count += await _pullTable('courses', _writeCourse);
     count += await _pullTable('lessons', _writeLesson);
+    count += await _pullCommunityContent();
+    return count;
+  }
+
+  Future<int> _pullCommunityContent() async {
+    var count = 0;
     count += await _pullTable('members', _writeMember);
     count += await _pullTable('posts', _writePost);
     count += await _pullTable('discussions', _writeDiscussion);
@@ -375,15 +394,26 @@ class SupabaseSyncService {
     return payload.length;
   }
 
+  static const _pullPageSize = 200;
+
   Future<int> _pullTable(
     String table,
     Future<void> Function(Map<String, dynamic>) writer,
   ) async {
-    final rows = await _client.from(table).select();
-    for (final row in rows) {
-      await writer(Map<String, dynamic>.from(row as Map));
+    var total = 0;
+    var from = 0;
+    while (true) {
+      final to = from + _pullPageSize - 1;
+      final rows = await _client.from(table).select().range(from, to);
+      if (rows.isEmpty) break;
+      for (final row in rows) {
+        await writer(Map<String, dynamic>.from(row as Map));
+      }
+      total += rows.length;
+      if (rows.length < _pullPageSize) break;
+      from += _pullPageSize;
     }
-    return rows.length;
+    return total;
   }
 
   Map<String, dynamic> _mapMember(Map<String, Object?> row, String uid) => {
@@ -478,10 +508,26 @@ class SupabaseSyncService {
   }
 
   Future<void> _writeCourse(Map<String, dynamic> row) async {
+    final id = row['id'] as String;
+    final existing = await _database.db.query(
+      'courses',
+      columns: ['progress'],
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    final localProgress = existing.isEmpty
+        ? 0.0
+        : (existing.first['progress'] as num?)?.toDouble() ?? 0.0;
+    final remoteProgress = (row['progress'] as num?)?.toDouble() ?? 0.0;
+    // Preserve the user's local learning progress; catalog rows are shared.
+    final progress =
+        localProgress >= remoteProgress ? localProgress : remoteProgress;
+
     await _database.db.insert(
       'courses',
       {
-        'id': row['id'],
+        'id': id,
         'title': row['title'],
         'subtitle': row['subtitle'],
         'category': row['category'],
@@ -489,7 +535,7 @@ class SupabaseSyncService {
         'lessons_count': row['lessons_count'] ?? 0,
         'duration_hours': row['duration_hours'] ?? 0,
         'learners': row['learners'] ?? 0,
-        'progress': (row['progress'] as num?)?.toDouble() ?? 0,
+        'progress': progress,
         'accent': row['accent'] ?? 0,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
@@ -497,14 +543,27 @@ class SupabaseSyncService {
   }
 
   Future<void> _writeLesson(Map<String, dynamic> row) async {
+    final id = row['id'] as String;
+    final existing = await _database.db.query(
+      'lessons',
+      columns: ['completed'],
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    final localCompleted =
+        existing.isNotEmpty && (existing.first['completed'] as int? ?? 0) == 1;
+    final remoteCompleted = row['completed'] == true;
+    final completed = localCompleted || remoteCompleted;
+
     await _database.db.insert(
       'lessons',
       {
-        'id': row['id'],
+        'id': id,
         'course_id': row['course_id'],
         'title': row['title'],
         'minutes': row['minutes'] ?? 0,
-        'completed': (row['completed'] == true) ? 1 : 0,
+        'completed': completed ? 1 : 0,
         'sort_order': row['sort_order'] ?? 0,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,

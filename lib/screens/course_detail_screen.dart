@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../utils/platform_ui.dart';
 
 import '../app_scope.dart';
+import '../mixins/realtime_refresh_mixin.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../widgets/async_error_view.dart';
@@ -18,7 +20,8 @@ class CourseDetailScreen extends StatefulWidget {
   State<CourseDetailScreen> createState() => _CourseDetailScreenState();
 }
 
-class _CourseDetailScreenState extends State<CourseDetailScreen> {
+class _CourseDetailScreenState extends State<CourseDetailScreen>
+    with RealtimeRefreshMixin {
   late Course _course;
   late Future<List<Lesson>> _lessonsFuture;
 
@@ -31,7 +34,23 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _lessonsFuture = AppScope.read(context).getLessonsForCourse(_course.id);
+    if (claimInitialLoad()) {
+      _lessonsFuture = AppScope.read(context).getLessonsForCourse(_course.id);
+    }
+    bindRealtimeRefresh(_onRealtimeTick);
+  }
+
+  void _onRealtimeTick() {
+    if (!mounted) return;
+    setState(() {
+      _lessonsFuture = AppScope.read(context).getLessonsForCourse(_course.id);
+    });
+  }
+
+  @override
+  void dispose() {
+    unbindRealtimeRefresh(_onRealtimeTick);
+    super.dispose();
   }
 
   Future<void> _enrollOrContinue() async {
@@ -59,7 +78,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ),
         ),
       );
-    } catch (_) {
+    } catch (error, stack) {
+      if (kDebugMode) {
+        debugPrint('enrollOrContinue failed: $error\n$stack');
+      }
       if (mounted) showAppErrorSnackBar(context);
     }
   }
@@ -72,7 +94,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       setState(() {
         _lessonsFuture = repo.getLessonsForCourse(_course.id);
       });
-    } catch (_) {
+    } catch (error, stack) {
+      if (kDebugMode) {
+        debugPrint('toggleLesson failed: $error\n$stack');
+      }
       if (mounted) showAppErrorSnackBar(context);
     }
   }

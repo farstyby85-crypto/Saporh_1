@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../app_scope.dart';
+import '../mixins/realtime_refresh_mixin.dart';
 import '../models/models.dart';
+import '../services/connectivity_service.dart';
 import '../sync/supabase_config.dart';
 import '../theme/app_colors.dart';
 import '../utils/platform_ui.dart';
@@ -20,13 +22,28 @@ class ProfileScreen extends StatefulWidget {
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
+class _ProfileScreenState extends State<ProfileScreen>
+    with RealtimeRefreshMixin {
   late Future<_ProfileData> _future;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _future = _load();
+    if (claimInitialLoad()) {
+      _future = _load();
+    }
+    bindRealtimeRefresh(_onRealtimeTick);
+  }
+
+  void _onRealtimeTick() {
+    if (!mounted) return;
+    setState(() => _future = _load());
+  }
+
+  @override
+  void dispose() {
+    unbindRealtimeRefresh(_onRealtimeTick);
+    super.dispose();
   }
 
   Future<_ProfileData> _load() async {
@@ -430,9 +447,13 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
   String? _lastSync;
   String? _status;
 
+  bool _lastSyncLoaded = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (_lastSyncLoaded) return;
+    _lastSyncLoaded = true;
     _loadLastSync();
   }
 
@@ -451,16 +472,35 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
 
   Future<void> _submitAuth() async {
     if (!_formKey.currentState!.validate()) return;
+    final connectivity = ConnectivityScope.read(context);
+    await connectivity.refresh();
+    if (!mounted) return;
+    if (!connectivity.isOnline) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.coral,
+          content: Text(
+            ConnectivityService.offlineMessage,
+            style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+          ),
+        ),
+      );
+      return;
+    }
+
     setState(() => _busy = true);
     final auth = AppScope.authRead(context);
     final result = _registerMode
         ? await auth.signUp(
             email: _emailController.text,
             password: _passwordController.text,
+            isOnline: () => connectivity.isOnline,
           )
         : await auth.signIn(
             email: _emailController.text,
             password: _passwordController.text,
+            isOnline: () => connectivity.isOnline,
           );
     if (!mounted) return;
     setState(() {
