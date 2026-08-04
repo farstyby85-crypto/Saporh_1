@@ -54,7 +54,7 @@ void main() {
     expect(replies.any((r) => r.body.contains('تجريبي')), isTrue);
   });
 
-  test('Supabase sync requires auth JWT for write sync message', () async {
+  test('Supabase sync requires config when keys are missing', () async {
     final db = AppDatabase.instance;
     await db.init(inMemory: true);
     final sync = SupabaseSyncService(database: db);
@@ -63,6 +63,11 @@ void main() {
     final result = await sync.syncNow();
     expect(result.success, isFalse);
     expect(result.message, contains('Supabase'));
+  });
+
+  test('Realtime tick notifier exists for UI refresh wiring', () {
+    final sync = SupabaseSyncService(database: AppDatabase.instance);
+    expect(sync.realtimeTick.value, 0);
   });
 
   test('Clear Arabic validators cover common form errors', () {

@@ -37,20 +37,24 @@ class ContactConfig {
   }
 
   /// Canonical production URLs for App Store / Play Console.
+  /// Prefer GitHub Pages once enabled; jsDelivr mirrors work today.
   static const githubPagesPrivacyUrl =
       'https://farstyby85-crypto.github.io/Saporh_1/privacy/';
   static const githubPagesTermsUrl =
       'https://farstyby85-crypto.github.io/Saporh_1/terms/';
 
-  /// Defaults prefer GitHub Pages; override via dart-define/.env if needed.
-  static const defaultPrivacyPolicyUrl = githubPagesPrivacyUrl;
-  static const defaultTermsUrl = githubPagesTermsUrl;
+  static const jsdelivrPrivacyUrl =
+      'https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html';
+  static const jsdelivrTermsUrl =
+      'https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html';
 
-  /// Temporary CDN mirror — use only via dart-define if Pages is down.
-  static const fallbackPrivacyPolicyUrl =
-      'https://rawcdn.githack.com/farstyby85-crypto/Saporh_1/main/privacy/index.html';
-  static const fallbackTermsUrl =
-      'https://rawcdn.githack.com/farstyby85-crypto/Saporh_1/main/terms/index.html';
+  /// Defaults use a public URL that already resolves (Pages still 404 until enabled).
+  static const defaultPrivacyPolicyUrl = jsdelivrPrivacyUrl;
+  static const defaultTermsUrl = jsdelivrTermsUrl;
+
+  /// Temporary CDN mirror — use only via dart-define if needed.
+  static const fallbackPrivacyPolicyUrl = githubPagesPrivacyUrl;
+  static const fallbackTermsUrl = githubPagesTermsUrl;
 
   /// Snapchat username for privacy/support messaging.
   /// Override with `--dart-define=SNAPCHAT_USERNAME=your_snap` or `.env`.

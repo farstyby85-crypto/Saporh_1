@@ -18,8 +18,10 @@
 
 | المنصة | الحد الأدنى | البناء |
 |--------|-------------|--------|
-| Android | API 23 (Android 6) | `flutter build apk --release` |
+| Android | API 23 (Android 6) | `flutter build apk --release` / `flutter build appbundle --release` |
 | iPhone / iPad | iOS 13+ | `flutter build ios --release` ثم أرشفة من Xcode أو `flutter build ipa` |
+
+دليل نشر Google Play: [`docs/android-play-release.md`](docs/android-play-release.md)
 
 ```bash
 flutter pub get
