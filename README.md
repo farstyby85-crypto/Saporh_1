@@ -49,7 +49,7 @@ flutter build ipa           # يحتاج macOS + Xcode + حساب Apple
 
 - **Project ref:** `rpcdbplmlfryajoonyzb`
 - **URL:** `https://rpcdbplmlfryajoonyzb.supabase.co`
-- **تفعيل القاعدة (مرة واحدة):** افتح [SQL Editor](https://supabase.com/dashboard/project/rpcdbplmlfryajoonyzb/sql/new) والصق محتوى `supabase/setup_all.sql` ثم **Run**
+- **تفعيل القاعدة (مرة واحدة):** افتح [SQL Editor](https://supabase.com/dashboard/project/rpcdbplmlfryajoonyzb/sql/new) والصق محتوى `supabase/setup_all.sql` ثم **Run** — ملف واحد: جداول + PK/FK + RLS + Realtime (قابل لإعادة التشغيل)
 - **المفتاح العام:** Project Settings → API → `anon` `public` → ضعه في `.env.local` كـ `SUPABASE_ANON_KEY`
 - **Auth:** Authentication → Providers → فعّل Email
 

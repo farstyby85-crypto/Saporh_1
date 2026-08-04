@@ -1,323 +1,336 @@
--- سبوره / Saboora — إعداد كامل لمشروع Supabase
+-- ============================================================================
+-- سبوره / Saboora — إعداد كامل لمشروع Supabase (مرة واحدة)
 -- المشروع: rpcdbplmlfryajoonyzb
 -- الصق في: https://supabase.com/dashboard/project/rpcdbplmlfryajoonyzb/sql/new
 -- ثم Run
+--
+-- يشمل: CREATE TABLE + PK/FK + فهارس + RLS (auth.uid) + Realtime
+-- المصدر: lib/database/app_database.dart + supabase/migrations/*
+-- آمن لإعادة التشغيل (idempotent قدر الإمكان)
+-- ============================================================================
 
--- ========== 001 schema ==========
--- Sabora / صبورا — PostgreSQL schema for Supabase
--- Run this in the Supabase SQL editor (Dashboard → SQL → New query).
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
-create extension if not exists "pgcrypto";
+-- ========== 1) الجداول ==========
 
-create table if not exists public.members (
-  id text primary key,
-  name text not null,
-  role text not null,
-  avatar_label text not null,
-  points integer not null default 0,
-  is_current boolean not null default false,
-  updated_at timestamptz not null default now()
+CREATE TABLE IF NOT EXISTS public.members (
+  id              text        NOT NULL,
+  name            text        NOT NULL,
+  role            text        NOT NULL,
+  avatar_label    text        NOT NULL,
+  points          integer     NOT NULL DEFAULT 0,
+  is_current      boolean     NOT NULL DEFAULT false,
+  auth_user_id    uuid        NULL,
+  updated_at      timestamptz NOT NULL DEFAULT now(),
+
+  CONSTRAINT members_pkey PRIMARY KEY (id),
+  CONSTRAINT members_auth_user_id_key UNIQUE (auth_user_id),
+  CONSTRAINT members_auth_user_id_fkey
+    FOREIGN KEY (auth_user_id)
+    REFERENCES auth.users (id)
+    ON DELETE SET NULL
 );
 
-create table if not exists public.courses (
-  id text primary key,
-  title text not null,
-  subtitle text not null,
-  category text not null,
-  instructor text not null,
-  lessons_count integer not null default 0,
-  duration_hours integer not null default 0,
-  learners integer not null default 0,
-  progress double precision not null default 0,
-  accent integer not null default 0,
-  updated_at timestamptz not null default now()
+CREATE TABLE IF NOT EXISTS public.courses (
+  id              text             NOT NULL,
+  title           text             NOT NULL,
+  subtitle        text             NOT NULL,
+  category        text             NOT NULL,
+  instructor      text             NOT NULL,
+  lessons_count   integer          NOT NULL DEFAULT 0,
+  duration_hours  integer          NOT NULL DEFAULT 0,
+  learners        integer          NOT NULL DEFAULT 0,
+  progress        double precision NOT NULL DEFAULT 0,
+  accent          integer          NOT NULL DEFAULT 0,
+  updated_at      timestamptz      NOT NULL DEFAULT now(),
+
+  CONSTRAINT courses_pkey PRIMARY KEY (id)
 );
 
-create table if not exists public.lessons (
-  id text primary key,
-  course_id text not null references public.courses(id) on delete cascade,
-  title text not null,
-  minutes integer not null default 0,
-  completed boolean not null default false,
-  sort_order integer not null default 0,
-  updated_at timestamptz not null default now()
+CREATE TABLE IF NOT EXISTS public.lessons (
+  id              text        NOT NULL,
+  course_id       text        NOT NULL,
+  title           text        NOT NULL,
+  minutes         integer     NOT NULL DEFAULT 0,
+  completed       boolean     NOT NULL DEFAULT false,
+  sort_order      integer     NOT NULL DEFAULT 0,
+  updated_at      timestamptz NOT NULL DEFAULT now(),
+
+  CONSTRAINT lessons_pkey PRIMARY KEY (id),
+  CONSTRAINT lessons_course_id_fkey
+    FOREIGN KEY (course_id)
+    REFERENCES public.courses (id)
+    ON DELETE CASCADE
 );
 
-create table if not exists public.posts (
-  id text primary key,
-  author_id text not null references public.members(id) on delete cascade,
-  content text not null,
-  time_ago text not null default '',
-  likes integer not null default 0,
-  comments integer not null default 0,
-  tag text not null default '',
-  created_at bigint not null default 0,
-  updated_at timestamptz not null default now()
+CREATE TABLE IF NOT EXISTS public.posts (
+  id              text        NOT NULL,
+  author_id       text        NOT NULL,
+  content         text        NOT NULL,
+  time_ago        text        NOT NULL DEFAULT '',
+  likes           integer     NOT NULL DEFAULT 0,
+  comments        integer     NOT NULL DEFAULT 0,
+  tag             text        NOT NULL DEFAULT '',
+  created_at      bigint      NOT NULL DEFAULT 0,
+  owner_id        uuid        NULL,
+  updated_at      timestamptz NOT NULL DEFAULT now(),
+
+  CONSTRAINT posts_pkey PRIMARY KEY (id),
+  CONSTRAINT posts_author_id_fkey
+    FOREIGN KEY (author_id)
+    REFERENCES public.members (id)
+    ON DELETE CASCADE,
+  CONSTRAINT posts_owner_id_fkey
+    FOREIGN KEY (owner_id)
+    REFERENCES auth.users (id)
+    ON DELETE CASCADE
 );
 
-create table if not exists public.discussions (
-  id text primary key,
-  title text not null,
-  body text not null,
-  author_id text not null references public.members(id) on delete cascade,
-  replies integer not null default 0,
-  views integer not null default 0,
-  category text not null default '',
-  time_ago text not null default '',
-  answered boolean not null default false,
-  created_at bigint not null default 0,
-  updated_at timestamptz not null default now()
+CREATE TABLE IF NOT EXISTS public.discussions (
+  id              text        NOT NULL,
+  title           text        NOT NULL,
+  body            text        NOT NULL,
+  author_id       text        NOT NULL,
+  replies         integer     NOT NULL DEFAULT 0,
+  views           integer     NOT NULL DEFAULT 0,
+  category        text        NOT NULL DEFAULT '',
+  time_ago        text        NOT NULL DEFAULT '',
+  answered        boolean     NOT NULL DEFAULT false,
+  created_at      bigint      NOT NULL DEFAULT 0,
+  owner_id        uuid        NULL,
+  updated_at      timestamptz NOT NULL DEFAULT now(),
+
+  CONSTRAINT discussions_pkey PRIMARY KEY (id),
+  CONSTRAINT discussions_author_id_fkey
+    FOREIGN KEY (author_id)
+    REFERENCES public.members (id)
+    ON DELETE CASCADE,
+  CONSTRAINT discussions_owner_id_fkey
+    FOREIGN KEY (owner_id)
+    REFERENCES auth.users (id)
+    ON DELETE CASCADE
 );
 
-create table if not exists public.discussion_replies (
-  id text primary key,
-  discussion_id text not null references public.discussions(id) on delete cascade,
-  author_name text not null,
-  author_avatar text not null,
-  body text not null,
-  created_at bigint not null default 0,
-  updated_at timestamptz not null default now()
+CREATE TABLE IF NOT EXISTS public.discussion_replies (
+  id              text        NOT NULL,
+  discussion_id   text        NOT NULL,
+  author_name     text        NOT NULL,
+  author_avatar   text        NOT NULL,
+  body            text        NOT NULL,
+  created_at      bigint      NOT NULL DEFAULT 0,
+  owner_id        uuid        NULL,
+  updated_at      timestamptz NOT NULL DEFAULT now(),
+
+  CONSTRAINT discussion_replies_pkey PRIMARY KEY (id),
+  CONSTRAINT discussion_replies_discussion_id_fkey
+    FOREIGN KEY (discussion_id)
+    REFERENCES public.discussions (id)
+    ON DELETE CASCADE,
+  CONSTRAINT discussion_replies_owner_id_fkey
+    FOREIGN KEY (owner_id)
+    REFERENCES auth.users (id)
+    ON DELETE CASCADE
 );
 
-create index if not exists idx_courses_category on public.courses(category);
-create index if not exists idx_discussions_category on public.discussions(category);
-create index if not exists idx_posts_created on public.posts(created_at desc);
-create index if not exists idx_lessons_course on public.lessons(course_id);
+-- أعمدة الملكية لمشاريع أُنشئت قبل تضمينها في CREATE TABLE
+ALTER TABLE public.members
+  ADD COLUMN IF NOT EXISTS auth_user_id uuid;
 
--- Demo policies below are superseded by 002_production_rls.sql for production.
--- Keep this file for fresh installs then always apply 002 before going live.
-alter table public.members enable row level security;
-alter table public.courses enable row level security;
-alter table public.lessons enable row level security;
-alter table public.posts enable row level security;
-alter table public.discussions enable row level security;
-alter table public.discussion_replies enable row level security;
+ALTER TABLE public.posts
+  ADD COLUMN IF NOT EXISTS owner_id uuid;
 
-do $$
-begin
-  if not exists (
-    select 1 from pg_policies where tablename = 'members' and policyname = 'sabora_members_all'
-  ) then
-    create policy sabora_members_all on public.members for all using (true) with check (true);
-  end if;
-  if not exists (
-    select 1 from pg_policies where tablename = 'courses' and policyname = 'sabora_courses_all'
-  ) then
-    create policy sabora_courses_all on public.courses for all using (true) with check (true);
-  end if;
-  if not exists (
-    select 1 from pg_policies where tablename = 'lessons' and policyname = 'sabora_lessons_all'
-  ) then
-    create policy sabora_lessons_all on public.lessons for all using (true) with check (true);
-  end if;
-  if not exists (
-    select 1 from pg_policies where tablename = 'posts' and policyname = 'sabora_posts_all'
-  ) then
-    create policy sabora_posts_all on public.posts for all using (true) with check (true);
-  end if;
-  if not exists (
-    select 1 from pg_policies where tablename = 'discussions' and policyname = 'sabora_discussions_all'
-  ) then
-    create policy sabora_discussions_all on public.discussions for all using (true) with check (true);
-  end if;
-  if not exists (
-    select 1 from pg_policies where tablename = 'discussion_replies' and policyname = 'sabora_replies_all'
-  ) then
-    create policy sabora_replies_all on public.discussion_replies for all using (true) with check (true);
-  end if;
-end $$;
+ALTER TABLE public.discussions
+  ADD COLUMN IF NOT EXISTS owner_id uuid;
 
--- ========== 002 production RLS ==========
--- Production hardening: replace open anon write policies with least privilege.
--- Anon may READ catalog/community content. Writes require authenticated users.
--- Run after 001_sabora_schema.sql on your Supabase project before production launch.
+ALTER TABLE public.discussion_replies
+  ADD COLUMN IF NOT EXISTS owner_id uuid;
 
-alter table public.members enable row level security;
-alter table public.courses enable row level security;
-alter table public.lessons enable row level security;
-alter table public.posts enable row level security;
-alter table public.discussions enable row level security;
-alter table public.discussion_replies enable row level security;
+-- قيود FK/UNIQUE للأعمدة المضافة لاحقاً (تتجاهل إن وُجدت مسبقاً)
+DO $$
+BEGIN
+  BEGIN
+    ALTER TABLE public.members
+      ADD CONSTRAINT members_auth_user_id_fkey
+      FOREIGN KEY (auth_user_id) REFERENCES auth.users (id) ON DELETE SET NULL;
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END;
 
--- Drop demo "allow all" policies if they exist.
-drop policy if exists sabora_members_all on public.members;
-drop policy if exists sabora_courses_all on public.courses;
-drop policy if exists sabora_lessons_all on public.lessons;
-drop policy if exists sabora_posts_all on public.posts;
-drop policy if exists sabora_discussions_all on public.discussions;
-drop policy if exists sabora_replies_all on public.discussion_replies;
+  BEGIN
+    ALTER TABLE public.members
+      ADD CONSTRAINT members_auth_user_id_key UNIQUE (auth_user_id);
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END;
 
--- Public read (anon + authenticated)
-create policy sabora_courses_select on public.courses
-  for select using (true);
-create policy sabora_lessons_select on public.lessons
-  for select using (true);
-create policy sabora_posts_select on public.posts
-  for select using (true);
-create policy sabora_discussions_select on public.discussions
-  for select using (true);
-create policy sabora_replies_select on public.discussion_replies
-  for select using (true);
-create policy sabora_members_select on public.members
-  for select using (true);
+  BEGIN
+    ALTER TABLE public.posts
+      ADD CONSTRAINT posts_owner_id_fkey
+      FOREIGN KEY (owner_id) REFERENCES auth.users (id) ON DELETE CASCADE;
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END;
 
--- Authenticated writes only
-create policy sabora_courses_write on public.courses
-  for all to authenticated
-  using (true) with check (true);
-create policy sabora_lessons_write on public.lessons
-  for all to authenticated
-  using (true) with check (true);
-create policy sabora_posts_write on public.posts
-  for all to authenticated
-  using (true) with check (true);
-create policy sabora_discussions_write on public.discussions
-  for all to authenticated
-  using (true) with check (true);
-create policy sabora_replies_write on public.discussion_replies
-  for all to authenticated
-  using (true) with check (true);
-create policy sabora_members_write on public.members
-  for all to authenticated
-  using (true) with check (true);
+  BEGIN
+    ALTER TABLE public.discussions
+      ADD CONSTRAINT discussions_owner_id_fkey
+      FOREIGN KEY (owner_id) REFERENCES auth.users (id) ON DELETE CASCADE;
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END;
 
--- ========== 003 auth.uid RLS + Realtime ==========
--- Auth-scoped RLS: JWT must be present (role authenticated) and owner_id / auth_user_id = auth.uid().
--- Run after 001_sabora_schema.sql and 002_production_rls.sql.
--- Without a user JWT, clients stay anon and write sync / realtime mutations fail by design.
+  BEGIN
+    ALTER TABLE public.discussion_replies
+      ADD CONSTRAINT discussion_replies_owner_id_fkey
+      FOREIGN KEY (owner_id) REFERENCES auth.users (id) ON DELETE CASCADE;
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END;
+END $$;
 
--- ---------------------------------------------------------------------------
--- 1) Ownership columns (UUID = auth.users.id)
--- ---------------------------------------------------------------------------
-alter table public.members
-  add column if not exists auth_user_id uuid unique references auth.users(id) on delete set null;
+-- ========== 2) الفهارس ==========
 
-alter table public.posts
-  add column if not exists owner_id uuid references auth.users(id) on delete cascade;
+CREATE INDEX IF NOT EXISTS idx_courses_category ON public.courses (category);
+CREATE INDEX IF NOT EXISTS idx_lessons_course ON public.lessons (course_id);
+CREATE INDEX IF NOT EXISTS idx_posts_created ON public.posts (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_posts_owner ON public.posts (owner_id);
+CREATE INDEX IF NOT EXISTS idx_discussions_category ON public.discussions (category);
+CREATE INDEX IF NOT EXISTS idx_discussions_owner ON public.discussions (owner_id);
+CREATE INDEX IF NOT EXISTS idx_replies_owner ON public.discussion_replies (owner_id);
+CREATE INDEX IF NOT EXISTS idx_members_auth_user ON public.members (auth_user_id);
 
-alter table public.discussions
-  add column if not exists owner_id uuid references auth.users(id) on delete cascade;
+-- ========== 3) تفعيل RLS ==========
 
-alter table public.discussion_replies
-  add column if not exists owner_id uuid references auth.users(id) on delete cascade;
+ALTER TABLE public.members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.courses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.lessons ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.posts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.discussions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.discussion_replies ENABLE ROW LEVEL SECURITY;
 
-create index if not exists idx_members_auth_user on public.members(auth_user_id);
-create index if not exists idx_posts_owner on public.posts(owner_id);
-create index if not exists idx_discussions_owner on public.discussions(owner_id);
-create index if not exists idx_replies_owner on public.discussion_replies(owner_id);
+-- ========== 4) إزالة السياسات القديمة / التجريبية ==========
 
--- ---------------------------------------------------------------------------
--- 2) Drop broad "any authenticated" write policies from 002
--- ---------------------------------------------------------------------------
-drop policy if exists sabora_members_write on public.members;
-drop policy if exists sabora_courses_write on public.courses;
-drop policy if exists sabora_lessons_write on public.lessons;
-drop policy if exists sabora_posts_write on public.posts;
-drop policy if exists sabora_discussions_write on public.discussions;
-drop policy if exists sabora_replies_write on public.discussion_replies;
+DROP POLICY IF EXISTS sabora_members_all ON public.members;
+DROP POLICY IF EXISTS sabora_courses_all ON public.courses;
+DROP POLICY IF EXISTS sabora_lessons_all ON public.lessons;
+DROP POLICY IF EXISTS sabora_posts_all ON public.posts;
+DROP POLICY IF EXISTS sabora_discussions_all ON public.discussions;
+DROP POLICY IF EXISTS sabora_replies_all ON public.discussion_replies;
 
--- Keep public SELECT policies from 002 if present; recreate safely.
-drop policy if exists sabora_members_select on public.members;
-drop policy if exists sabora_courses_select on public.courses;
-drop policy if exists sabora_lessons_select on public.lessons;
-drop policy if exists sabora_posts_select on public.posts;
-drop policy if exists sabora_discussions_select on public.discussions;
-drop policy if exists sabora_replies_select on public.discussion_replies;
+DROP POLICY IF EXISTS sabora_members_write ON public.members;
+DROP POLICY IF EXISTS sabora_courses_write ON public.courses;
+DROP POLICY IF EXISTS sabora_lessons_write ON public.lessons;
+DROP POLICY IF EXISTS sabora_posts_write ON public.posts;
+DROP POLICY IF EXISTS sabora_discussions_write ON public.discussions;
+DROP POLICY IF EXISTS sabora_replies_write ON public.discussion_replies;
 
--- ---------------------------------------------------------------------------
--- 3) SELECT — community / catalog readable (anon + authenticated)
--- ---------------------------------------------------------------------------
-create policy sabora_members_select on public.members
-  for select using (true);
-create policy sabora_courses_select on public.courses
-  for select using (true);
-create policy sabora_lessons_select on public.lessons
-  for select using (true);
-create policy sabora_posts_select on public.posts
-  for select using (true);
-create policy sabora_discussions_select on public.discussions
-  for select using (true);
-create policy sabora_replies_select on public.discussion_replies
-  for select using (true);
+DROP POLICY IF EXISTS sabora_members_select ON public.members;
+DROP POLICY IF EXISTS sabora_courses_select ON public.courses;
+DROP POLICY IF EXISTS sabora_lessons_select ON public.lessons;
+DROP POLICY IF EXISTS sabora_posts_select ON public.posts;
+DROP POLICY IF EXISTS sabora_discussions_select ON public.discussions;
+DROP POLICY IF EXISTS sabora_replies_select ON public.discussion_replies;
 
--- ---------------------------------------------------------------------------
--- 4) INSERT / UPDATE / DELETE — only rows owned by auth.uid()
--- ---------------------------------------------------------------------------
+DROP POLICY IF EXISTS sabora_members_insert ON public.members;
+DROP POLICY IF EXISTS sabora_members_update ON public.members;
+DROP POLICY IF EXISTS sabora_members_delete ON public.members;
+DROP POLICY IF EXISTS sabora_posts_insert ON public.posts;
+DROP POLICY IF EXISTS sabora_posts_update ON public.posts;
+DROP POLICY IF EXISTS sabora_posts_delete ON public.posts;
+DROP POLICY IF EXISTS sabora_discussions_insert ON public.discussions;
+DROP POLICY IF EXISTS sabora_discussions_update ON public.discussions;
+DROP POLICY IF EXISTS sabora_discussions_delete ON public.discussions;
+DROP POLICY IF EXISTS sabora_replies_insert ON public.discussion_replies;
+DROP POLICY IF EXISTS sabora_replies_update ON public.discussion_replies;
+DROP POLICY IF EXISTS sabora_replies_delete ON public.discussion_replies;
 
--- members: each auth user may upsert only their linked profile row
-create policy sabora_members_insert on public.members
-  for insert to authenticated
-  with check (auth_user_id = auth.uid());
+-- ========== 5) SELECT عام (anon + authenticated) ==========
 
-create policy sabora_members_update on public.members
-  for update to authenticated
-  using (auth_user_id = auth.uid())
-  with check (auth_user_id = auth.uid());
+CREATE POLICY sabora_members_select ON public.members
+  FOR SELECT USING (true);
+CREATE POLICY sabora_courses_select ON public.courses
+  FOR SELECT USING (true);
+CREATE POLICY sabora_lessons_select ON public.lessons
+  FOR SELECT USING (true);
+CREATE POLICY sabora_posts_select ON public.posts
+  FOR SELECT USING (true);
+CREATE POLICY sabora_discussions_select ON public.discussions
+  FOR SELECT USING (true);
+CREATE POLICY sabora_replies_select ON public.discussion_replies
+  FOR SELECT USING (true);
 
-create policy sabora_members_delete on public.members
-  for delete to authenticated
-  using (auth_user_id = auth.uid());
+-- ========== 6) كتابة مملوكة بـ auth.uid() فقط ==========
 
--- posts (text / feed content)
-create policy sabora_posts_insert on public.posts
-  for insert to authenticated
-  with check (owner_id = auth.uid());
+CREATE POLICY sabora_members_insert ON public.members
+  FOR INSERT TO authenticated
+  WITH CHECK (auth_user_id = auth.uid());
 
-create policy sabora_posts_update on public.posts
-  for update to authenticated
-  using (owner_id = auth.uid())
-  with check (owner_id = auth.uid());
+CREATE POLICY sabora_members_update ON public.members
+  FOR UPDATE TO authenticated
+  USING (auth_user_id = auth.uid())
+  WITH CHECK (auth_user_id = auth.uid());
 
-create policy sabora_posts_delete on public.posts
-  for delete to authenticated
-  using (owner_id = auth.uid());
+CREATE POLICY sabora_members_delete ON public.members
+  FOR DELETE TO authenticated
+  USING (auth_user_id = auth.uid());
 
--- discussions
-create policy sabora_discussions_insert on public.discussions
-  for insert to authenticated
-  with check (owner_id = auth.uid());
+CREATE POLICY sabora_posts_insert ON public.posts
+  FOR INSERT TO authenticated
+  WITH CHECK (owner_id = auth.uid());
 
-create policy sabora_discussions_update on public.discussions
-  for update to authenticated
-  using (owner_id = auth.uid())
-  with check (owner_id = auth.uid());
+CREATE POLICY sabora_posts_update ON public.posts
+  FOR UPDATE TO authenticated
+  USING (owner_id = auth.uid())
+  WITH CHECK (owner_id = auth.uid());
 
-create policy sabora_discussions_delete on public.discussions
-  for delete to authenticated
-  using (owner_id = auth.uid());
+CREATE POLICY sabora_posts_delete ON public.posts
+  FOR DELETE TO authenticated
+  USING (owner_id = auth.uid());
 
--- discussion replies
-create policy sabora_replies_insert on public.discussion_replies
-  for insert to authenticated
-  with check (owner_id = auth.uid());
+CREATE POLICY sabora_discussions_insert ON public.discussions
+  FOR INSERT TO authenticated
+  WITH CHECK (owner_id = auth.uid());
 
-create policy sabora_replies_update on public.discussion_replies
-  for update to authenticated
-  using (owner_id = auth.uid())
-  with check (owner_id = auth.uid());
+CREATE POLICY sabora_discussions_update ON public.discussions
+  FOR UPDATE TO authenticated
+  USING (owner_id = auth.uid())
+  WITH CHECK (owner_id = auth.uid());
 
-create policy sabora_replies_delete on public.discussion_replies
-  for delete to authenticated
-  using (owner_id = auth.uid());
+CREATE POLICY sabora_discussions_delete ON public.discussions
+  FOR DELETE TO authenticated
+  USING (owner_id = auth.uid());
 
--- Catalog remains read-only from clients (seed via SQL editor / service role).
--- No authenticated write policies on courses / lessons.
+CREATE POLICY sabora_replies_insert ON public.discussion_replies
+  FOR INSERT TO authenticated
+  WITH CHECK (owner_id = auth.uid());
 
--- ---------------------------------------------------------------------------
--- 5) Realtime: publish text tables (JWT required on websocket for RLS)
--- ---------------------------------------------------------------------------
-do $$
-begin
-  begin
-    alter publication supabase_realtime add table public.posts;
-  exception when duplicate_object then null;
-  end;
-  begin
-    alter publication supabase_realtime add table public.discussions;
-  exception when duplicate_object then null;
-  end;
-  begin
-    alter publication supabase_realtime add table public.discussion_replies;
-  exception when duplicate_object then null;
-  end;
-end $$;
+CREATE POLICY sabora_replies_update ON public.discussion_replies
+  FOR UPDATE TO authenticated
+  USING (owner_id = auth.uid())
+  WITH CHECK (owner_id = auth.uid());
+
+CREATE POLICY sabora_replies_delete ON public.discussion_replies
+  FOR DELETE TO authenticated
+  USING (owner_id = auth.uid());
+
+-- الكتالوج (courses / lessons) للقراءة فقط من العميل — البذر عبر SQL Editor / service role
+
+-- ========== 7) Realtime ==========
+
+DO $$
+BEGIN
+  BEGIN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.posts;
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END;
+  BEGIN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.discussions;
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END;
+  BEGIN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.discussion_replies;
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END;
+END $$;
+
+-- ========== ملخص ==========
+-- الجداول: members, courses, lessons, posts, discussions, discussion_replies
+-- FK: lessons→courses, posts/discussions→members, owner/auth_user→auth.users
+-- RLS: قراءة عامة | كتابة = auth.uid()
+-- Realtime: posts, discussions, discussion_replies
+-- sync_state محلي فقط (SQLite) ولم يُضمَّن

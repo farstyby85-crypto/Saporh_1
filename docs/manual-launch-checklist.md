@@ -4,24 +4,16 @@
 
 ## 1) لصق anon public في `.env.local`
 
-1. افتح: https://supabase.com/dashboard/project/rpcdbplmlfryajoonyzb/settings/api  
-2. انسخ **anon** `public`  
-3. في جذر المشروع عدّل `.env.local`:
+- [x] المفتاح موجود محلياً في `.env.local` (غير مُضمَّن في Git)
+- [x] تم التحقق من REST: الجداول الستة تستجيب `200` بالمفتاح
 
-```env
-SUPABASE_URL=https://rpcdbplmlfryajoonyzb.supabase.co
-SUPABASE_ANON_KEY=الصق_المفتاح_هنا
-```
-
-4. أعد بناء Android:
+لإعادة البناء على جهازك:
 
 ```bash
 flutter build appbundle --release \
   --dart-define=SUPABASE_URL=https://rpcdbplmlfryajoonyzb.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=المفتاح
+  --dart-define=SUPABASE_ANON_KEY=المفتاح_من_.env.local
 ```
-
-> أرسل المفتاح هنا إذا أردت أن يكمل الوكيل الربط والبناء نيابةً عنك.
 
 ## 2) تنفيذ `setup_all.sql`
 
@@ -29,6 +21,8 @@ flutter build appbundle --release \
 2. الصق محتوى `supabase/setup_all.sql`  
    (أو `/opt/cursor/artifacts/sabora-supabase-setup_all.sql`)  
 3. اضغط **Run**
+
+الملف الواحد ينشئ الجداول + PK/FK + RLS (`auth.uid`) + Realtime، ويمكن إعادة تشغيله بأمان.
 
 ## 3) تفعيل Email Auth
 
