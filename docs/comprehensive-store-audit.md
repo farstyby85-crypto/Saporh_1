@@ -1,10 +1,9 @@
 # فحص شامل جاهزية المتاجر والأمان — سبوره 1.0.5+6
 
-**التاريخ:** 2026-08-04 (إعادة فحص بعد جولة الإصلاحات + التحسينات الهندسية)  
-**الفرع المفحوص:** `cursor/audit-fixes-round2-828d`  
-**التطبيق:** سبوره / Sabora · `com.sabora.sabora` · `1.0.5+6`  
-**المستودع:** Private  
-**PR الإصلاحات:** [#29](https://github.com/farstyby85-crypto/Saporh_1/pull/29) (يجب دمجه في `main`)  
+**التاريخ:** 2026-08-04 (فحص بعد دمج #29)  
+**الفرع المفحوص:** `main` @ `8bff596`  
+**التطبيق:** سبوره / Sabora · Bundle ID `com.sabora.sabora` · `1.0.5+6`  
+**المستودع:** **Public** حالياً  
 **مراجع:** `docs/audit-fixes-round2.md` · `docs/engineering-improvements.md`
 
 ---
@@ -13,9 +12,9 @@
 
 | الحكم | التفاصيل |
 |--------|-----------|
-| كود التطبيق (بعد #29) | **جاهز بنسبة عالية جداً** للمتاجر من ناحية الأمان/الصلاحيات/التخزين/Offline/الإصدار |
-| حواجز متبقية | **تشغيلية:** دمج #29 · تنظيف تاريخ Git من المفتاح · التحقق من RLS على مشروع Supabase الحي · IPA على Mac · لصق روابط الخصوصية في Console |
-| `main` بدون دمج #29 | ما زال يحتوي ملفات توقيع Android الحساسة → **Critical على main حتى الدمج** |
+| كود التطبيق على `main` | **جاهز بنسبة عالية جداً** للمتاجر (أمان / صلاحيات / تخزين / Offline / إصدار) |
+| Critical في الشجرة الحالية | **لا يوجد** |
+| حواجز متبقية | **تشغيلية:** أسرار التوقيع ما زالت في *تاريخ* Git (والريبو عام الآن) · التحقق من RLS الحي · IPA على Mac · لصق روابط الخصوصية في Console · Crashlytics اختياري |
 
 ---
 
@@ -23,28 +22,20 @@
 
 | الحالة | النتيجة |
 |--------|---------|
-| ✅ جاهز على فرع الإصلاحات | لا keystore/كلمات مرور في الشجرة المتتبَّعة |
-| ⚠️ High | الأسرار ما زالت في **تاريخ Git** (`b0d541a`) وفي `main` حتى يُدمج #29 |
+| ✅ جاهز في الشجرة | لا keystore / كلمات مرور / `service_role` متتبَّعة |
+| ⚠️ High | الأسرار ما زالت في **تاريخ Git** (`b0d541a`) — والمستودع **Public** |
 
-### ما هو موجود الآن (فرع الإصلاحات)
+### ما في الشجرة الآن
 
 | عنصر | الحكم |
 |------|--------|
-| `android/signing/` | `README.md` + `key.properties.example` فقط (placeholders) |
+| `android/signing/` | `README.md` + `key.properties.example` فقط |
 | `service_role` / JWT secrets / Firebase / Google client secret | غير موجود |
-| مفتاح Supabase publishable/anon في `supabase_config.dart` | ✅ مقبول بالتصميم (عميل + RLS) |
+| مفتاح Supabase publishable/anon | ✅ مقبول بالتصميم (عميل + RLS) |
 
-### Critical على `main` قبل دمج #29
+### High — تاريخ Git
 
-| ملف على `main` | المشكلة |
-|----------------|---------|
-| `android/signing/sabora-release.keystore` / `.p12` | مفتاح خاص |
-| `android/signing/key.properties` / `CREDENTIALS.txt` | كلمات مرور ضعيفة نصاً |
-
-**الإجراء الفوري:**
-1. ادمج [#29](https://github.com/farstyby85-crypto/Saporh_1/pull/29)
-2. إن رُفع المفتاح لأي مكان غير موثوق: دوّر مفتاح Play / فعّل Play App Signing
-3. اختياري قوي: `git filter-repo` لإزالة الملفات من التاريخ
+إن كان المفتاح استُخدم أو اطّلع عليه أحد: دوّر مفتاح Play / فعّل Play App Signing، واختياريًا نظّف التاريخ بـ `git filter-repo`.
 
 ---
 
@@ -55,25 +46,19 @@
 | HTTPS للـ API | ✅ | `https://rpcdbplmlfryajoonyzb.supabase.co` |
 | Android cleartext معطّل | ✅ | `network_security_config.xml` |
 | iOS ATS افتراضي | ✅ | لا `NSAllowsArbitraryLoads` |
-| لا HttpOverrides / ثقة عمياء | ✅ | — |
+| لا HttpOverrides | ✅ | — |
 | كتابات تتطلب JWT | ✅ | `hasJwtSession` + Secure Storage |
-| RLS في المستودع | ✅ | `setup_all.sql` + `003` بملكية `auth.uid()` |
-| `001` بدون سياسات مفتوحة | ✅ بعد الإصلاح | يسقط السياسات القديمة فقط |
-| `002` بدون كتابة عامة | ✅ بعد الإصلاح | SELECT فقط ثم `003` للكتابة |
-| Certificate pinning | ⬜ اختياري | غير مطلوب لمعظم التطبيقات |
+| RLS في المستودع | ✅ | `setup_all.sql` / `003` بملكية `auth.uid()` |
+| `001`/`002` بلا سياسات كتابة مفتوحة | ✅ | بعد #29 |
+| Certificate pinning | ⬜ اختياري | — |
 
 ### High — تشغيلي
 
-| ID | المشكلة | الإجراء |
-|----|---------|---------|
-| H1 | لا يمكن التأكد من سياسات المشروع الحي من Git | أعد تشغيل `supabase/setup_all.sql` على المشروع إن لم تكن متأكداً |
+أعد تشغيل `supabase/setup_all.sql` على المشروع الحي إن لم تكن متأكداً من السياسات.
 
 ### Medium — تصميم
 
-| ID | المشكلة | اقتراح |
-|----|---------|--------|
-| M1 | ادعاء ملكية posts/discussions عبر `author_id` المحلي للبذرة (`u0`) | بعد أول تسجيل، أنشئ عضواً بـ `auth.uid()` كـ id أو أعد ربط المؤلف |
-| M2 | `members` SELECT عام قد يكشف `auth_user_id` | View بدون العمود (اختياري) |
+`members` SELECT عام قد يكشف `auth_user_id` — يمكن لاحقاً View بدون العمود.
 
 ---
 
@@ -85,18 +70,17 @@
 | iOS | لا Camera/Location/Contacts/Photos | ✅ جاهز 100% |
 | `allowBackup="false"` | ✅ | — |
 
-لا صلاحيات غير ضرورية.
-
 ---
 
 ## 4) المصادقة والتخزين الآمن
 
-| البند | الحالة | الملف |
-|-------|--------|-------|
-| JWT في Secure Storage | ✅ | `secure_session_storage.dart` (Keychain / Keystore) |
-| كلمة المرور لا تُحفظ محلياً | ✅ | — |
-| تحقق ≥8 + حرف ورقم | ✅ | `validators.dart` |
-| SQLite المجتمع | ⚠️ اختياري | بيانات غير شديدة الحساسية — SQLCipher لاحقاً إن لزم |
+| البند | الحالة |
+|-------|--------|
+| JWT في Secure Storage (Keychain/Keystore) | ✅ |
+| كلمة المرور لا تُحفظ محلياً + `obscureText` | ✅ |
+| تحقق ≥8 + حرف ورقم | ✅ |
+| فصل ملف البذرة `u0` عن حساب JWT | ✅ بعد التحسينات |
+| SQLite المجتمع plaintext | ⚠️ اختياري — مقبول لهذا النوع من المحتوى |
 
 **جاهز 100%** لمتطلبات المتاجر الأساسية.
 
@@ -108,7 +92,7 @@
 |-------|--------|
 | لا `print(` في `lib/` | ✅ |
 | كل `debugPrint` تحت `kDebugMode` | ✅ |
-| `FlutterError.presentError` في Debug فقط | ✅ بعد الإصلاح |
+| `CrashReporter` لا يطبع أسراراً في Release | ✅ |
 
 ---
 
@@ -116,11 +100,11 @@
 
 | البند | الحالة |
 |-------|--------|
-| LIMIT على feed/discussions/courses/replies | ✅ بعد الإصلاح |
-| حارس `mounted` في Home | ✅ بعد الإصلاح |
+| LIMIT على feed/discussions/courses/replies/enrolled/lessons | ✅ |
+| حارس `mounted` | ✅ |
 | Controllers/subscriptions تُلغى | ✅ |
-| سحب المزامنة داخل transaction + صفحات 200 | ✅ محسّن |
-| `getEnrolledCourses` / دروس بلا حد صارم | ⚠️ Low — حجم كتالوج صغير حالياً |
+| مزامنة بصفحات 200 + transaction | ✅ |
+| لا ادعاء ملكية لمحتوى البذرة | ✅ |
 
 ---
 
@@ -128,10 +112,10 @@
 
 | البند | الحالة |
 |-------|--------|
-| `runZonedGuarded` + معالجات عامة | ✅ `main.dart` |
+| `runZonedGuarded` + معالجات عامة | ✅ |
 | شاشة فشل الإقلاع | ✅ |
-| رسائل Auth عامة (بدون نص سيرفر خام) | ✅ بعد الإصلاح |
-| Crashlytics / Sentry | ❌ Should-fix قبل النطاق الواسع |
+| رسائل Auth عامة (بدون نص سيرفر خام) | ✅ |
+| Crashlytics / Sentry | ❌ Should — `CrashReporter` جاهز للربط |
 
 ---
 
@@ -139,14 +123,10 @@
 
 | البند | الحالة |
 |-------|--------|
-| راية Offline + SnackBars | ✅ |
-| منع Auth/Sync بدون شبكة | ✅ |
+| راية offline + منع Auth/Sync | ✅ |
 | auto-sync عند العودة | ✅ |
-| SQLite محلي | ✅ |
-| فحص reachability حقيقي | ⚠️ Medium — يعتمد `connectivity_plus` |
-| مزامنة تقدّم الدورات للسحابة | ⚠️ غير مفعّل (محلي) |
-
-**جاهز للمتاجر** مع فجوات تحسين معروفة.
+| فحص Reachability HTTPS حقيقي | ✅ |
+| تقدّم الدورات محلي | ⚠️ بالتصميم حالياً |
 
 ---
 
@@ -156,106 +136,94 @@
 |-------|--------|
 | Portrait مقفل (هاتف + iPad) | ✅ مقصود |
 | Tablet rail ≥600 | ✅ |
-| `pagePadding` في Home/Courses/Discussions | ✅ بعد الإصلاح |
-| ellipsis / Flexible للوسوم | ✅ بعد الإصلاح |
-| شاشات detail/profile ما زال بعضها `EdgeInsets(20)` | ⚠️ Low |
+| `pagePadding` + ellipsis على الشاشات الرئيسية/التفاصيل | ✅ |
+| Autofill للبريد/كلمة المرور | ✅ |
 
 ---
 
-## 10) الإصدار
+## 10) الإصدار ومعرّف الحزمة
 
 | المصدر | القيمة | الحالة |
 |--------|--------|--------|
 | `pubspec.yaml` | `1.0.5+6` | ✅ |
 | Android versionName/Code | `1.0.5` / `6` | ✅ |
 | iOS عبر Flutter | `FLUTTER_BUILD_NAME/NUMBER` | ✅ |
-| Bundle / applicationId | `com.sabora.sabora` | ✅ متطابق |
-| RunnerTests | `1.0.4` | ⚠️ Low — هدف اختبار فقط |
+| Bundle / applicationId | `com.sabora.sabora` | ✅ |
+| بناء Release | `--obfuscate` في السكربتات | ✅ |
+| RunnerTests `1.0.4` | ⚠️ Low — هدف اختبار فقط |
 
 ---
 
-## 11) الإنتاج vs التطوير
+## 11) الإنتاج vs التطوير + الروابط القانونية
 
 | البند | الحالة |
 |-------|--------|
-| لا localhost / 10.0.2.2 / staging في Dart | ✅ |
+| لا localhost / staging في Dart | ✅ |
 | API الإنتاج موحّد | ✅ |
-| روابط قانونية عامة (Telegraph) | ✅ HTTP 200 |
-| jsDelivr | كاش قديم محتمل — **لا تعتمد عليه** والمستودع Private |
+| روابط قانونية Telegraph | ✅ HTTP 200 |
+| jsDelivr / raw.githubusercontent (المستودع عام) | ✅ HTTP 200 أيضاً |
 
-روابط المتجر الحالية:
+**الصق في المتاجر (الافتراضي في التطبيق):**
 
 - Privacy: https://telegra.ph/Saboora-Privacy-Policy-08-04  
 - Terms: https://telegra.ph/Saboora-Terms-of-Service-08-04  
 
 ---
 
-## يحتاج إصلاح فوراً (Critical / High)
+## يحتاج إصلاح / إجراء فوراً
 
-| # | الشدة | الموضوع | أين | الإجراء |
-|---|--------|---------|-----|---------|
-| 1 | **Critical** على `main` | مفتاح Android في Git | `main` قبل #29 | **ادمج #29 فوراً** |
-| 2 | **High** | أسرار التوقيع في تاريخ Git | history | دوّر المفتاح / filter-repo إن لزم |
-| 3 | **High** | التحقق من RLS الحي | Supabase | شغّل `setup_all.sql` |
-| 4 | **High** تشغيلي | لا IPA موقّع | iOS | Mac + Apple cert |
-| 5 | **Medium** | لصق روابط الخصوصية في Console | Play/App Store | الصق روابط Telegraph |
-| 6 | **Should** | Crash reporting | الكود | Sentry/Crashlytics |
+| # | الشدة | الموضوع | الإجراء |
+|---|--------|---------|---------|
+| 1 | **High** | أسرار التوقيع في تاريخ Git + ريبو عام | دوّر المفتاح / Play App Signing · اختياري filter-repo |
+| 2 | **High** | التحقق من RLS الحي | شغّل `setup_all.sql` |
+| 3 | **High** | لا IPA موقّع | Mac + شهادة Apple |
+| 4 | **Medium** | لصق روابط الخصوصية في Console | الصق روابط Telegraph |
+| 5 | **Should** | Crash reporting | اربط Crashlytics داخل `CrashReporter` |
+
+**لا Critical في شجرة `main` الحالية.**
 
 ---
 
-## جاهز 100% (بعد دمج #29)
+## جاهز 100%
 
 | المحور | جاهز |
 |--------|------|
-| لا أسرار خادم / لا keystore في الشجرة الحالية | ✅ |
+| لا أسرار في الشجرة المتتبَّعة | ✅ |
 | HTTPS + منع cleartext + ATS | ✅ |
 | صلاحيات الحد الأدنى | ✅ |
 | JWT في Secure Storage | ✅ |
 | `debugPrint` آمن في Release | ✅ |
-| Offline banner + auto-sync | ✅ |
-| LIMIT + mounted + تعقيم Auth + UI أساسي | ✅ |
-| الإصدار `1.0.5+6` متسق | ✅ |
+| Offline + Reachability | ✅ |
+| LIMIT / mounted / ملكية البذرة / UI متجاوب | ✅ |
+| الإصدار `1.0.5+6` · `com.sabora.sabora` | ✅ |
 | لا localhost/staging | ✅ |
 | روابط قانونية عامة تعمل | ✅ |
-| سياسات SQL التجريبية مُزالَة من المسار الآمن | ✅ |
+| سياسات SQL الآمنة في المسار الموثّق | ✅ |
 
 ---
 
-## تعديلات مقترحة متبقية (اختيارية)
+## تعديلات مقترحة متبقية
 
-### أ) حد لدروس الدورة المسجّلة
+### أ) ربط Crashlytics
 
 ```dart
-Future<List<Course>> getEnrolledCourses({int limit = 50}) async {
-  final rows = await _database.db.query(
-    'courses',
-    where: 'progress > ?',
-    whereArgs: [0],
-    orderBy: 'progress DESC',
-    limit: limit,
-  );
-  return rows.map(_courseFromMap).toList();
-}
+// lib/utils/crash_reporter.dart — داخل فرع Release:
+FirebaseCrashlytics.instance.recordFlutterFatalError(details);
 ```
 
-### ب) Crash reporting في `main.dart`
+### ب) مسح كلمة المرور بعد نجاح المصادقة
 
 ```dart
-FlutterError.onError = (details) {
-  if (kDebugMode) {
-    FlutterError.presentError(details);
-  } else {
-    // FirebaseCrashlytics.instance.recordFlutterFatalError(details);
-  }
-};
+if (result.success) {
+  _passwordController.clear();
+}
 ```
 
 ### ج) تنظيف تاريخ المفتاح (على جهازك)
 
 ```bash
-# بعد دمج #29 — إن احتجت محو التاريخ بالكامل:
 git filter-repo --path android/signing/sabora-release.keystore --invert-paths
-# ثم دوّر كلمات المرور / المفتاح
+# ثم دوّر المفتاح / اعتمد Play App Signing
 ```
 
 ---
@@ -264,8 +232,6 @@ git filter-repo --path android/signing/sabora-release.keystore --invert-paths
 
 | المنصة | الحكم |
 |--------|--------|
-| **Google Play Internal** | جاهز بعد: دمج #29 + مفتاح محلي/Play App Signing + لصق روابط Telegraph |
-| **App Store / TestFlight** | يحتاج Mac + شهادة Apple Distribution |
-| **Production عام** | بعد Internal/TestFlight ناجح + التحقق من RLS الحي + (مفضّل) Crash reporting |
-
-**مرجع إصلاحات الجولة 2:** `docs/audit-fixes-round2.md`
+| **Google Play Internal** | ✅ كود جاهز بعد مفتاح محلي/Play Signing + لصق الروابط القانونية |
+| **App Store / TestFlight** | ⬜ يحتاج Mac + شهادة Apple |
+| **Production عام** | بعد Internal/TestFlight + تأكيد RLS الحي + (مفضّل) Crash reporting |
