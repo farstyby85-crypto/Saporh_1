@@ -25,8 +25,8 @@ Future<void> main() async {
     WidgetsFlutterBinding.ensureInitialized();
 
     FlutterError.onError = (details) {
-      FlutterError.presentError(details);
       if (kDebugMode) {
+        FlutterError.presentError(details);
         debugPrint('FlutterError: ${details.exceptionAsString()}');
       }
     };

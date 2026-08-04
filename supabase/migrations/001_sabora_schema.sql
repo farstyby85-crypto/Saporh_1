@@ -78,8 +78,8 @@ create index if not exists idx_discussions_category on public.discussions(catego
 create index if not exists idx_posts_created on public.posts(created_at desc);
 create index if not exists idx_lessons_course on public.lessons(course_id);
 
--- Demo policies below are superseded by 002_production_rls.sql for production.
--- Keep this file for fresh installs then always apply 002 before going live.
+-- Enable RLS without open policies. Prefer running supabase/setup_all.sql
+-- (or 002 + 003) before any client traffic — tables stay locked until policies exist.
 alter table public.members enable row level security;
 alter table public.courses enable row level security;
 alter table public.lessons enable row level security;
@@ -87,36 +87,10 @@ alter table public.posts enable row level security;
 alter table public.discussions enable row level security;
 alter table public.discussion_replies enable row level security;
 
-do $$
-begin
-  if not exists (
-    select 1 from pg_policies where tablename = 'members' and policyname = 'sabora_members_all'
-  ) then
-    create policy sabora_members_all on public.members for all using (true) with check (true);
-  end if;
-  if not exists (
-    select 1 from pg_policies where tablename = 'courses' and policyname = 'sabora_courses_all'
-  ) then
-    create policy sabora_courses_all on public.courses for all using (true) with check (true);
-  end if;
-  if not exists (
-    select 1 from pg_policies where tablename = 'lessons' and policyname = 'sabora_lessons_all'
-  ) then
-    create policy sabora_lessons_all on public.lessons for all using (true) with check (true);
-  end if;
-  if not exists (
-    select 1 from pg_policies where tablename = 'posts' and policyname = 'sabora_posts_all'
-  ) then
-    create policy sabora_posts_all on public.posts for all using (true) with check (true);
-  end if;
-  if not exists (
-    select 1 from pg_policies where tablename = 'discussions' and policyname = 'sabora_discussions_all'
-  ) then
-    create policy sabora_discussions_all on public.discussions for all using (true) with check (true);
-  end if;
-  if not exists (
-    select 1 from pg_policies where tablename = 'discussion_replies' and policyname = 'sabora_replies_all'
-  ) then
-    create policy sabora_replies_all on public.discussion_replies for all using (true) with check (true);
-  end if;
-end $$;
+-- Drop legacy open demo policies if this file is re-applied on an old project.
+drop policy if exists sabora_members_all on public.members;
+drop policy if exists sabora_courses_all on public.courses;
+drop policy if exists sabora_lessons_all on public.lessons;
+drop policy if exists sabora_posts_all on public.posts;
+drop policy if exists sabora_discussions_all on public.discussions;
+drop policy if exists sabora_replies_all on public.discussion_replies;

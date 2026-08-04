@@ -11,6 +11,7 @@ import '../utils/platform_ui.dart';
 import '../utils/validators.dart';
 import '../widgets/async_error_view.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/responsive.dart';
 import 'discussion_detail_screen.dart';
 
 class DiscussionsScreen extends StatefulWidget {
@@ -197,7 +198,7 @@ class _DiscussionsScreenState extends State<DiscussionsScreen>
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                padding: pagePadding(context, top: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -274,7 +275,7 @@ class _DiscussionsScreenState extends State<DiscussionsScreen>
               }
 
               return SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
+                padding: pagePadding(context, top: 16, bottom: 100),
                 sliver: SliverList.separated(
                   itemCount: topics.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
@@ -307,22 +308,28 @@ class _DiscussionTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              TagPill(
-                label: topic.category,
-                selected: true,
-                color: AppColors.sky,
+              Flexible(
+                child: TagPill(
+                  label: topic.category,
+                  selected: true,
+                  color: AppColors.sky,
+                ),
               ),
               if (topic.answered) ...[
                 const SizedBox(width: 4),
-                const TagPill(
-                  label: 'تمت الإجابة',
-                  selected: true,
-                  color: AppColors.tealSoft,
+                const Flexible(
+                  child: TagPill(
+                    label: 'تمت الإجابة',
+                    selected: true,
+                    color: AppColors.tealSoft,
+                  ),
                 ),
               ],
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 topic.timeAgo,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.cairo(
                   fontSize: 12,
                   color: AppColors.inkFaint,
@@ -334,6 +341,8 @@ class _DiscussionTile extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             topic.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: GoogleFonts.cairo(
               fontSize: 16,
               fontWeight: FontWeight.w800,

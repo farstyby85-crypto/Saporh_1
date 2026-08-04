@@ -36,7 +36,13 @@ class ContactConfig {
     return defaultTermsUrl;
   }
 
-  /// Canonical production URLs for App Store / Play Console (repo is public).
+  /// Public HTTPS pages that work while the GitHub repo is private.
+  /// (jsDelivr/GitHub Pages cannot serve a private repository reliably.)
+  static const publicPrivacyUrl =
+      'https://telegra.ph/Saboora-Privacy-Policy-08-04';
+  static const publicTermsUrl =
+      'https://telegra.ph/Saboora-Terms-of-Service-08-04';
+
   static const jsdelivrPrivacyUrl =
       'https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html';
   static const jsdelivrTermsUrl =
@@ -47,13 +53,13 @@ class ContactConfig {
   static const githubPagesTermsUrl =
       'https://farstyby85-crypto.github.io/Saporh_1/terms/';
 
-  /// Defaults: jsDelivr CDN serving repo HTML over HTTPS.
-  static const defaultPrivacyPolicyUrl = jsdelivrPrivacyUrl;
-  static const defaultTermsUrl = jsdelivrTermsUrl;
+  /// Defaults: always-public legal pages for store listings.
+  static const defaultPrivacyPolicyUrl = publicPrivacyUrl;
+  static const defaultTermsUrl = publicTermsUrl;
 
-  /// Optional mirrors after GitHub Pages deploy succeeds.
-  static const fallbackPrivacyPolicyUrl = githubPagesPrivacyUrl;
-  static const fallbackTermsUrl = githubPagesTermsUrl;
+  /// Optional mirrors if the repo is public and Pages/jsDelivr are enabled.
+  static const fallbackPrivacyPolicyUrl = jsdelivrPrivacyUrl;
+  static const fallbackTermsUrl = jsdelivrTermsUrl;
 
   /// Snapchat username for privacy/support messaging.
   /// Override with `--dart-define=SNAPCHAT_USERNAME=your_snap` or `.env`.

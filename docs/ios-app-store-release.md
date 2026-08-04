@@ -10,8 +10,8 @@
 | الإصدار | `1.0.5` (build `6`) |
 | Podfile | `ios/Podfile` |
 | Export | `ios/ExportOptions.plist` |
-| سياسة الخصوصية | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html |
-| الشروط | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html |
+| سياسة الخصوصية | https://telegra.ph/Saboora-Privacy-Policy-08-04 |
+| الشروط | https://telegra.ph/Saboora-Terms-of-Service-08-04 |
 
 > **مهم:** بناء ملف `.ipa` يتطلب **Mac + Xcode**. لا يمكن إنتاجه من بيئة Linux.
 
@@ -93,8 +93,8 @@ flutter build ipa --release \
   --export-options-plist=ios/ExportOptions.plist \
   --dart-define=SUPABASE_URL=https://rpcdbplmlfryajoonyzb.supabase.co \
   --dart-define=SUPABASE_ANON_KEY=sb_publishable_mSOQlKPwHHtSbtwz8qqZuw_SBiuv6Ad \
-  --dart-define=PRIVACY_POLICY_URL=https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html \
-  --dart-define=TERMS_URL=https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html
+  --dart-define=PRIVACY_POLICY_URL=https://telegra.ph/Saboora-Privacy-Policy-08-04 \
+  --dart-define=TERMS_URL=https://telegra.ph/Saboora-Terms-of-Service-08-04
 ```
 
 ---

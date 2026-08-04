@@ -36,14 +36,22 @@ class CommunityRepository {
     return _memberFromMap(rows.first);
   }
 
-  Future<List<Course>> getCourses({String category = 'الكل'}) async {
+  Future<List<Course>> getCourses({
+    String category = 'الكل',
+    int limit = 100,
+  }) async {
     final rows = category == 'الكل'
-        ? await _database.db.query('courses', orderBy: 'title COLLATE NOCASE')
+        ? await _database.db.query(
+            'courses',
+            orderBy: 'title COLLATE NOCASE',
+            limit: limit,
+          )
         : await _database.db.query(
             'courses',
             where: 'category = ?',
             whereArgs: [category],
             orderBy: 'title COLLATE NOCASE',
+            limit: limit,
           );
     return rows.map(_courseFromMap).toList();
   }
@@ -101,7 +109,7 @@ class CommunityRepository {
     );
   }
 
-  Future<List<FeedPost>> getFeedPosts() async {
+  Future<List<FeedPost>> getFeedPosts({int limit = 50}) async {
     final rows = await _database.db.rawQuery('''
       SELECT
         p.id AS post_id,
@@ -118,7 +126,8 @@ class CommunityRepository {
       FROM posts p
       INNER JOIN members m ON m.id = p.author_id
       ORDER BY p.created_at DESC
-    ''');
+      LIMIT ?
+    ''', [limit]);
 
     return rows
         .map(
@@ -148,11 +157,14 @@ class CommunityRepository {
     );
   }
 
-  Future<List<DiscussionTopic>> getDiscussions({String category = 'الكل'}) async {
+  Future<List<DiscussionTopic>> getDiscussions({
+    String category = 'الكل',
+    int limit = 50,
+  }) async {
     final filter = category == 'الكل'
         ? ''
         : 'WHERE d.category = ?';
-    final args = category == 'الكل' ? null : [category];
+    final args = category == 'الكل' ? <Object>[limit] : <Object>[category, limit];
 
     final rows = await _database.db.rawQuery(
       '''
@@ -174,6 +186,7 @@ class CommunityRepository {
       INNER JOIN members m ON m.id = d.author_id
       $filter
       ORDER BY d.created_at DESC
+      LIMIT ?
       ''',
       args,
     );
@@ -246,12 +259,16 @@ class CommunityRepository {
     );
   }
 
-  Future<List<DiscussionReply>> getReplies(String discussionId) async {
+  Future<List<DiscussionReply>> getReplies(
+    String discussionId, {
+    int limit = 100,
+  }) async {
     final rows = await _database.db.query(
       'discussion_replies',
       where: 'discussion_id = ?',
       whereArgs: [discussionId],
       orderBy: 'created_at ASC',
+      limit: limit,
     );
     return rows
         .map(

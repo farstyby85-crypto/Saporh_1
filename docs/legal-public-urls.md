@@ -1,21 +1,21 @@
 # الروابط القانونية العامة — سبوره
 
-المستودع **عام**؛ روابط jsDelivr تعمل مباشرة من ملفات `privacy/` و `terms/`.
+المستودع حالياً **Private**؛ لذلك الافتراضي صفحات عامة دائمة (Telegraph) وليست jsDelivr/GitHub Pages.
 
 | الصفحة | الرابط العام (افتراضي) |
 |--------|-------------------------|
-| سياسة الخصوصية | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html |
-| شروط الاستخدام | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html |
+| سياسة الخصوصية | https://telegra.ph/Saboora-Privacy-Policy-08-04 |
+| شروط الاستخدام | https://telegra.ph/Saboora-Terms-of-Service-08-04 |
 | المصدر في المستودع | `privacy/index.html` · `terms/index.html` |
 
-## مرآة GitHub Pages (اختياري)
-
-بعد تفعيل Pages ونشر workflow `Deploy legal pages`:
+## مرايا اختيارية (تتطلب مستودعاً عاماً + Pages)
 
 | الصفحة | الرابط |
 |--------|--------|
-| سياسة الخصوصية | https://farstyby85-crypto.github.io/Saporh_1/privacy/ |
-| شروط الاستخدام | https://farstyby85-crypto.github.io/Saporh_1/terms/ |
+| jsDelivr privacy | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/privacy/index.html |
+| jsDelivr terms | https://cdn.jsdelivr.net/gh/farstyby85-crypto/Saporh_1@main/terms/index.html |
+| GitHub Pages privacy | https://farstyby85-crypto.github.io/Saporh_1/privacy/ |
+| GitHub Pages terms | https://farstyby85-crypto.github.io/Saporh_1/terms/ |
 
 ## أين تُستخدم
 
@@ -26,6 +26,6 @@
 
 ## تحديث المحتوى لاحقاً
 
-1. عدّل `privacy/index.html` و `terms/index.html` في المستودع وادمج على `main`
-2. jsDelivr يتحدّث تلقائياً من `@main` (قد يلزم بضع دقائق للـ CDN)
-3. إن استخدمت GitHub Pages: أعد تشغيل workflow `Deploy legal pages`
+1. عدّل `privacy/index.html` و `terms/index.html` في المستودع  
+2. أعد نشر النسخة العامة (Telegraph أو استضافة أخرى)  
+3. حدّث الروابط في `ContactConfig` إن تغيّر المسار  

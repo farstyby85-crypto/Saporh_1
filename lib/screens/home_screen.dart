@@ -9,6 +9,7 @@ import '../theme/app_colors.dart';
 import '../utils/platform_ui.dart';
 import '../widgets/async_error_view.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/responsive.dart';
 import 'course_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -54,6 +55,7 @@ class _HomeScreenState extends State<HomeScreen> with RealtimeRefreshMixin {
   }
 
   Future<void> _refresh() async {
+    if (!mounted) return;
     setState(() => _future = _load());
     await _future;
   }
@@ -65,7 +67,10 @@ class _HomeScreenState extends State<HomeScreen> with RealtimeRefreshMixin {
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return AsyncErrorView(
-            onRetry: () => setState(() => _future = _load()),
+            onRetry: () {
+              if (!mounted) return;
+              setState(() => _future = _load());
+            },
           );
         }
         if (!snapshot.hasData) {
@@ -85,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> with RealtimeRefreshMixin {
                 child: SafeArea(
                   bottom: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                    padding: pagePadding(context, top: 12),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -134,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> with RealtimeRefreshMixin {
                 child: SectionHeader(title: 'نشاط المجتمع'),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                padding: pagePadding(context, top: 8, bottom: 28),
                 sliver: data.posts.isEmpty
                     ? SliverToBoxAdapter(
                         child: SoftPanel(
@@ -329,6 +334,8 @@ class _FeedPostTile extends StatelessWidget {
                   children: [
                     Text(
                       post.author.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.cairo(
                         fontWeight: FontWeight.w800,
                         fontSize: 14,
@@ -336,6 +343,8 @@ class _FeedPostTile extends StatelessWidget {
                     ),
                     Text(
                       '${post.author.role} · ${post.timeAgo}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.cairo(
                         fontSize: 12,
                         color: AppColors.inkFaint,
@@ -345,7 +354,17 @@ class _FeedPostTile extends StatelessWidget {
                   ],
                 ),
               ),
-              TagPill(label: post.tag, selected: true, color: AppColors.sky),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TagPill(
+                    label: post.tag,
+                    selected: true,
+                    color: AppColors.sky,
+                  ),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),

@@ -179,7 +179,7 @@ class SupabaseAuthService {
     if (lower.contains('email')) {
       return 'تحقق من صحة البريد الإلكتروني';
     }
-    return 'خطأ في المصادقة: $message';
+    return 'تعذر إتمام المصادقة. تحقق من البيانات أو حاول لاحقاً.';
   }
 }
 

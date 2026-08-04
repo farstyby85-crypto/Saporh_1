@@ -14,10 +14,14 @@ key.properties
 **/*.jks
 **/*.p12
 
-# Local copies used by Gradle (prefer android/signing/ for the private backup)
+# Local copies used by Gradle — never commit secrets
 /key.properties
 /app/sabora-release*
-
-# Tracked private-repo backup (keep repository PRIVATE)
-!signing/
-!signing/**
+/signing/*.keystore
+/signing/*.p12
+/signing/*.cer
+/signing/key.properties
+/signing/CREDENTIALS.txt
+/signing/certificate-info.txt
+!/signing/README.md
+!/signing/key.properties.example

@@ -143,12 +143,8 @@ class SupabaseSyncService {
       where: 'author_id = ? AND (owner_id IS NULL OR owner_id = ?)',
       whereArgs: [localId, authId],
     );
-    await _database.db.update(
-      'discussion_replies',
-      {'owner_id': authId},
-      where: 'owner_id IS NULL AND author_name = ?',
-      whereArgs: [current.first['name']],
-    );
+    // Do not claim replies by display-name match (collision risk across users).
+    // New replies set owner_id at insert time when the user is authenticated.
   }
 
   /// Opens a Realtime websocket; Supabase attaches the current JWT automatically.
@@ -406,9 +402,12 @@ class SupabaseSyncService {
       final to = from + _pullPageSize - 1;
       final rows = await _client.from(table).select().range(from, to);
       if (rows.isEmpty) break;
-      for (final row in rows) {
-        await writer(Map<String, dynamic>.from(row as Map));
-      }
+      // Apply a page inside one SQLite transaction to cut per-row commit cost.
+      await _database.db.transaction((_) async {
+        for (final row in rows) {
+          await writer(Map<String, dynamic>.from(row as Map));
+        }
+      });
       total += rows.length;
       if (rows.length < _pullPageSize) break;
       from += _pullPageSize;

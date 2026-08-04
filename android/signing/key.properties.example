@@ -1,0 +1,9 @@
+# انسخ إلى android/key.properties (غير مرفوع لـ Git):
+#   cp android/signing/key.properties.example android/key.properties
+# ثم ضع كلمات المرور ومسار المفتاح محلياً فقط.
+
+storePassword=YOUR_STORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=sabora
+# مسار نسبي من مجلد android/
+storeFile=app/sabora-release.keystore
