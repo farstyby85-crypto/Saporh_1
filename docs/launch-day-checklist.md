@@ -62,7 +62,7 @@ git checkout main && git pull origin main
 | 2.1 | AAB `1.0.5+6` | ✅ | `…/sabora-1.0.5-release.aab` |
 | 2.2 | مفتاح التوقيع | ✅ | artifacts + PR #24 |
 | 2.3 | إنشاء تطبيق Play Console | ⬜ | **سبوره** · `com.sabora.sabora` |
-| 2.4 | لصق روابط الخصوصية/الشروط **بعد إصلاح 0.0** | ⬜ | |
+| 2.4 | لصق روابط الخصوصية/الشروط (مرحلة 0) | ⬜ | Telegraph URLs أعلاه |
 | 2.5 | رفع AAB → **Internal testing** | ⬜ | |
 | 2.6 | لقطات + أيقونة 512 | ✅ | `docs/store-screenshots/` |
 | 2.7 | تصنيف المحتوى | ⬜ | تعليمي |
@@ -123,14 +123,14 @@ Key: /opt/cursor/artifacts/android-release/sabora-android-signing-key.zip
 | كود 1.0.5+6 | ✅ |
 | Supabase جداول + Email | ✅ |
 | Confirm email | ⚠️ مطلوب |
-| روابط قانونية عامة | ❌ 404 — **أصلح قبل Play** |
+| روابط قانونية عامة | ✅ Telegraph (ادمج #27 + الصق في Console) |
 | AAB Android | ✅ جاهز |
 | IPA | ❌ Mac |
 | رفع المتاجر | ⬜ أنت |
 
 ### ترتيب تنفيذك الآن
 
-1. أصلح روابط الخصوصية/الشروط (مرحلة 0)  
+1. ادمج #27 ثم الصق روابط الخصوصية/الشروط في Play/App Store  
 2. ادمج PRs #24 ثم #23 ثم #25  
 3. ارفع AAB إلى Play Internal testing  
 4. على Mac: ابنِ IPA → TestFlight  
