@@ -182,7 +182,7 @@ class _StartupErrorApp extends StatelessWidget {
                     color: AppColors.inkMuted,
                   ),
                 ),
-                if (kDebugMode) ...[
+                if (kDebugMode || PreviewConfig.isPreview) ...[
                   const SizedBox(height: 12),
                   Text(
                     message,
