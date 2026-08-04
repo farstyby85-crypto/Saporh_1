@@ -86,6 +86,10 @@ class SupabaseSyncService {
     await startRealtime();
   }
 
+  /// Seed demo member ids from [SampleData] (`u0`, `u1`, …). Claiming their
+  /// authored rows would let every fresh install race over the same remote ids.
+  static final _seedMemberIdPattern = RegExp(r'^u\d+$');
+
   Future<void> linkLocalProfileToAuthUser() async {
     final user = _client.auth.currentUser;
     if (user == null) return;
@@ -120,6 +124,57 @@ class SupabaseSyncService {
     }
 
     final localId = current.first['id']! as String;
+    final isSeedProfile =
+        _seedMemberIdPattern.hasMatch(localId) && localId != authId;
+
+    if (isSeedProfile) {
+      // Detach the shared demo profile and bind a per-auth member row instead.
+      await _database.db.update(
+        'members',
+        {'is_current': 0},
+        where: 'id = ?',
+        whereArgs: [localId],
+      );
+
+      final existingAuth = await _database.db.query(
+        'members',
+        where: 'id = ? OR auth_user_id = ?',
+        whereArgs: [authId, authId],
+        limit: 1,
+      );
+
+      if (existingAuth.isEmpty) {
+        await _database.db.insert('members', {
+          'id': authId,
+          'name': displayName,
+          'role': 'متعلّم',
+          'avatar_label': avatar,
+          'points': 0,
+          'is_current': 1,
+          'auth_user_id': authId,
+        });
+      } else {
+        final boundId = existingAuth.first['id']! as String;
+        await _database.db.rawUpdate(
+          'UPDATE members SET is_current = 0 WHERE id != ?',
+          [boundId],
+        );
+        await _database.db.update(
+          'members',
+          {
+            'is_current': 1,
+            'auth_user_id': authId,
+            if (metaName != null && metaName.trim().isNotEmpty)
+              'name': displayName,
+          },
+          where: 'id = ?',
+          whereArgs: [boundId],
+        );
+      }
+      // Never claim seed-authored demo posts/discussions (`author_id` u0…).
+      return;
+    }
+
     await _database.db.update(
       'members',
       {
@@ -130,7 +185,7 @@ class SupabaseSyncService {
       whereArgs: [localId],
     );
 
-    // Claim local content authored by the current member for JWT-backed RLS.
+    // Claim only content authored by this non-seed local member.
     await _database.db.update(
       'posts',
       {'owner_id': authId},
@@ -143,8 +198,7 @@ class SupabaseSyncService {
       where: 'author_id = ? AND (owner_id IS NULL OR owner_id = ?)',
       whereArgs: [localId, authId],
     );
-    // Do not claim replies by display-name match (collision risk across users).
-    // New replies set owner_id at insert time when the user is authenticated.
+    // Replies set owner_id at insert time when authenticated.
   }
 
   /// Opens a Realtime websocket; Supabase attaches the current JWT automatically.

@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 
-/// Monitors network connectivity and exposes a simple online/offline stream.
+import '../sync/supabase_config.dart';
+
+/// Monitors network connectivity and verifies real HTTPS reachability.
 class ConnectivityService {
   ConnectivityService({Connectivity? connectivity})
       : _connectivity = connectivity ?? Connectivity();
@@ -24,17 +27,22 @@ class ConnectivityService {
 
   static const backOnlineMessage = 'عادت الشبكة. يمكنك المزامنة والمراسلة الآن.';
 
+  static const _probeTimeout = Duration(seconds: 3);
+
   Future<void> start() async {
     if (_started) return;
     _started = true;
     await refresh();
-    _subscription = _connectivity.onConnectivityChanged.listen(_updateFrom);
+    _subscription = _connectivity.onConnectivityChanged.listen((results) {
+      // Fire-and-forget probe; UI listens to [_controller].
+      unawaited(_applyResults(results));
+    });
   }
 
   Future<bool> refresh() async {
     try {
       final results = await _connectivity.checkConnectivity();
-      _updateFrom(results);
+      await _applyResults(results);
     } catch (error, stack) {
       if (kDebugMode) {
         debugPrint('Connectivity check failed: $error\n$stack');
@@ -45,9 +53,38 @@ class ConnectivityService {
     return _online;
   }
 
-  void _updateFrom(List<ConnectivityResult> results) {
-    final online = results.any((result) => result != ConnectivityResult.none);
-    _setOnline(online);
+  Future<void> _applyResults(List<ConnectivityResult> results) async {
+    final linkUp = results.any((result) => result != ConnectivityResult.none);
+    if (!linkUp) {
+      _setOnline(false);
+      return;
+    }
+    final reachable = await _hasInternetReachability();
+    _setOnline(reachable);
+  }
+
+  /// Confirms the device can actually reach the production API over HTTPS.
+  Future<bool> _hasInternetReachability() async {
+    if (kIsWeb) return true;
+    HttpClient? client;
+    try {
+      client = HttpClient()..connectionTimeout = _probeTimeout;
+      final uri = Uri.parse('${SupabaseConfig.url}/rest/v1/');
+      final request = await client.headUrl(uri).timeout(_probeTimeout);
+      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+      request.headers.set('apikey', SupabaseConfig.anonKey);
+      // Any HTTP response proves the network path to production is live.
+      final response = await request.close().timeout(_probeTimeout);
+      await response.drain<void>();
+      return response.statusCode > 0 && response.statusCode < 600;
+    } catch (error, stack) {
+      if (kDebugMode) {
+        debugPrint('Reachability probe failed: $error\n$stack');
+      }
+      return false;
+    } finally {
+      client?.close(force: true);
+    }
   }
 
   void _setOnline(bool value) {

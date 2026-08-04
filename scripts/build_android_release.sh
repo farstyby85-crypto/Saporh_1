@@ -15,13 +15,20 @@ if [[ ! -f android/key.properties ]]; then
   exit 1
 fi
 
+SYMBOLS_DIR="$ROOT/build/app/outputs/symbols"
+mkdir -p "$SYMBOLS_DIR"
+
 flutter pub get
 flutter build appbundle --release \
+  --obfuscate \
+  --split-debug-info="$SYMBOLS_DIR" \
   --dart-define=SUPABASE_URL="$SUPABASE_URL" \
   --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
   --dart-define=PRIVACY_POLICY_URL="$PRIVACY_POLICY_URL" \
   --dart-define=TERMS_URL="$TERMS_URL"
 flutter build apk --release \
+  --obfuscate \
+  --split-debug-info="$SYMBOLS_DIR" \
   --dart-define=SUPABASE_URL="$SUPABASE_URL" \
   --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
   --dart-define=PRIVACY_POLICY_URL="$PRIVACY_POLICY_URL" \
@@ -29,3 +36,4 @@ flutter build apk --release \
 
 echo "AAB: $ROOT/build/app/outputs/bundle/release/app-release.aab"
 echo "APK: $ROOT/build/app/outputs/flutter-apk/app-release.apk"
+echo "Symbols (keep private): $SYMBOLS_DIR"

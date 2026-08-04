@@ -10,6 +10,7 @@ import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../widgets/async_error_view.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/responsive.dart';
 
 class CourseDetailScreen extends StatefulWidget {
   const CourseDetailScreen({super.key, required this.course});
@@ -120,7 +121,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                padding: pagePadding(context, top: 8, bottom: 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -263,7 +264,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
 
                 final lessons = snapshot.data!;
                 return SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+                  padding: pagePadding(context, top: 0, bottom: 28),
                   sliver: SliverList.separated(
                     itemCount: lessons.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
@@ -321,7 +322,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          padding: pagePadding(context, top: 8, bottom: 12),
           child: FilledButton(
             onPressed: _enrollOrContinue,
             style: FilledButton.styleFrom(

@@ -67,26 +67,31 @@ class CommunityRepository {
     return _courseFromMap(rows.first);
   }
 
-  Future<List<Course>> getEnrolledCourses() async {
+  Future<List<Course>> getEnrolledCourses({int limit = 50}) async {
     final rows = await _database.db.query(
       'courses',
       where: 'progress > ?',
       whereArgs: [0],
       orderBy: 'progress DESC',
+      limit: limit,
     );
     return rows.map(_courseFromMap).toList();
   }
 
-  Future<List<Lesson>> getLessonsForCourse(String courseId) async {
+  Future<List<Lesson>> getLessonsForCourse(
+    String courseId, {
+    int limit = 100,
+  }) async {
     final rows = await _database.db.query(
       'lessons',
       where: 'course_id = ?',
       whereArgs: [courseId],
       orderBy: 'sort_order ASC',
+      limit: limit,
     );
     if (rows.isEmpty && courseId != 'c1') {
       // Shared starter curriculum until per-course content is authored.
-      return getLessonsForCourse('c1');
+      return getLessonsForCourse('c1', limit: limit);
     }
     return rows.map(_lessonFromMap).toList();
   }

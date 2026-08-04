@@ -101,8 +101,13 @@ ok "==> pod install"
   pod install --repo-update
 )
 
-ok "==> flutter build ipa --release"
+SYMBOLS_DIR="$ROOT/build/ios/symbols"
+mkdir -p "$SYMBOLS_DIR"
+
+ok "==> flutter build ipa --release (obfuscated)"
 flutter build ipa --release \
+  --obfuscate \
+  --split-debug-info="$SYMBOLS_DIR" \
   --export-options-plist="$EXPORT_PLIST" \
   --dart-define=SUPABASE_URL="$SUPABASE_URL" \
   --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \

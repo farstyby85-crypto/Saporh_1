@@ -7,6 +7,7 @@ import '../utils/platform_ui.dart';
 import '../config/contact_config.dart';
 import '../theme/app_colors.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/responsive.dart';
 
 class TermsOfServiceScreen extends StatelessWidget {
   const TermsOfServiceScreen({super.key});
@@ -78,7 +79,7 @@ class TermsOfServiceScreen extends StatelessWidget {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                padding: pagePadding(context, top: 8, bottom: 0),
                 child: SoftPanel(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,7 +118,7 @@ class TermsOfServiceScreen extends StatelessWidget {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+              padding: pagePadding(context, top: 16, bottom: 28),
               sliver: SliverList.separated(
                 itemCount: _sections.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),

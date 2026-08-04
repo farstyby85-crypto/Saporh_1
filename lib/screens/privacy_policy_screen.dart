@@ -10,6 +10,7 @@ import '../theme/app_colors.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/connectivity_scope.dart';
 import '../widgets/snapchat_contact_card.dart';
+import '../widgets/responsive.dart';
 import 'terms_of_service_screen.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
@@ -151,7 +152,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                padding: pagePadding(context, top: 8, bottom: 0),
                 child: SoftPanel(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,7 +212,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
             _PrivacySections(sections: _sections),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                padding: pagePadding(context, top: 8, bottom: 28),
                 child: SoftPanel(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -293,7 +294,7 @@ class _PrivacySections extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+      padding: pagePadding(context, top: 16, bottom: 8),
       sliver: SliverList.separated(
         itemCount: sections.length,
         separatorBuilder: (_, __) => const SizedBox(height: 10),

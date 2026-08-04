@@ -16,6 +16,7 @@ import 'sync/supabase_config.dart';
 import 'sync/supabase_sync_service.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
+import 'utils/crash_reporter.dart';
 import 'utils/platform_ui.dart';
 import 'widgets/connectivity_gate.dart';
 import 'widgets/connectivity_scope.dart';
@@ -24,17 +25,10 @@ Future<void> main() async {
   await runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
 
-    FlutterError.onError = (details) {
-      if (kDebugMode) {
-        FlutterError.presentError(details);
-        debugPrint('FlutterError: ${details.exceptionAsString()}');
-      }
-    };
+    FlutterError.onError = CrashReporter.recordFlutterError;
 
     PlatformDispatcher.instance.onError = (error, stack) {
-      if (kDebugMode) {
-        debugPrint('Uncaught async error: $error\n$stack');
-      }
+      CrashReporter.recordError(error, stack, fatal: true);
       return true;
     };
 
@@ -76,15 +70,11 @@ Future<void> main() async {
         ),
       );
     } catch (error, stack) {
-      if (kDebugMode) {
-        debugPrint('Startup failed: $error\n$stack');
-      }
+      CrashReporter.recordError(error, stack, fatal: true);
       runApp(_StartupErrorApp(message: error.toString()));
     }
   }, (error, stack) {
-    if (kDebugMode) {
-      debugPrint('Zone error: $error\n$stack');
-    }
+    CrashReporter.recordError(error, stack, fatal: true);
   });
 }
 

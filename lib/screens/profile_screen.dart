@@ -12,6 +12,7 @@ import '../utils/validators.dart';
 import '../widgets/async_error_view.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/connectivity_scope.dart';
+import '../widgets/responsive.dart';
 import 'privacy_policy_screen.dart';
 import 'settings_screen.dart';
 
@@ -79,7 +80,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               child: SafeArea(
                 bottom: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  padding: pagePadding(context, top: 12, bottom: 0),
                   child: SoftPanel(
                     padding: const EdgeInsets.all(20),
                     child: Column(
@@ -92,6 +93,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                         const SizedBox(height: 12),
                         Text(
                           user.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.cairo(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
@@ -99,6 +102,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                         ),
                         Text(
                           user.role,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.cairo(
                             fontWeight: FontWeight.w600,
                             color: AppColors.inkMuted,
@@ -138,7 +143,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               child: SectionHeader(title: 'دوراتي الحالية'),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              padding: pagePadding(context, top: 8, bottom: 8),
               sliver: enrolled.isEmpty
                   ? SliverToBoxAdapter(
                       child: SoftPanel(
@@ -190,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               child: SectionHeader(title: 'الحساب السحابي والمزامنة'),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              padding: pagePadding(context, top: 8, bottom: 8),
               sliver: SliverToBoxAdapter(
                 child: _AuthAndSyncPanel(onChanged: () {
                   setState(() => _future = _load());
@@ -201,7 +206,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               child: SectionHeader(title: 'الخصوصية والدعم'),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              padding: pagePadding(context, top: 8, bottom: 8),
               sliver: SliverList.list(
                 children: [
                   SoftPanel(
@@ -306,7 +311,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               child: SectionHeader(title: 'إعدادات سريعة'),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              padding: pagePadding(context, top: 8, bottom: 28),
               sliver: SliverList.list(
                 children: const [
                   _SettingsTile(
@@ -604,40 +609,46 @@ class _AuthAndSyncPanelState extends State<_AuthAndSyncPanel> {
           ],
           const SizedBox(height: 12),
           if (!signedIn && configured) ...[
-            Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    textDirection: TextDirection.ltr,
-                    validator: AppValidators.email,
-                    decoration: InputDecoration(
-                      labelText: 'البريد الإلكتروني',
-                      labelStyle: GoogleFonts.cairo(),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+            AutofillGroup(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      textDirection: TextDirection.ltr,
+                      autofillHints: const [AutofillHints.email],
+                      textInputAction: TextInputAction.next,
+                      validator: AppValidators.email,
+                      decoration: InputDecoration(
+                        labelText: 'البريد الإلكتروني',
+                        labelStyle: GoogleFonts.cairo(),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
                     ),
-                    style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 10),
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    textDirection: TextDirection.ltr,
-                    validator: AppValidators.password,
-                    decoration: InputDecoration(
-                      labelText: 'كلمة المرور',
-                      labelStyle: GoogleFonts.cairo(),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: _passwordController,
+                      obscureText: true,
+                      textDirection: TextDirection.ltr,
+                      autofillHints: const [AutofillHints.password],
+                      textInputAction: TextInputAction.done,
+                      validator: AppValidators.password,
+                      decoration: InputDecoration(
+                        labelText: 'كلمة المرور',
+                        labelStyle: GoogleFonts.cairo(),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
                     ),
-                    style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 12),
