@@ -4,42 +4,23 @@
 
 ---
 
-## المرحلة 0 — حرج: روابط الخصوصية/الشروط العامة
+## المرحلة 0 — روابط الخصوصية/الشروط العامة ✅
 
 | # | الخطوة | الحالة |
 |---|--------|--------|
-| 0.0 | روابط قانونية عامة تعمل | ❌ **404 الآن** |
+| 0.0 | روابط قانونية عامة تعمل | ✅ HTTP 200 |
 
-بعد جعل المستودع **Private** توقفت الروابط العامة:
+الصق في Play Console و App Store Connect:
 
-| الرابط | النتيجة |
-|--------|---------|
-| jsDelivr privacy/terms | HTTP 404 |
-| GitHub Pages privacy/terms | HTTP 404 |
+| الصفحة | الرابط |
+|--------|--------|
+| سياسة الخصوصية | https://telegra.ph/Saboora-Privacy-Policy-08-04 |
+| شروط الاستخدام | https://telegra.ph/Saboora-Terms-of-Service-08-04 |
 
-**Play وApp Store يرفضان بدون رابط HTTPS عام.**
+التفاصيل ودمج الكود: [#27](https://github.com/farstyby85-crypto/Saporh_1/pull/27) · `docs/legal-public-urls.md`
 
-### أصلح الآن (اختر واحداً)
-
-**أ) تفعيل GitHub Pages**  
-1. https://github.com/farstyby85-crypto/Saporh_1/settings/pages  
-2. Source → **GitHub Actions** → Save  
-3. Actions → **Deploy legal pages** → Run workflow  
-4. تحقق: `https://farstyby85-crypto.github.io/Saporh_1/privacy/`  
-
-(قد يلزم GitHub Pro لصفحات مستودع خاص)
-
-**ب) مستودع عام للقانونيات فقط**  
-انسخ `privacy/` و `terms/` إلى مستودع عام، ثم ابنِ بـ:
-
-```bash
---dart-define=PRIVACY_POLICY_URL=https://USER.github.io/LEGAL_REPO/privacy/ \
---dart-define=TERMS_URL=https://USER.github.io/LEGAL_REPO/terms/
-```
-
-**ج) Netlify/Vercel** — ارفع المجلدين واحصل على رابط عام.
-
-> شاشات الخصوصية داخل التطبيق لا تكفي لصفحة المتجر.
+> المصدر في المستودع: `privacy/index.html` · `terms/index.html`  
+> شاشات الخصوصية داخل التطبيق لا تكفي وحدها لصفحة المتجر — الصق الروابط أعلاه.
 
 ---
 
@@ -47,9 +28,10 @@
 
 | # | PR | الغرض | من؟ |
 |---|-----|--------|-----|
-| 0.1 | [#24](https://github.com/farstyby85-crypto/Saporh_1/pull/24) | مفتاح Android | ⬜ دمج |
-| 0.2 | [#23](https://github.com/farstyby85-crypto/Saporh_1/pull/23) | سكربت IPA | ⬜ دمج |
-| 0.3 | [#25](https://github.com/farstyby85-crypto/Saporh_1/pull/25) | مجلد توقيع iOS | ⬜ دمج |
+| 0.1 | [#27](https://github.com/farstyby85-crypto/Saporh_1/pull/27) | روابط قانونية عامة | ⬜ دمج |
+| 0.2 | [#24](https://github.com/farstyby85-crypto/Saporh_1/pull/24) | مفتاح Android | ⬜ دمج |
+| 0.3 | [#23](https://github.com/farstyby85-crypto/Saporh_1/pull/23) | سكربت IPA | ⬜ دمج |
+| 0.4 | [#25](https://github.com/farstyby85-crypto/Saporh_1/pull/25) | مجلد توقيع iOS | ⬜ دمج |
 
 ```bash
 git checkout main && git pull origin main
