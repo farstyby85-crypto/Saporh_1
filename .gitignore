@@ -32,6 +32,9 @@ migrate_working_dir/
 *.pem
 *.p12
 *.mobileprovision
+# Exception: private-repo iOS signing backup under ios/signing/
+!ios/signing/
+!ios/signing/**
 
 # Flutter/Dart/Pub related
 **/doc/api/
