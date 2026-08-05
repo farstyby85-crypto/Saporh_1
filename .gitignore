@@ -24,11 +24,17 @@ migrate_working_dir/
 #.vscode/
 
 # Secrets and local environment
+# Client (public keys only in *.example):
 .env
 .env.local
+# Server / CI secrets — never commit real values:
+.env.server
+server/.env
+**/.env.server
 .env.*
 !.env.example
 !.env.local.example
+!.env.server.example
 *.pem
 *.p12
 *.mobileprovision

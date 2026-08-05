@@ -51,12 +51,16 @@ flutter build ipa           # يحتاج macOS + Xcode + حساب Apple
 - **URL:** `https://rpcdbplmlfryajoonyzb.supabase.co`
 - **تفعيل القاعدة (مرة واحدة):** افتح [SQL Editor](https://supabase.com/dashboard/project/rpcdbplmlfryajoonyzb/sql/new) والصق محتوى `supabase/setup_all.sql` ثم **Run** — ملف واحد: جداول + PK/FK + RLS + Realtime (قابل لإعادة التشغيل)
 - **المفتاح العام (publishable):** موجود في `.env.example` / `.env.local.example` كـ `SUPABASE_ANON_KEY` (آمن للعميل؛ لا ترفع `service_role`)
+- **أسرار الخادم:** `service_role` و `DATABASE_URL` في `.env.server` فقط — انظر [`docs/server-env.md`](docs/server-env.md)
 - **Auth:** Authentication → Providers → فعّل Email
 
 ```bash
-cp .env.local.example .env.local
-# عدّل SUPABASE_URL و SUPABASE_ANON_KEY
-./scripts/apply_supabase.sh   # يطبع رابط SQL Editor (أو يستخدم DATABASE_URL إن وُجد)
+cp .env.local.example .env.local          # مفاتيح العميل العامة
+cp .env.server.example .env.server        # أسرار الخادم (محلي/CI فقط — لا تُرفع)
+# املأ DATABASE_URL و SUPABASE_SERVICE_ROLE_KEY في .env.server
+source scripts/load_server_env.sh
+./scripts/apply_supabase.sh              # SQL Editor أو psql عبر DATABASE_URL
+./scripts/check_no_server_secrets.sh     # فحص عدم تسريب الأسرار
 ```
 أو شغّل مباشرة:
 
