@@ -65,7 +65,7 @@ class SupabaseSyncService {
       url: SupabaseConfig.url,
       publishableKey: SupabaseConfig.anonKey,
       authOptions: FlutterAuthClientOptions(
-        localStorage: SecureSessionLocalStorage(),
+        localStorage: createSessionLocalStorage(),
       ),
     );
     _initialized = true;
@@ -293,6 +293,7 @@ class SupabaseSyncService {
     if (!hasJwtSession) {
       try {
         final pulled = await _pullCatalogAndPublicContent();
+        await _setLastSync(DateTime.now().toUtc().toIso8601String());
         return SyncResult(
           success: true,
           message:
@@ -556,20 +557,49 @@ class SupabaseSyncService {
 
   static const _pullPageSize = 200;
 
+  /// Tables that support incremental pull via `updated_at`.
+  static const _incrementalUpdatedAtTables = <String>{
+    'members',
+    'courses',
+    'lessons',
+    'posts',
+    'discussions',
+    'discussion_replies',
+    'user_course_progress',
+    'user_lesson_progress',
+  };
+
   Future<int> _pullTable(
     String table,
-    Future<void> Function(Map<String, dynamic>) writer,
-  ) async {
+    Future<void> Function(Map<String, dynamic>) writer, {
+    bool incremental = true,
+  }) async {
     var total = 0;
     var from = 0;
+    final sinceRaw = incremental ? await lastSyncAt() : null;
+    final since = (sinceRaw != null && sinceRaw.isNotEmpty) ? sinceRaw : null;
+    final useUpdatedAt =
+        since != null && _incrementalUpdatedAtTables.contains(table);
+    // post_likes has created_at (epoch ms) instead of updated_at.
+    final useCreatedAt = since != null && table == 'post_likes';
+    final sinceEpochMs = useCreatedAt
+        ? DateTime.tryParse(since)?.toUtc().millisecondsSinceEpoch
+        : null;
+
     while (true) {
       final to = from + _pullPageSize - 1;
-      final rows = await _client.from(table).select().range(from, to);
+      var query = _client.from(table).select();
+      if (useUpdatedAt) {
+        query = query.gt('updated_at', since);
+      } else if (useCreatedAt && sinceEpochMs != null) {
+        query = query.gt('created_at', sinceEpochMs);
+      }
+      final rows = await query.range(from, to);
       if (rows.isEmpty) break;
       // Apply a page inside one SQLite transaction to cut per-row commit cost.
       await _database.db.transaction((_) async {
         for (final row in rows) {
-          await writer(Map<String, dynamic>.from(row as Map));
+          await writer(Map<String, dynamic>.from(row));
         }
       });
       total += rows.length;

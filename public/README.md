@@ -6,7 +6,7 @@
 |--------|---------|
 | `/` | الصفحة الرئيسية (هبوط + أزرار) |
 | `/app/` | تطبيق Flutter على الويب |
-| `/downloads/sabora.apk` | **APK أندرويد** |
+| `/downloads/sabora.apk` | **APK أندرويد (اختياري)** — الزر يظهر عند توفر الملف فقط |
 | `/downloads/sabora.ipa` | **IPA لـ iOS** (بعد البناء على Mac) |
 | `/ios-install.html` | دليل تثبيت iPhone + تنزيل IPA |
 | `/privacy/` | سياسة الخصوصية |

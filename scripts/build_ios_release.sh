@@ -104,15 +104,15 @@ ok "==> pod install"
 SYMBOLS_DIR="$ROOT/build/ios/symbols"
 mkdir -p "$SYMBOLS_DIR"
 
+# shellcheck disable=SC1091
+source "$ROOT/scripts/dart_defines.sh"
+
 ok "==> flutter build ipa --release (obfuscated)"
 flutter build ipa --release \
   --obfuscate \
   --split-debug-info="$SYMBOLS_DIR" \
   --export-options-plist="$EXPORT_PLIST" \
-  --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-  --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
-  --dart-define=PRIVACY_POLICY_URL="$PRIVACY_POLICY_URL" \
-  --dart-define=TERMS_URL="$TERMS_URL"
+  "${SABORA_DART_DEFINES[@]}"
 
 IPA="$(ls -1t build/ios/ipa/*.ipa 2>/dev/null | head -1 || true)"
 if [[ -n "$IPA" ]]; then

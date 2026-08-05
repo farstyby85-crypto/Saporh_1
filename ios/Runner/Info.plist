@@ -53,7 +53,6 @@
 	<array>
 		<string>snapchat</string>
 		<string>https</string>
-		<string>http</string>
 	</array>
 	<!-- Standard HTTPS; no custom encryption beyond OS / TLS -->
 	<key>ITSAppUsesNonExemptEncryption</key>

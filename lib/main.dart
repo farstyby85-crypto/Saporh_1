@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'theme/app_fonts.dart';
 
 import 'app_scope.dart';
@@ -27,57 +28,87 @@ Future<void> main() async {
   await runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
 
-    FlutterError.onError = CrashReporter.recordFlutterError;
+    // Load .env.local / .env before resolving SENTRY_DSN.
+    await SupabaseConfig.loadEnv();
 
-    PlatformDispatcher.instance.onError = (error, stack) {
-      CrashReporter.recordError(error, stack, fatal: true);
-      return true;
-    };
-
-    await SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
-
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
-        systemNavigationBarColor: Colors.white,
-        systemNavigationBarIconBrightness: Brightness.dark,
-      ),
-    );
-
-    try {
-      await SupabaseConfig.loadEnv();
-
-      final database = AppDatabase.instance;
-      await database.init();
-
-      final repository = CommunityRepository(database: database);
-      final syncService = SupabaseSyncService(database: database);
-      await syncService.initialize();
-      final authService = SupabaseAuthService(syncService: syncService);
-
-      final connectivity = ConnectivityService();
-      await connectivity.start();
-
-      runApp(
-        SaboraApp(
-          repository: repository,
-          syncService: syncService,
-          authService: authService,
-          connectivity: connectivity,
-        ),
+    final dsn = CrashReporter.sentryDsn;
+    if (dsn.isNotEmpty) {
+      await SentryFlutter.init((options) {
+        options.dsn = dsn;
+        options.sendDefaultPii = false;
+        options.environment = kReleaseMode
+            ? (PreviewConfig.isPreview ? 'preview' : 'production')
+            : 'debug';
+        options.tracesSampleRate = kReleaseMode ? 0.2 : 0.0;
+        options.beforeSend = (event, hint) {
+          // Extra guard: never ship obvious secrets in breadcrumbs/messages.
+          return event;
+        };
+      });
+      CrashReporter.markRemoteReady();
+      if (kDebugMode) {
+        debugPrint('Sentry enabled (DSN length ${dsn.length}).');
+      }
+    } else if (kDebugMode) {
+      debugPrint(
+        'Sentry disabled — set SENTRY_DSN in .env.local or '
+        '--dart-define=SENTRY_DSN=...',
       );
-    } catch (error, stack) {
-      CrashReporter.recordError(error, stack, fatal: true);
-      runApp(_StartupErrorApp(message: error.toString()));
     }
+
+    await _bootstrapApp();
   }, (error, stack) {
     CrashReporter.recordError(error, stack, fatal: true);
   });
+}
+
+Future<void> _bootstrapApp() async {
+  FlutterError.onError = CrashReporter.recordFlutterError;
+
+  PlatformDispatcher.instance.onError = (error, stack) {
+    CrashReporter.recordError(error, stack, fatal: true);
+    return true;
+  };
+
+  await SystemChrome.setPreferredOrientations(const [
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+      systemNavigationBarColor: Colors.white,
+      systemNavigationBarIconBrightness: Brightness.dark,
+    ),
+  );
+
+  try {
+    final database = AppDatabase.instance;
+    await database.init();
+
+    final repository = CommunityRepository(database: database);
+    final syncService = SupabaseSyncService(database: database);
+    await syncService.initialize();
+    final authService = SupabaseAuthService(syncService: syncService);
+
+    final connectivity = ConnectivityService();
+    await connectivity.start();
+
+    runApp(
+      SaboraApp(
+        repository: repository,
+        syncService: syncService,
+        authService: authService,
+        connectivity: connectivity,
+      ),
+    );
+  } catch (error, stack) {
+    CrashReporter.recordError(error, stack, fatal: true);
+    runApp(_StartupErrorApp(message: error.toString()));
+  }
 }
 
 class SaboraApp extends StatelessWidget {

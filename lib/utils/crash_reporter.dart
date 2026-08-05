@@ -3,15 +3,17 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// Crash/error sink for release builds.
 ///
 /// - Debug: prints to console.
 /// - Release: persists a ring buffer of recent errors to disk (no secrets).
-/// - Optional remote: set `--dart-define=SENTRY_DSN=...` and wire Sentry in
-///   [recordError] / [recordFlutterError] when the project account is ready.
+/// - Remote: when [SENTRY_DSN] is set via `--dart-define` or `.env.local`,
+///   events are also sent to Sentry (after [markRemoteReady] from main).
 class CrashReporter {
   const CrashReporter._();
 
@@ -19,27 +21,49 @@ class CrashReporter {
   static const _fileName = 'sabora_crash_log.jsonl';
   static final Queue<Map<String, Object?>> _buffer = Queue();
   static bool _writing = false;
+  static bool _remoteReady = false;
 
-  /// Optional remote DSN placeholder (empty = local-only sink).
-  static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
+  /// Compile-time DSN from `--dart-define=SENTRY_DSN=...`
+  static const sentryDsnDefine = String.fromEnvironment('SENTRY_DSN');
+
+  /// Effective DSN: dart-define wins, then dotenv (`.env.local` / `.env`).
+  static String get sentryDsn {
+    if (sentryDsnDefine.trim().isNotEmpty) return sentryDsnDefine.trim();
+    try {
+      return dotenv.maybeGet('SENTRY_DSN')?.trim() ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
 
   static bool get hasRemoteSink => sentryDsn.isNotEmpty;
+
+  /// Call after [SentryFlutter.init] succeeds so capture paths are live.
+  static void markRemoteReady() {
+    _remoteReady = hasRemoteSink;
+  }
+
+  static bool get isRemoteReady => _remoteReady;
 
   static void recordFlutterError(FlutterErrorDetails details) {
     if (kDebugMode) {
       FlutterError.presentError(details);
       debugPrint('FlutterError: ${details.exceptionAsString()}');
-      return;
+    } else {
+      _persist(
+        kind: 'flutter',
+        error: details.exceptionAsString(),
+        stack: details.stack?.toString(),
+        fatal: true,
+      );
     }
-    _persist(
-      kind: 'flutter',
-      error: details.exceptionAsString(),
-      stack: details.stack?.toString(),
-      fatal: true,
-    );
-    // When Sentry/Crashlytics is configured:
-    // Sentry.captureException(details.exception, stackTrace: details.stack);
-    // FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+    if (_remoteReady) {
+      Sentry.captureException(
+        details.exception,
+        stackTrace: details.stack,
+        hint: Hint.withMap({'kind': 'flutter'}),
+      );
+    }
   }
 
   static void recordError(
@@ -49,16 +73,21 @@ class CrashReporter {
   }) {
     if (kDebugMode) {
       debugPrint('Error${fatal ? ' (fatal)' : ''}: $error\n$stack');
-      return;
+    } else {
+      _persist(
+        kind: fatal ? 'fatal' : 'error',
+        error: error.toString(),
+        stack: stack.toString(),
+        fatal: fatal,
+      );
     }
-    _persist(
-      kind: fatal ? 'fatal' : 'error',
-      error: error.toString(),
-      stack: stack.toString(),
-      fatal: fatal,
-    );
-    // Sentry.captureException(error, stackTrace: stack);
-    // FirebaseCrashlytics.instance.recordError(error, stack, fatal: fatal);
+    if (_remoteReady) {
+      Sentry.captureException(
+        error,
+        stackTrace: stack,
+        hint: Hint.withMap({'fatal': fatal}),
+      );
+    }
   }
 
   static void _persist({
@@ -124,8 +153,10 @@ class CrashReporter {
   static String _redact(String value) {
     return value
         .replaceAll(
-          RegExp(r'(password|passwd|token|authorization|apikey|api_key)\s*[:=]\s*\S+',
-              caseSensitive: false),
+          RegExp(
+            r'(password|passwd|token|authorization|apikey|api_key)\s*[:=]\s*\S+',
+            caseSensitive: false,
+          ),
           r'$1=[REDACTED]',
         )
         .replaceAll(

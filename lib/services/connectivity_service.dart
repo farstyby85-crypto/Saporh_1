@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 
 import '../sync/supabase_config.dart';
 
@@ -65,26 +65,25 @@ class ConnectivityService {
   }
 
   /// Confirms the device can actually reach the production API over HTTPS.
+  /// Uses package:http so the same path works on web and native.
   Future<bool> _hasInternetReachability() async {
-    if (kIsWeb) return true;
-    HttpClient? client;
     try {
-      client = HttpClient()..connectionTimeout = _probeTimeout;
       final uri = Uri.parse('${SupabaseConfig.url}/rest/v1/');
-      final request = await client.headUrl(uri).timeout(_probeTimeout);
-      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      request.headers.set('apikey', SupabaseConfig.anonKey);
-      // Any HTTP response proves the network path to production is live.
-      final response = await request.close().timeout(_probeTimeout);
-      await response.drain<void>();
+      final response = await http
+          .head(
+            uri,
+            headers: {
+              'Accept': 'application/json',
+              'apikey': SupabaseConfig.anonKey,
+            },
+          )
+          .timeout(_probeTimeout);
       return response.statusCode > 0 && response.statusCode < 600;
     } catch (error, stack) {
       if (kDebugMode) {
         debugPrint('Reachability probe failed: $error\n$stack');
       }
       return false;
-    } finally {
-      client?.close(force: true);
     }
   }
 
