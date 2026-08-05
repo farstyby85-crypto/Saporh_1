@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'theme/app_fonts.dart';
 
 import 'app_scope.dart';
@@ -24,6 +25,21 @@ import 'widgets/connectivity_scope.dart';
 import 'widgets/preview_banner.dart';
 
 Future<void> main() async {
+  if (CrashReporter.hasRemoteSink) {
+    await SentryFlutter.init(
+      (options) {
+        options.dsn = CrashReporter.sentryDsn;
+        options.sendDefaultPii = false;
+        options.environment = kReleaseMode ? 'production' : 'debug';
+      },
+      appRunner: _startApp,
+    );
+  } else {
+    await _startApp();
+  }
+}
+
+Future<void> _startApp() async {
   await runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
 

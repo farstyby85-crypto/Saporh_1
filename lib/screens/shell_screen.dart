@@ -25,19 +25,13 @@ class _ShellScreenState extends State<ShellScreen> {
     (Icons.person_rounded, 'حسابي'),
   ];
 
-  Widget _pageForIndex() {
-    // Stable page identity — tabs refresh via realtimeTick listeners,
-    // without remounting (preserves scroll / form state).
-    return KeyedSubtree(
-      key: ValueKey(_index),
-      child: switch (_index) {
-        0 => const HomeScreen(),
-        1 => const CoursesScreen(),
-        2 => const DiscussionsScreen(),
-        _ => const ProfileScreen(),
-      },
-    );
-  }
+  // Keep tabs alive to preserve scroll / form state and avoid remount cost.
+  static const _pages = <Widget>[
+    HomeScreen(),
+    CoursesScreen(),
+    DiscussionsScreen(),
+    ProfileScreen(),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -73,11 +67,9 @@ class _ShellScreenState extends State<ShellScreen> {
                 Expanded(
                   child: constrainContent(
                     context: context,
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 280),
-                      switchInCurve: Curves.easeOut,
-                      switchOutCurve: Curves.easeIn,
-                      child: _pageForIndex(),
+                    child: IndexedStack(
+                      index: _index,
+                      children: _pages,
                     ),
                   ),
                 ),
@@ -92,11 +84,9 @@ class _ShellScreenState extends State<ShellScreen> {
       body: GradientBackground(
         child: constrainContent(
           context: context,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 280),
-            switchInCurve: Curves.easeOut,
-            switchOutCurve: Curves.easeIn,
-            child: _pageForIndex(),
+          child: IndexedStack(
+            index: _index,
+            children: _pages,
           ),
         ),
       ),

@@ -326,14 +326,17 @@ class _DiscussionTile extends StatelessWidget {
                 ),
               ],
               const SizedBox(width: 8),
-              Text(
-                topic.timeAgo,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppFonts.cairo(
-                  fontSize: 12,
-                  color: AppColors.inkFaint,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: Text(
+                  topic.timeAgo,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: AppFonts.cairo(
+                    fontSize: 12,
+                    color: AppColors.inkFaint,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],

@@ -1,0 +1,2 @@
+# Cloudflare Pages / Netlify style redirects (no-op fallbacks)
+/app /app/ 301

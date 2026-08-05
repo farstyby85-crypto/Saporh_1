@@ -45,7 +45,8 @@ source scripts/load_server_env.sh
 - `SUPABASE_SERVICE_ROLE_KEY` — إدارة إدارية تتجاوز RLS
 - `DATABASE_URL` — اتصال Postgres لتطبيق الهجرات عبر `psql`
 - `SUPABASE_JWT_SECRET` — اختياري لخادم خلفي مخصّص
-- `SENTRY_DSN` / `ADMIN_WEBHOOK_SECRET` — اختياري
+- `SENTRY_DSN` / `ADMIN_WEBHOOK_SECRET` — اختياري  
+  للعميل: ابنِ بـ `--dart-define=SENTRY_DSN=...` لتفعيل الإرسال عن بُعد عبر `sentry_flutter`
 
 ## GitHub Actions / CI
 

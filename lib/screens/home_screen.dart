@@ -107,6 +107,8 @@ class _HomeScreenState extends State<HomeScreen> with RealtimeRefreshMixin {
                         const SizedBox(height: 22),
                         Text(
                           'مرحباً، ${data.user.name.split(' ').first}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: AppFonts.cairo(
                             fontSize: 26,
                             fontWeight: FontWeight.w800,
@@ -246,6 +248,8 @@ class _ContinueLearningCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             course.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: AppFonts.cairo(
               fontSize: 17,
               fontWeight: FontWeight.w800,

@@ -23,10 +23,6 @@ if [[ -f public/app/flutter_bootstrap.js ]]; then
 from pathlib import Path
 p = Path("public/app/flutter_bootstrap.js")
 text = p.read_text()
-# Prefer loader config without service worker.
-old = """_flutter.loader.load({
-  serviceWorkerSettings: {
-    serviceWorkerVersion: """
 if "serviceWorkerSettings" in text:
     import re
     text2 = re.sub(
@@ -45,14 +41,32 @@ else:
 PY
 fi
 
+is_real_apk() {
+  local f="$1"
+  [[ -f "$f" ]] || return 1
+  # Reject Git LFS pointer text files.
+  if head -c 20 "$f" | grep -q 'version https://git-lfs'; then
+    return 1
+  fi
+  # APK/ZIP magic: PK\x03\x04
+  local magic
+  magic="$(head -c 2 "$f" | od -An -tx1 | tr -d ' \n')"
+  [[ "$magic" == "504b" ]] || return 1
+  # Sanity size (> 1 MiB)
+  local size
+  size="$(wc -c <"$f" | tr -d ' ')"
+  [[ "$size" -gt 1048576 ]]
+}
+
 APK_SRC="${APK_SRC:-}"
 if [[ -z "$APK_SRC" ]]; then
   for candidate in \
     build/app/outputs/flutter-apk/app-release.apk \
     /opt/cursor/artifacts/android-release/audit-fixes-1.0.5+6/sabora-1.0.5+6-audit-fixes.apk \
-    /opt/cursor/artifacts/android-release/final-1.0.5+6/sabora-1.0.5+6-final-release.apk
+    /opt/cursor/artifacts/android-release/final-1.0.5+6/sabora-1.0.5+6-final-release.apk \
+    public/downloads/sabora.apk
   do
-    if [[ -f "$candidate" ]]; then
+    if is_real_apk "$candidate"; then
       APK_SRC="$candidate"
       break
     fi
@@ -60,11 +74,20 @@ if [[ -z "$APK_SRC" ]]; then
 fi
 
 mkdir -p public/downloads
-if [[ -n "${APK_SRC}" && -f "$APK_SRC" ]]; then
-  cp -f "$APK_SRC" public/downloads/sabora.apk
+if [[ -n "${APK_SRC}" ]] && is_real_apk "$APK_SRC"; then
+  if [[ "$APK_SRC" != "public/downloads/sabora.apk" ]]; then
+    cp -f "$APK_SRC" public/downloads/sabora.apk
+  fi
   echo "==> APK → public/downloads/sabora.apk ($(du -h public/downloads/sabora.apk | cut -f1))"
 else
-  echo "!! No APK found. Place release APK at public/downloads/sabora.apk"
+  echo "ERROR: No real APK found (Git LFS pointer or missing)." >&2
+  echo "  Run: git lfs pull --include='public/downloads/sabora.apk'" >&2
+  echo "  Or set APK_SRC=/path/to/app-release.apk" >&2
+  if [[ "${ALLOW_MISSING_APK:-}" == "1" ]]; then
+    echo "!! Continuing because ALLOW_MISSING_APK=1"
+  else
+    exit 1
+  fi
 fi
 
 IPA_SRC="${IPA_SRC:-}"
