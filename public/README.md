@@ -28,3 +28,16 @@ href="./ios-install.html"
 ```
 
 ثم افتح: http://127.0.0.1:8080/
+
+## إصلاح أعطال شائعة
+
+1. **شاشة بيضاء / تعطل Chrome على `/app/`**
+   - أعد البناء: `./scripts/build_website.sh`
+   - شغّل السيرفر الصحيح: `./scripts/serve_website.sh` (يرسل ترويسات COOP/COEP)
+   - لا تخدم `build/web` وحدها من جذر مختلف عن الموقع
+
+2. **الروابط تنكسر تحت مجلد فرعي**
+   - `public/app/index.html` يضبط `<base>` ديناميكياً حسب المسار
+
+3. **قاعدة بيانات الويب**
+   - تستخدم `databaseFactoryFfiWebBasicWebWorker` (بدون SharedArrayBuffer إلزامي)

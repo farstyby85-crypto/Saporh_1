@@ -3,11 +3,47 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-echo "==> Building Flutter web → public/app"
-flutter build web --release --base-href /app/ --dart-define=PREVIEW_MODE=false
+echo "==> Building Flutter web → public/app (no PWA worker)"
+flutter build web --release \
+  --pwa-strategy=none \
+  --dart-define=PREVIEW_MODE=false
+
 rm -rf public/app
 mkdir -p public/app
 cp -a build/web/. public/app/
+
+# Ensure dynamic base is present (web/index.html source of truth).
+if ! grep -q "Dynamic base" public/app/index.html; then
+  echo "!! Warning: public/app/index.html missing dynamic base script"
+fi
+
+# Disable any residual service-worker registration in bootstrap.
+if [[ -f public/app/flutter_bootstrap.js ]]; then
+  python3 - <<'PY'
+from pathlib import Path
+p = Path("public/app/flutter_bootstrap.js")
+text = p.read_text()
+# Prefer loader config without service worker.
+old = """_flutter.loader.load({
+  serviceWorkerSettings: {
+    serviceWorkerVersion: """
+if "serviceWorkerSettings" in text:
+    import re
+    text2 = re.sub(
+        r"_flutter\.loader\.load\(\{\s*serviceWorkerSettings:\s*\{[^}]*\}\s*\}\);",
+        "_flutter.loader.load({});",
+        text,
+        count=1,
+        flags=re.S,
+    )
+    if text2 == text:
+        text2 = text.replace("serviceWorkerSettings", "serviceWorkerSettings_disabled")
+    p.write_text(text2)
+    print("==> Service worker registration disabled in flutter_bootstrap.js")
+else:
+    print("==> Bootstrap already has no service worker settings")
+PY
+fi
 
 APK_SRC="${APK_SRC:-}"
 if [[ -z "$APK_SRC" ]]; then
@@ -33,18 +69,12 @@ fi
 
 IPA_SRC="${IPA_SRC:-}"
 if [[ -z "$IPA_SRC" ]]; then
-  for candidate in \
-    build/ios/ipa/*.ipa \
-    /opt/cursor/artifacts/ios-release/*.ipa
-  do
-    # glob may stay literal when empty
-    for f in $candidate; do
-      if [[ -f "$f" ]]; then
-        IPA_SRC="$f"
-        break 2
-      fi
-    done
-  done
+  shopt -s nullglob
+  candidates=(build/ios/ipa/*.ipa /opt/cursor/artifacts/ios-release/*.ipa)
+  shopt -u nullglob
+  if ((${#candidates[@]})); then
+    IPA_SRC="${candidates[0]}"
+  fi
 fi
 
 if [[ -n "${IPA_SRC}" && -f "$IPA_SRC" ]]; then
@@ -52,12 +82,7 @@ if [[ -n "${IPA_SRC}" && -f "$IPA_SRC" ]]; then
   echo "==> IPA → public/downloads/sabora.ipa ($(du -h public/downloads/sabora.ipa | cut -f1))"
 else
   echo "!! No IPA found yet. On Mac: build then copy to public/downloads/sabora.ipa"
-  echo "   Users can still install via /ios-install.html (Safari home screen)."
 fi
 
 echo "==> Website ready in public/"
-echo "    Landing:  public/index.html"
-echo "    Web app:  public/app/"
-echo "    APK:      public/downloads/sabora.apk"
-echo "    IPA:      public/downloads/sabora.ipa"
-echo "    iOS help: public/ios-install.html"
+echo "    Serve with: ./scripts/serve_website.sh"
