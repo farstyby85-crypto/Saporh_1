@@ -151,11 +151,11 @@ class SupabaseConfig {
 
   /// Drop server-only keys if a developer accidentally pasted them into client env.
   static String _stripServerOnlyKeys(String content) {
+    // SENTRY_DSN is a client ingest URL (safe to ship) — allow in .env.local.
     const banned = <String>{
       'SUPABASE_SERVICE_ROLE_KEY',
       'DATABASE_URL',
       'SUPABASE_JWT_SECRET',
-      'SENTRY_DSN',
       'ADMIN_WEBHOOK_SECRET',
     };
     final out = StringBuffer();

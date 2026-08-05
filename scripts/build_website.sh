@@ -2,11 +2,14 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+# shellcheck disable=SC1091
+source "$ROOT/scripts/dart_defines.sh"
 
 echo "==> Building Flutter web → public/app (no PWA worker)"
 flutter build web --release \
   --pwa-strategy=none \
-  --dart-define=PREVIEW_MODE=false
+  --dart-define=PREVIEW_MODE=false \
+  "${SABORA_DART_DEFINES[@]}"
 
 rm -rf public/app
 mkdir -p public/app

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -11,7 +12,8 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 ///
 /// - Debug: prints to console.
 /// - Release: persists a ring buffer of recent errors to disk (no secrets).
-/// - Remote: when `--dart-define=SENTRY_DSN=...` is set, also sends to Sentry.
+/// - Remote: when [SENTRY_DSN] is set via `--dart-define` or `.env.local`,
+///   events are also sent to Sentry (after [markRemoteReady] from main).
 class CrashReporter {
   const CrashReporter._();
 
@@ -19,11 +21,29 @@ class CrashReporter {
   static const _fileName = 'sabora_crash_log.jsonl';
   static final Queue<Map<String, Object?>> _buffer = Queue();
   static bool _writing = false;
+  static bool _remoteReady = false;
 
-  /// Optional remote DSN (empty = local-only sink).
-  static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
+  /// Compile-time DSN from `--dart-define=SENTRY_DSN=...`
+  static const sentryDsnDefine = String.fromEnvironment('SENTRY_DSN');
+
+  /// Effective DSN: dart-define wins, then dotenv (`.env.local` / `.env`).
+  static String get sentryDsn {
+    if (sentryDsnDefine.trim().isNotEmpty) return sentryDsnDefine.trim();
+    try {
+      return dotenv.maybeGet('SENTRY_DSN')?.trim() ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
 
   static bool get hasRemoteSink => sentryDsn.isNotEmpty;
+
+  /// Call after [SentryFlutter.init] succeeds so capture paths are live.
+  static void markRemoteReady() {
+    _remoteReady = hasRemoteSink;
+  }
+
+  static bool get isRemoteReady => _remoteReady;
 
   static void recordFlutterError(FlutterErrorDetails details) {
     if (kDebugMode) {
@@ -37,7 +57,7 @@ class CrashReporter {
         fatal: true,
       );
     }
-    if (hasRemoteSink) {
+    if (_remoteReady) {
       Sentry.captureException(
         details.exception,
         stackTrace: details.stack,
@@ -61,7 +81,7 @@ class CrashReporter {
         fatal: fatal,
       );
     }
-    if (hasRemoteSink) {
+    if (_remoteReady) {
       Sentry.captureException(
         error,
         stackTrace: stack,

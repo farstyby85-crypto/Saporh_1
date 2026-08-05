@@ -12,7 +12,7 @@
 | A1 | ✅ | جلسة ويب ephemeral (`MemorySessionLocalStorage`) |
 | M1 | ✅ | مزامنة تزايدية بـ `updated_at` / `created_at` + `last_sync_at` |
 | M3 | ✅ | `IndexedStack` بدل إعادة بناء التبويبات |
-| E1 | ✅ | `sentry_flutter` عند `--dart-define=SENTRY_DSN=...` |
+| E1 | ✅ | Sentry مفعّل في الكود/البناء؛ يحتاج `SENTRY_DSN` من حسابك (انظر `docs/sentry.md`) |
 | R1/R2 | ✅ | overflow: `timeAgo` Flexible + `maxLines` للعناوين |
 | V1 | ✅ | RunnerTests → `1.0.5+6` |
 | P2 | ✅ | حذف `http` من `LSApplicationQueriesSchemes` |
