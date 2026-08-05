@@ -1,38 +1,115 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar" dir="rtl">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
-  <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="سبوره: مجتمع تعليمي تفاعلي للتعلّم والنقاش ومتابعة مسارك الدراسي بسهولة.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- iOS meta tags & icons -->
+  <!-- Dynamic base: works at /app/, /public/app/, or any subpath -->
+  <script>
+    (function () {
+      var path = location.pathname;
+      if (!path.endsWith('/')) {
+        path = path.substring(0, path.lastIndexOf('/') + 1);
+      }
+      var base = document.createElement('base');
+      base.href = path;
+      document.head.insertBefore(base, document.head.firstChild);
+    })();
+  </script>
+
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="سبوره">
+  <meta name="theme-color" content="#0A5C4B">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>سبوره</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #f3faf7;
+      color: #12231f;
+      font-family: Cairo, "Segoe UI", Tahoma, sans-serif;
+    }
+    #sabora-boot {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background:
+        radial-gradient(700px 320px at 80% 0%, rgba(31,168,138,.18), transparent 60%),
+        linear-gradient(165deg, #eaf7f2, #f3faf7 55%, #e8f3f5);
+      z-index: 9999;
+      transition: opacity .35s ease;
+    }
+    #sabora-boot.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #sabora-boot .brand {
+      font-size: clamp(2.4rem, 8vw, 3.6rem);
+      font-weight: 800;
+      color: #0a5c4b;
+      letter-spacing: -0.03em;
+      margin: 0 0 .5rem;
+    }
+    #sabora-boot .msg {
+      margin: 0;
+      color: #4a635c;
+      font-weight: 600;
+    }
+    #sabora-boot .err {
+      margin-top: 1rem;
+      max-width: 28rem;
+      color: #b42318;
+      font-size: .95rem;
+      line-height: 1.6;
+      padding: 0 1rem;
+    }
+    #sabora-boot a {
+      color: #0a5c4b;
+      font-weight: 800;
+    }
+  </style>
 </head>
 <body>
+  <div id="sabora-boot" role="status" aria-live="polite">
+    <div>
+      <p class="brand">سبوره</p>
+      <p class="msg" id="sabora-boot-msg">جاري تحميل التطبيق…</p>
+      <p class="err" id="sabora-boot-err" hidden></p>
+      <p class="msg" id="sabora-boot-back" hidden>
+        <a href="../">العودة إلى الموقع</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var boot = document.getElementById('sabora-boot');
+      if (boot) boot.classList.add('is-hidden');
+      setTimeout(function () { boot && boot.remove(); }, 400);
+    });
+
+    window.addEventListener('error', function (ev) {
+      var err = document.getElementById('sabora-boot-err');
+      var msg = document.getElementById('sabora-boot-msg');
+      var back = document.getElementById('sabora-boot-back');
+      if (!err) return;
+      msg.textContent = 'تعذّر تشغيل التطبيق على الويب';
+      err.hidden = false;
+      err.textContent = (ev && ev.message) ? ev.message : 'خطأ غير معروف';
+      if (back) back.hidden = false;
+    });
+  </script>
+
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

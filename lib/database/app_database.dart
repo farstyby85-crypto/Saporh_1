@@ -52,7 +52,9 @@ class AppDatabase {
 
   Future<void> _configureFactory() async {
     if (kIsWeb) {
-      databaseFactory = databaseFactoryFfiWeb;
+      // Basic worker avoids SharedArrayBuffer / COOP+COEP requirements that
+      // break simple static hosts (GitHub Pages, python http.server, etc.).
+      databaseFactory = databaseFactoryFfiWebBasicWebWorker;
       return;
     }
 
