@@ -1,5 +1,8 @@
 # Flutter / Web readiness audit — سبوره `1.0.5+6`
 
+> التقرير الشامل بكل المحاور (أسرار، مصادقة، أوفلاين، أداء، أخطاء…):  
+> [`comprehensive-web-launch-audit.md`](comprehensive-web-launch-audit.md)
+
 **Date:** 2026-08-05  
 **Scope:** permissions · versioning · web build · responsive UI · SSL/TLS & API · dependencies / R8  
 **Tree:** current `main` (+ this report branch)  
