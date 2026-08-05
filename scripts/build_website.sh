@@ -74,18 +74,18 @@ if [[ -z "$APK_SRC" ]]; then
 fi
 
 mkdir -p public/downloads
+# Android APK download is optional for the website. Fail only if REQUIRE_APK=1.
 if [[ -n "${APK_SRC}" ]] && is_real_apk "$APK_SRC"; then
   if [[ "$APK_SRC" != "public/downloads/sabora.apk" ]]; then
     cp -f "$APK_SRC" public/downloads/sabora.apk
   fi
-  echo "==> APK → public/downloads/sabora.apk ($(du -h public/downloads/sabora.apk | cut -f1))"
+  echo "==> APK (optional) → public/downloads/sabora.apk ($(du -h public/downloads/sabora.apk | cut -f1))"
 else
-  echo "ERROR: No real APK found (Git LFS pointer or missing)." >&2
-  echo "  Run: git lfs pull --include='public/downloads/sabora.apk'" >&2
-  echo "  Or set APK_SRC=/path/to/app-release.apk" >&2
-  if [[ "${ALLOW_MISSING_APK:-}" == "1" ]]; then
-    echo "!! Continuing because ALLOW_MISSING_APK=1"
-  else
+  echo "!! Android APK optional — not bundled (site still publishes)."
+  echo "   To include: git lfs pull --include='public/downloads/sabora.apk'"
+  echo "   Or: APK_SRC=/path/to/app-release.apk ./scripts/build_website.sh"
+  if [[ "${REQUIRE_APK:-}" == "1" ]]; then
+    echo "ERROR: REQUIRE_APK=1 but no real APK found." >&2
     exit 1
   fi
 fi

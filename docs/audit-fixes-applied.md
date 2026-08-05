@@ -5,7 +5,7 @@
 
 | ID | الحالة | ما تم |
 |----|--------|--------|
-| W1 | ✅ | بوابة APK في `build_website.sh` (رفض LFS pointer) + workflow يستخدم `lfs: true` |
+| W1 | ✅ | بوابة APK في `build_website.sh` (رفض LFS pointer) + workflow يستخدم `lfs: true`؛ **تحميل أندرويد اختياري** (لا يفشل النشر بدون APK) |
 | W2 | ✅ | workflow جديد `deploy-website.yml` ينشر `public/` + ملف `public/_headers` |
 | W3 | ✅ | CSP عبر `_headers` و`serve_website.py` و meta في HTML |
 | O1 | ✅ | فحص اتصال حقيقي على الويب عبر `package:http` |

@@ -1,9 +1,17 @@
 # تنزيلات سبوره
 
-## Android
-- **الملف المعتمد:** [`sabora.apk`](./sabora.apk)
+## Android (اختياري)
+- **الملف:** [`sabora.apk`](./sabora.apk) — يظهر زر التحميل في الموقع فقط عند توفر ملف APK حقيقي
 - المسار العام: `/downloads/sabora.apk`
 - الإصدار: `1.0.5+6` · `com.sabora.sabora`
+- نشر الموقع **لا يعتمد** على وجود APK
+
+```bash
+# اختياري — تضمين APK في الموقع
+git lfs pull --include='public/downloads/sabora.apk'
+# أو:
+APK_SRC=build/app/outputs/flutter-apk/app-release.apk ./scripts/build_website.sh
+```
 
 ## iOS
 - **الملف المعتمد لزر التنزيل:** [`sabora.ipa`](./sabora.ipa)

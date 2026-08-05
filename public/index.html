@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>سبوره | مجتمع تعليمي تفاعلي</title>
-  <meta name="description" content="سبوره: تعلّم، ناقش، وتابع مسارك الدراسي. ويب، أندرويد، وتثبيت على iPhone." />
+  <meta name="description" content="سبوره: تعلّم، ناقش، وتابع مسارك الدراسي على الويب وiPhone. تحميل أندرويد اختياري." />
   <meta name="theme-color" content="#0A5C4B" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -35,7 +35,7 @@
         <h1 class="hero__brand">سبوره</h1>
         <p class="hero__headline">مجتمعك التعليمي في مكان واحد</p>
         <p class="hero__lead">
-          دورات، نقاشات، ومتابعة تقدّمك — على الويب، أندرويد، وiPhone.
+          دورات، نقاشات، ومتابعة تقدّمك — ابدأ من الويب أو iPhone، وتحميل أندرويد اختياري عند توفره.
         </p>
         <div class="cta-row">
           <a class="btn btn--primary" href="./app/" id="open-web-app">
@@ -57,15 +57,18 @@
             تنزيل / تثبيت iOS
           </a>
           <a
-            class="btn btn--ghost"
+            class="btn btn--ghost btn--optional"
             id="download-apk"
             href="./downloads/sabora.apk"
             download="sabora.apk"
+            data-apk-path="./downloads/sabora.apk"
+            data-optional-android="true"
+            hidden
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            أندرويد (APK)
+            أندرويد (اختياري)
           </a>
         </div>
       </div>
@@ -98,7 +101,7 @@
       <div class="section__inner">
         <h2 class="section__title" id="download-title">حمّل سبوره</h2>
         <p class="section__text">
-          ملفات التثبيت العامة من الموقع — أندرويد مباشرة، وiOS عبر التثبيت على الشاشة الرئيسية أو IPA عند توفره.
+          ابدأ من الويب أو iOS. تحميل أندرويد (APK) اختياري ويظهر فقط عند توفر الملف.
         </p>
 
         <div class="download__grid">
@@ -120,21 +123,23 @@
             </p>
           </div>
 
-          <div class="download__platform">
-            <h3>Android</h3>
-            <p class="download__meta">ملف APK جاهز للتثبيت المباشر</p>
+          <div class="download__platform" id="android-download-block" hidden data-optional-android="true">
+            <h3>Android <span class="optional-badge">اختياري</span></h3>
+            <p class="download__meta" id="apk-status">متاح عند رفع ملف APK إلى الموقع</p>
             <div class="download__panel">
               <div class="download__meta">
                 <div>الإصدار: <strong>1.0.5+6</strong></div>
                 <div>المسار: <code>/downloads/sabora.apk</code></div>
               </div>
               <a
-                class="btn btn--primary"
+                class="btn btn--ghost-dark"
+                id="android-download-cta"
                 href="./downloads/sabora.apk"
                 download="sabora.apk"
                 data-apk-path="./downloads/sabora.apk"
+                data-optional-android="true"
               >
-                تنزيل sabora.apk
+                تنزيل APK (اختياري)
               </a>
             </div>
           </div>
