@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تثبيت سبوره على iPhone | iOS</title>
+  <meta name="description" content="ثبّت سبوره على جهاز iPhone من Safari أو حمّل ملف IPA عند توفره." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="سبوره" />
+  <meta name="theme-color" content="#0A5C4B" />
+  <link rel="apple-touch-icon" href="./assets/branding/app_logo.png" />
+  <link rel="icon" type="image/png" href="./assets/branding/app_logo.png" />
+  <link rel="stylesheet" href="./css/site.css" />
+</head>
+<body>
+  <header class="site-header site-header--solid">
+    <a class="brand-mark" href="./">
+      <img src="./assets/branding/app_logo.png" alt="" width="42" height="42" />
+      <span>سبوره</span>
+    </a>
+    <nav class="nav-links">
+      <a href="./#download">التنزيلات</a>
+      <a href="./app/">التطبيق</a>
+    </nav>
+  </header>
+
+  <main class="section ios-page">
+    <div class="section__inner">
+      <h1 class="section__title">تنزيل / تثبيت iOS</h1>
+      <p class="section__text">
+        اختر الطريقة المناسبة لجهازك. مسار ملف IPA العام على الموقع:
+        <code class="inline-code">/downloads/sabora.ipa</code>
+      </p>
+
+      <ol class="ios-steps">
+        <li>
+          <h2>الأسرع الآن — من Safari</h2>
+          <p>افتح تطبيق سبوره على الويب، ثم أضفه لشاشتك الرئيسية ليظهر كتطبيق مستقل.</p>
+          <ol class="ios-steps__sub">
+            <li>افتح الرابط في <strong>Safari</strong> (مهم على iPhone).</li>
+            <li>اضغط زر المشاركة <span aria-hidden="true">□↑</span>.</li>
+            <li>اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.</li>
+            <li>أكّد الاسم «سبوره» ثم أضف.</li>
+          </ol>
+          <a class="btn btn--solid" href="./app/" id="ios-open-app">افتح سبوره في Safari</a>
+        </li>
+        <li>
+          <h2>ملف IPA</h2>
+          <p>
+            عند توفر البناء الموقّع من Mac، يكون التنزيل المباشر من:
+            <code class="inline-code">./downloads/sabora.ipa</code>
+          </p>
+          <a
+            class="btn btn--primary"
+            id="download-ipa"
+            href="./downloads/sabora.ipa"
+            download="sabora.ipa"
+            data-ipa-path="./downloads/sabora.ipa"
+            hidden
+          >
+            تنزيل sabora.ipa
+          </a>
+          <p class="ios-note" id="ipa-missing-note">
+            ملف IPA غير مرفوع بعد في المجلد العام. ابنِه على Mac عبر
+            <code class="inline-code">./scripts/build_ios_release.sh</code>
+            ثم انسخ الناتج إلى
+            <code class="inline-code">public/downloads/sabora.ipa</code>.
+          </p>
+        </li>
+        <li id="testflight-block" hidden>
+          <h2>TestFlight / App Store</h2>
+          <p>عندما يتوفر الرابط الرسمي سيظهر هنا زر الدعوة.</p>
+          <a class="btn btn--ghost-dark" id="testflight-link" href="#" rel="noopener">افتح TestFlight</a>
+        </li>
+      </ol>
+
+      <p class="ios-footnote">
+        Bundle ID: <code class="inline-code">com.sabora.sabora</code> · الإصدار <strong>1.0.5+6</strong>
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>© سبوره / Saporh</span>
+      <a href="./">العودة للموقع</a>
+    </div>
+  </footer>
+  <script src="./js/site.js" defer></script>
+</body>
+</html>

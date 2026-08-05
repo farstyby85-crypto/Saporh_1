@@ -6,14 +6,18 @@
 |--------|---------|
 | `/` | الصفحة الرئيسية (هبوط + أزرار) |
 | `/app/` | تطبيق Flutter على الويب |
-| `/downloads/sabora.apk` | **ملف APK للتنزيل المباشر** |
+| `/downloads/sabora.apk` | **APK أندرويد** |
+| `/downloads/sabora.ipa` | **IPA لـ iOS** (بعد البناء على Mac) |
+| `/ios-install.html` | دليل تثبيت iPhone + تنزيل IPA |
 | `/privacy/` | سياسة الخصوصية |
 | `/terms/` | الشروط والأحكام |
 
-زر التنزيل في `index.html` مربوط مباشرة بـ:
+أزرار التنزيل:
 
 ```html
 href="./downloads/sabora.apk"
+href="./downloads/sabora.ipa"
+href="./ios-install.html"
 ```
 
 ## التشغيل المحلي

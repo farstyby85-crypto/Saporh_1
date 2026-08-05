@@ -112,7 +112,9 @@ flutter run \
 |--------|--------|
 | [`public/index.html`](./public/index.html) | الصفحة الرئيسية |
 | [`public/app/`](./public/app/) | تطبيق سبوره على الويب (Flutter) |
-| [`public/downloads/sabora.apk`](./public/downloads/sabora.apk) | **ملف APK للتنزيل المباشر** |
+| [`public/downloads/sabora.apk`](./public/downloads/sabora.apk) | **APK أندرويد** |
+| [`public/downloads/sabora.ipa`](./public/downloads/sabora.ipa) | **IPA لـ iOS** (بعد بناء Mac) |
+| [`public/ios-install.html`](./public/ios-install.html) | دليل تثبيت iPhone |
 
 ```bash
 ./scripts/build_website.sh

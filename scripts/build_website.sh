@@ -31,7 +31,33 @@ else
   echo "!! No APK found. Place release APK at public/downloads/sabora.apk"
 fi
 
+IPA_SRC="${IPA_SRC:-}"
+if [[ -z "$IPA_SRC" ]]; then
+  for candidate in \
+    build/ios/ipa/*.ipa \
+    /opt/cursor/artifacts/ios-release/*.ipa
+  do
+    # glob may stay literal when empty
+    for f in $candidate; do
+      if [[ -f "$f" ]]; then
+        IPA_SRC="$f"
+        break 2
+      fi
+    done
+  done
+fi
+
+if [[ -n "${IPA_SRC}" && -f "$IPA_SRC" ]]; then
+  cp -f "$IPA_SRC" public/downloads/sabora.ipa
+  echo "==> IPA → public/downloads/sabora.ipa ($(du -h public/downloads/sabora.ipa | cut -f1))"
+else
+  echo "!! No IPA found yet. On Mac: build then copy to public/downloads/sabora.ipa"
+  echo "   Users can still install via /ios-install.html (Safari home screen)."
+fi
+
 echo "==> Website ready in public/"
 echo "    Landing:  public/index.html"
 echo "    Web app:  public/app/"
 echo "    APK:      public/downloads/sabora.apk"
+echo "    IPA:      public/downloads/sabora.ipa"
+echo "    iOS help: public/ios-install.html"

@@ -334,13 +334,37 @@ a {
   color: rgba(255, 255, 255, 0.84);
 }
 
+.download__grid {
+  margin-top: 2.25rem;
+  display: grid;
+  gap: 1.75rem;
+}
+
+@media (min-width: 720px) {
+  .download__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+  }
+}
+
+.download__platform {
+  padding-top: 1.1rem;
+  border-top: 2px solid rgba(255, 255, 255, 0.22);
+}
+
+.download__platform h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
 .download__panel {
-  margin-top: 2rem;
+  margin-top: 1.1rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .download__meta {
@@ -350,12 +374,86 @@ a {
   line-height: 1.6;
 }
 
-.download__meta code {
+.download__meta code,
+.inline-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.88em;
   background: rgba(255, 255, 255, 0.1);
   padding: 0.15rem 0.45rem;
   border-radius: 8px;
+}
+
+.ios-page .inline-code,
+.ios-footnote .inline-code {
+  background: rgba(10, 92, 75, 0.1);
+  color: var(--teal-deep);
+}
+
+.btn--ghost-dark {
+  background: transparent;
+  color: var(--teal-deep);
+  border: 1.5px solid rgba(10, 92, 75, 0.35);
+}
+
+.site-header--solid {
+  position: relative;
+  background: rgba(243, 250, 247, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(10, 92, 75, 0.08);
+  color: var(--ink);
+}
+
+.ios-page {
+  padding-top: 2rem;
+}
+
+.ios-steps {
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2rem;
+}
+
+.ios-steps > li {
+  padding-top: 1.1rem;
+  border-top: 2px solid rgba(10, 92, 75, 0.16);
+}
+
+.ios-steps h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--teal-deep);
+}
+
+.ios-steps p {
+  margin: 0 0 1rem;
+  color: var(--ink-muted);
+  line-height: 1.7;
+  font-weight: 500;
+}
+
+.ios-steps__sub {
+  margin: 0 0 1.25rem;
+  padding-inline-start: 1.2rem;
+  color: var(--ink-muted);
+  line-height: 1.8;
+  font-weight: 600;
+}
+
+.ios-note {
+  margin: 0.85rem 0 0;
+  color: var(--ink-faint);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  font-weight: 500;
+}
+
+.ios-footnote {
+  margin-top: 2.5rem;
+  color: var(--ink-faint);
+  font-weight: 600;
 }
 
 .site-footer {
