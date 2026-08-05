@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>سبوره | مجتمع تعليمي تفاعلي</title>
+  <meta name="description" content="سبوره: تعلّم، ناقش، وتابع مسارك الدراسي في مكان واحد. افتح التطبيق على الويب أو حمّل نسخة الأندرويد." />
+  <meta name="theme-color" content="#0A5C4B" />
+  <link rel="icon" type="image/png" href="./assets/branding/app_logo.png" />
+  <link rel="apple-touch-icon" href="./assets/branding/app_logo.png" />
+  <link rel="stylesheet" href="./css/site.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand-mark" href="./" aria-label="سبوره">
+      <img src="./assets/branding/app_logo.png" alt="" width="42" height="42" />
+      <span>سبوره</span>
+    </a>
+    <nav class="nav-links" aria-label="روابط أساسية">
+      <a class="nav-hide-sm" href="#features">المزايا</a>
+      <a href="./privacy/">الخصوصية</a>
+      <a href="./terms/">الشروط</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="الواجهة الرئيسية">
+      <div class="hero__media" aria-hidden="true"></div>
+      <div class="hero__content">
+        <h1 class="hero__brand">سبوره</h1>
+        <p class="hero__headline">مجتمعك التعليمي في مكان واحد</p>
+        <p class="hero__lead">
+          دورات، نقاشات، ومتابعة تقدّمك الدراسي — على الويب الآن، وعلى جوالك بنقرة تنزيل.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn--primary" href="./app/" id="open-web-app">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            افتح التطبيق على الويب
+          </a>
+          <a
+            class="btn btn--ghost"
+            id="download-apk"
+            href="./downloads/sabora.apk"
+            download="sabora.apk"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            حمّل للأندرويد (APK)
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section features" id="features">
+      <div class="section__inner">
+        <h2 class="section__title">لماذا سبوره؟</h2>
+        <p class="section__text">
+          تجربة عربية سلسة تجمع التعلّم والمجتمع دون تشتيت — جاهزة على المتصفح والجوال.
+        </p>
+        <ul class="feature-list">
+          <li>
+            <h3>تعلّم بمسار واضح</h3>
+            <p>دورات ودروس مع حفظ تقدّمك محلياً ومزامنته عند الاتصال.</p>
+          </li>
+          <li>
+            <h3>نقاش مجتمعي</h3>
+            <p>أسئلة، ردود، وتفاعل يومي يبقيك قريباً من زملاء المسار.</p>
+          </li>
+          <li>
+            <h3>يعمل دون إنترنت</h3>
+            <p>تابع المحتوى المحفوظ، ثم زامن تلقائياً عند عودة الشبكة.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section download" id="download" aria-labelledby="download-title">
+      <div class="section__inner">
+        <h2 class="section__title" id="download-title">نسخة الأندرويد</h2>
+        <p class="section__text">
+          ملف التثبيت جاهز مباشرة من الموقع. بعد التحميل، اسمح بالتثبيت من مصدر غير معروف إن طلب النظام ذلك.
+        </p>
+        <div class="download__panel">
+          <div class="download__meta">
+            <div>الإصدار: <strong>1.0.5+6</strong> · الحزمة: <code>com.sabora.sabora</code></div>
+            <div>مسار الملف العام: <code>/downloads/sabora.apk</code></div>
+          </div>
+          <a
+            class="btn btn--primary"
+            href="./downloads/sabora.apk"
+            download="sabora.apk"
+            data-apk-path="./downloads/sabora.apk"
+          >
+            تنزيل sabora.apk
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>© سبوره / Saporh</span>
+      <div class="nav-links">
+        <a href="./app/">التطبيق</a>
+        <a href="./privacy/">الخصوصية</a>
+        <a href="./terms/">الشروط</a>
+        <a href="https://telegra.ph/Saboora-Privacy-Policy-08-04" rel="noopener">مرآة الخصوصية</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./js/site.js" defer></script>
+</body>
+</html>

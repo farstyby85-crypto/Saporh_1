@@ -103,3 +103,21 @@ flutter run \
 ## وصف المتاجر
 
 سبوره: مجتمع تعليمي تفاعلي للتعلّم والنقاش ومتابعة مسارك الدراسي بسهولة.
+
+## موقع الويب + تنزيل APK
+
+الموقع الكامل داخل مجلد [`public/`](./public/):
+
+| المسار | الوصف |
+|--------|--------|
+| [`public/index.html`](./public/index.html) | الصفحة الرئيسية |
+| [`public/app/`](./public/app/) | تطبيق سبوره على الويب (Flutter) |
+| [`public/downloads/sabora.apk`](./public/downloads/sabora.apk) | **ملف APK للتنزيل المباشر** |
+
+```bash
+./scripts/build_website.sh
+./scripts/serve_website.sh
+# افتح http://127.0.0.1:8080/
+# نزّل http://127.0.0.1:8080/downloads/sabora.apk
+```
+
