@@ -5,10 +5,11 @@ cd "$ROOT"
 # shellcheck disable=SC1091
 source "$ROOT/scripts/dart_defines.sh"
 
-echo "==> Building Flutter web → public/app (no PWA worker)"
+PREVIEW_MODE="${PREVIEW_MODE:-false}"
+echo "==> Building Flutter web → public/app (no PWA worker, PREVIEW_MODE=$PREVIEW_MODE)"
 flutter build web --release \
   --pwa-strategy=none \
-  --dart-define=PREVIEW_MODE=false \
+  --dart-define=PREVIEW_MODE="$PREVIEW_MODE" \
   "${SABORA_DART_DEFINES[@]}"
 
 rm -rf public/app
